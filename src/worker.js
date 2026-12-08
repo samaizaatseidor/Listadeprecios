@@ -433,6 +433,7 @@ const PAGINAS_REGISTRO = {
   'forecast-semanal': 'Forecast Semanal (ver · Sales Ops edita)',
   'forecast-semanal-ae': 'Forecast Semanal — AE edita su propio tablero',
   'partners': 'Partners (registro, alta documental y tarifas)',
+  'ams': 'Seguimiento de AMS (contratos, renovaciones y semáforos · ver y editar)',
   'rentabilidad': 'Rentabilidad de Proyectos (Operaciones: ver y capturar)',
   'rentabilidad-finanzas': 'Rentabilidad de Proyectos — Finanzas (facturación, tipo de cambio, carga SAP, validación)',
   'auditoria': 'Auditoría',
@@ -503,6 +504,7 @@ const RUTAS_PERMISO = {
   '/api/docs/file': { modo:'datos', paginas:['documentos'] },
   '/api/contactos-sap': { modo:'datos', paginas:['contactos-sap'] },
   '/api/partners': { modo:'datos', paginas:['partners'], escritura:['partners'] },
+  '/api/ams': { modo:'datos', paginas:['ams'], escritura:['ams'] },
   '/api/rentabilidad': { modo:'datos', paginas:['rentabilidad','rentabilidad-finanzas'], escritura:['rentabilidad','rentabilidad-finanzas'] }, // el detalle (qué campos edita Operaciones y cuáles Finanzas) se valida dentro
   '/api/bx-base-instalada': { modo:'datos', paginas:['bx-base-instalada'] },
   '/api/forecast-semanal': { modo:'datos', paginas:['forecast-semanal','forecast-semanal-ae'], escritura:['forecast-semanal','forecast-semanal-ae'] }, // el detalle (Sales Ops vs AE propio) se valida dentro
@@ -2005,6 +2007,66 @@ ${JSON.stringify(checklist || [])}`;
       eliminar.forEach(id => mapa.delete(id));
       await env.PM_KV.put('partners', JSON.stringify({ partners: [...mapa.values()] }));
       return new Response(JSON.stringify({ ok: true, conflictos }), { headers: { 'Content-Type': 'application/json' } });
+    }
+
+    // ---- Seguimiento de AMS: contratos vigentes y "por revisar", con historial de cambios ----
+    if (url.pathname === '/api/ams' && request.method === 'GET') {
+      const jh = { 'Content-Type': 'application/json' };
+      let raw = await env.PM_KV.get('ams');
+      if (!raw) {
+        try {
+          const r = await env.ASSETS.fetch(new Request(new URL('/data/ams-inicial.json', url.origin)));
+          if (r.ok) { raw = await r.text(); await env.PM_KV.put('ams', raw); }
+        } catch (e) {}
+      }
+      const data = raw ? JSON.parse(raw) : { tc: 20.12, contratos: [] };
+      if (url.searchParams.get('historial')) {
+        const h = await env.PM_KV.get('ams_hist');
+        return new Response(JSON.stringify({ historial: h ? JSON.parse(h) : [] }), { headers: jh });
+      }
+      return new Response(JSON.stringify(data), { headers: jh });
+    }
+
+    if (url.pathname === '/api/ams' && request.method === 'POST') {
+      const jh = { 'Content-Type': 'application/json' };
+      let body;
+      try { body = await request.json(); } catch (e) { return new Response('JSON inválido', { status: 400 }); }
+      const email = request.headers.get('Cf-Access-Authenticated-User-Email') || 'desconocido';
+      const cfgRoles = await getRolesConfig(env);
+      const entrantes = Array.isArray(body.contratos) ? body.contratos.filter(c => c && c.id) : [];
+      const eliminar = Array.isArray(body.eliminar) ? body.eliminar : [];
+      if (eliminar.length && !esAdmin(email, cfgRoles)) {
+        return new Response(JSON.stringify({ ok:false, error:'Solo un Administrador puede eliminar contratos. Usa Status = Cerrado.' }), { status:403, headers: jh });
+      }
+      const raw = await env.PM_KV.get('ams');
+      const actual = raw ? JSON.parse(raw) : { tc: 20.12, contratos: [] };
+      const mapa = new Map((actual.contratos || []).map(c => [c.id, c]));
+      const CAMPOS = ['unidad','pep','inicio','fin','comercial','contacto','estatusRenov','monto','horas','cobro','status','lider','notas','legal','nuevoContrato','revisar','motivo'];
+      const hist = [];
+      const conflictos = [];
+      const us = {};
+      const ahora = Date.now();
+      for (const c of entrantes) {
+        const ex = mapa.get(c.id);
+        if (ex && (c.u || 0) < (ex.u || 0)) { conflictos.push(ex.pep); continue; }
+        const nuevo = {};
+        for (const k of CAMPOS) nuevo[k] = (c[k] === undefined || c[k] === null) ? (k === 'revisar' ? false : (k === 'monto' || k === 'horas' ? 0 : '')) : c[k];
+        nuevo.monto = Number(nuevo.monto) || 0; nuevo.horas = Number(nuevo.horas) || 0; nuevo.revisar = !!nuevo.revisar;
+        nuevo.id = String(c.id).slice(0, 80); nuevo.u = ahora; nuevo.por = email;
+        if (!ex) hist.push({ t: ahora, por: email, id: nuevo.id, pep: nuevo.pep, campo: '(contrato)', de: '', a: 'Alta' });
+        else for (const k of CAMPOS) if (String(ex[k] ?? '') !== String(nuevo[k] ?? '')) hist.push({ t: ahora, por: email, id: nuevo.id, pep: nuevo.pep, campo: k, de: ex[k] ?? '', a: nuevo[k] ?? '' });
+        mapa.set(nuevo.id, nuevo); us[nuevo.id] = ahora;
+      }
+      for (const id of eliminar) { const ex = mapa.get(id); if (ex) { hist.push({ t: ahora, por: email, id, pep: ex.pep, campo: '(contrato)', de: 'Existía', a: 'Eliminado' }); mapa.delete(id); } }
+      const tc = Number(body.tc) > 0 ? Number(body.tc) : (actual.tc || 20.12);
+      if (tc !== actual.tc) hist.push({ t: ahora, por: email, id: '', pep: '', campo: 'Tipo de cambio MXN/EUR', de: actual.tc, a: tc });
+      await env.PM_KV.put('ams', JSON.stringify({ tc, contratos: [...mapa.values()] }));
+      if (hist.length) {
+        const h = await env.PM_KV.get('ams_hist');
+        const lista = (h ? JSON.parse(h) : []).concat(hist).slice(-1500);
+        await env.PM_KV.put('ams_hist', JSON.stringify(lista));
+      }
+      return new Response(JSON.stringify({ ok: true, conflictos, us }), { headers: jh });
     }
 
     if (url.pathname === '/api/contactos-sap' && request.method === 'GET') {
