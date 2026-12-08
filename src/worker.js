@@ -487,14 +487,11 @@ const NIVEL_RANGO = { 'ninguno': 0, 'lectura': 1, 'completo': 2 };
 // modo 'admin':  solo administradores.  modo 'audit': leer = Auditoría; escribir = cualquier usuario autenticado.
 // Una ruta /api/* sin regla aquí queda denegada (acceso por defecto = ninguno).
 const RUTAS_PROPIAS = ['/api/mi-permiso', '/api/whoami', '/api/roles-config', '/api/wbr-enviar', '/api/asistente', '/api/saludo', '/api/seidor-home']; // validan por su cuenta
-const PAGINAS_PROYECTO = ['proyecto', 'vista-general', 'checklist', 'handover', 'iniciar-proyecto', 'reporte-cuenta'];
+const PAGINAS_PROYECTO = ['handover'];
 const RUTAS_PERMISO = {
   '/api/projects': { modo:'datos', paginas:['pipeline','ficha','kpis'], escritura:['pipeline','ficha'] },
   '/api/proyecto-dashboard': { modo:'datos', paginas:PAGINAS_PROYECTO },
-  '/api/checklist': { modo:'datos', paginas:['checklist','proyecto','reporte-cuenta','vista-general'] },
-  '/api/linea-base': { modo:'datos', paginas:['proyecto','vista-general','handover','iniciar-proyecto','reporte-cuenta'] },
-  '/api/consumo-horas': { modo:'datos', paginas:['proyecto','iniciar-proyecto','vista-general'] },
-  '/api/wbs': { modo:'datos', paginas:['proyecto','vista-general'] },
+  '/api/linea-base': { modo:'datos', paginas:['handover'] },
   '/api/documentos': { modo:'datos', paginas:['documentos'] },
   '/api/docs/file': { modo:'datos', paginas:['documentos'] },
   '/api/contactos-sap': { modo:'datos', paginas:['contactos-sap'] },
@@ -526,24 +523,17 @@ const RUTAS_PERMISO = {
   '/api/wbr-ccflex-insight': { modo:'ia', paginas:['wbr-ccflex'] },
   '/api/wbr-bx-insight': { modo:'ia', paginas:['wbr-bx'] },
   '/api/sow-review': { modo:'ia', paginas:['sow-review'] },
-  '/api/revisor-cronograma': { modo:'ia', paginas:['sow-review','iniciar-proyecto','proyecto'] },
   '/api/alta/extract': { modo:'ia', paginas:['alta'] },
   '/api/minutas': { modo:'ia', paginas:['minutas'] },
   '/api/correo-cliente': { modo:'ia', paginas:['correo-cliente'] },
   '/api/prospecto': { modo:'ia', paginas:['prospecto'] },
   '/api/prospecto-historial': { modo:'ia', paginas:['prospecto'] }, // borrar solo admin (se valida dentro)
   '/api/prospecto-bx': { modo:'ia', paginas:['prospecto'] },
-  '/api/proyecto-resumen': { modo:'ia', paginas:['proyecto'] },
   '/api/audit-resumen': { modo:'ia', paginas:['auditoria'] },
-  '/api/checklist-resumen': { modo:'ia', paginas:['checklist'] },
-  '/api/iniciar-proyecto/extract': { modo:'ia', paginas:['iniciar-proyecto'] },
   '/api/estimador/public': { modo:'ia', paginas:['estimador'] },
   '/api/estimador/private': { modo:'ia', paginas:['estimador'] },
-  '/api/resumen-cuenta': { modo:'ia', paginas:['reporte-cuenta'] },
   '/api/handover-extraer': { modo:'ia', paginas:['handover'] },
   '/api/metricas-sap': { modo:'ia', paginas:['metricas-sap'] },
-  '/api/wbs-generar': { modo:'ia', paginas:['proyecto'] },
-  '/api/resumen-general': { modo:'ia', paginas:['vista-general'] },
   '/api/notify': { modo:'accion', paginas:['ficha'] },
   '/api/audit': { modo:'audit', paginas:['auditoria'] },
   '/api/backup-completo': { modo:'admin' },
@@ -1435,38 +1425,6 @@ Sé profesional, claro, y evita sonar defensivo o culpar al cliente.`;
       return new Response(JSON.stringify({ ok: true }), { headers: { 'Content-Type': 'application/json' } });
     }
 
-    if (url.pathname === '/api/proyecto-resumen' && request.method === 'POST') {
-      const token = await getDelfosToken(env);
-      if (!token) return new Response(JSON.stringify({ ok: false, error: 'Falta configurar DELFOS_API_TOKEN' }), { status: 500, headers: { 'Content-Type': 'application/json' } });
-
-      let body;
-      try { body = await request.json(); } catch (e) { return new Response('JSON inválido', { status: 400 }); }
-      const { proyecto, raid, dependencias, compromisos, changeRequests } = body;
-      const username = request.headers.get('Cf-Access-Authenticated-User-Email') || 'usuario-crm';
-      const sessionId = crypto.randomUUID();
-
-      const resumenPrompt = `Eres un asistente de Project Management para SEIDOR, consultora partner de SAP en México. Con base en estos datos del proyecto "${proyecto}", escribe un resumen ejecutivo de 2 a 3 oraciones, en español, para un Steering Committee. Destaca el mayor riesgo o bloqueo si existe, y el estado general. Sé directo, no inventes información que no esté en los datos, y no uses encabezados ni viñetas, solo prosa corrida.
-
-RAID:
-${JSON.stringify(raid)}
-
-DEPENDENCIAS CRÍTICAS:
-${JSON.stringify(dependencias)}
-
-COMPROMISOS:
-${JSON.stringify(compromisos)}
-
-CHANGE REQUESTS:
-${JSON.stringify(changeRequests || [])}`;
-
-      try {
-        const resumen = await delfosGetCompletion(token, { sessionId, username, text: resumenPrompt, useOnlineSearch: false });
-        return new Response(JSON.stringify({ ok: true, resumen }), { headers: { 'Content-Type': 'application/json' } });
-      } catch (e) {
-        return new Response(JSON.stringify({ ok: false, error: String(e.message || e) }), { status: 502, headers: { 'Content-Type': 'application/json' } });
-      }
-    }
-
     if (url.pathname === '/api/audit' && request.method === 'GET') {
       const raw = await env.PM_KV.get('audit_log');
       return new Response(raw || '{"entries":[]}', { headers: { 'Content-Type': 'application/json' } });
@@ -1506,95 +1464,6 @@ ${JSON.stringify(entries)}`;
       try {
         const resumen = await delfosGetCompletion(token, { sessionId, username, text: prompt, useOnlineSearch: false });
         return new Response(JSON.stringify({ ok: true, resumen }), { headers: { 'Content-Type': 'application/json' } });
-      } catch (e) {
-        return new Response(JSON.stringify({ ok: false, error: String(e.message || e) }), { status: 502, headers: { 'Content-Type': 'application/json' } });
-      }
-    }
-
-    if (url.pathname === '/api/checklist' && request.method === 'GET') {
-      const raw = await env.PM_KV.get('checklist_log');
-      return new Response(raw || '{"progreso":{}}', { headers: { 'Content-Type': 'application/json' } });
-    }
-
-    if (url.pathname === '/api/checklist' && request.method === 'POST') {
-      { const _bloqueo = await requierePermiso(request, env, 'completo'); if (_bloqueo) return _bloqueo; }
-      let body;
-      try {
-        body = await request.json();
-        if (!body || typeof body.progreso !== 'object') throw new Error('shape inválido');
-      } catch (e) {
-        return new Response('JSON inválido', { status: 400 });
-      }
-      const email = request.headers.get('Cf-Access-Authenticated-User-Email') || 'desconocido';
-      await env.PM_KV.put('checklist_log', JSON.stringify({ progreso: body.progreso, updatedBy: email, updatedAt: new Date().toISOString() }));
-      return new Response(JSON.stringify({ ok: true }), { headers: { 'Content-Type': 'application/json' } });
-    }
-
-    if (url.pathname === '/api/checklist-resumen' && request.method === 'POST') {
-      const token = await getDelfosToken(env);
-      if (!token) return new Response(JSON.stringify({ ok: false, error: 'Falta configurar DELFOS_API_TOKEN' }), { status: 500, headers: { 'Content-Type': 'application/json' } });
-
-      let body;
-      try { body = await request.json(); } catch (e) { return new Response('JSON inválido', { status: 400 }); }
-      const { proyecto, fases } = body;
-      const username = request.headers.get('Cf-Access-Authenticated-User-Email') || 'usuario-crm';
-      const sessionId = crypto.randomUUID();
-
-      const prompt = `Eres un asistente de PM para SEIDOR México. Con base en este avance de checklist de Quality Gates (metodología SAP Activate) del proyecto "${proyecto}", escribe un resumen ejecutivo de 2 a 3 oraciones, en español, en prosa corrida (sin encabezados ni viñetas). Destaca qué fase está más atrasada o con más pendientes críticos, y el estado general de preparación para cutover. No inventes información que no esté en los datos.
-
-DATOS:
-${JSON.stringify(fases)}`;
-
-      try {
-        const resumen = await delfosGetCompletion(token, { sessionId, username, text: prompt, useOnlineSearch: false });
-        return new Response(JSON.stringify({ ok: true, resumen }), { headers: { 'Content-Type': 'application/json' } });
-      } catch (e) {
-        return new Response(JSON.stringify({ ok: false, error: String(e.message || e) }), { status: 502, headers: { 'Content-Type': 'application/json' } });
-      }
-    }
-
-    if (url.pathname === '/api/iniciar-proyecto/extract' && request.method === 'POST') {
-      const token = await getDelfosToken(env);
-      if (!token) return new Response(JSON.stringify({ ok: false, error: 'Falta configurar DELFOS_API_TOKEN' }), { status: 500, headers: { 'Content-Type': 'application/json' } });
-
-      const form = await request.formData();
-      const sowFile = form.get('sow');
-      const ddaFile = form.get('dda');
-      const propuestaFile = form.get('propuesta');
-      if (!sowFile || typeof sowFile === 'string') {
-        return new Response(JSON.stringify({ ok: false, error: 'Falta el SOW' }), { status: 400, headers: { 'Content-Type': 'application/json' } });
-      }
-
-      const username = request.headers.get('Cf-Access-Authenticated-User-Email') || 'usuario-crm';
-      const sessionId = crypto.randomUUID();
-
-      const extractPrompt = `Analiza los documentos adjuntos de un proyecto de implementación SAP (un SOW obligatorio, y opcionalmente un DDA/Digital Discovery Assessment y/o una propuesta comercial/estimación). Extrae SOLO estos datos y responde ÚNICAMENTE con un objeto JSON válido, sin texto adicional, sin markdown:
-
-{
-  "clienteNombre": "",
-  "nombreProyecto": "",
-  "alcanceResumen": "",
-  "fueraDeAlcance": ["..."],
-  "riesgos": [{"riesgo":"", "probabilidad":"", "impacto":"", "mitigacion":""}],
-  "integraciones": [{"sistema":"", "descripcion":"", "direccion":"", "tecnologia":""}],
-  "fases": [{"fase":"", "duracion":"", "fechas":"", "entregables":""}],
-  "presupuestoHoras": [{"rol":"", "horas":""}],
-  "inversionTotal": "",
-  "moneda": ""
-}
-
-Usa "" o [] si un dato no aparece. No inventes información. Si el SOW tiene una tabla explícita de riesgos, úsala tal cual para "riesgos". Si tiene una tabla de integraciones o interfaces (RICEF/RICEFW), úsala para "integraciones". Si el SOW o la estimación tienen una tabla de equipo/esfuerzo con horas por rol o por consultor, úsala para "presupuestoHoras" (agrupa por rol si hay varias personas con el mismo rol, sumando sus horas).`;
-
-      try {
-        const fileRefs = [];
-        fileRefs.push(await delfosUploadFile(token, sessionId, username, sowFile));
-        if (ddaFile && typeof ddaFile !== 'string') fileRefs.push(await delfosUploadFile(token, sessionId, username, ddaFile));
-        if (propuestaFile && typeof propuestaFile !== 'string') fileRefs.push(await delfosUploadFile(token, sessionId, username, propuestaFile));
-
-        const raw = await delfosGetCompletion(token, { sessionId, username, text: extractPrompt, fileRefs, useOnlineSearch: false });
-        const match = raw.match(/\{[\s\S]*\}/);
-        const extracted = match ? JSON.parse(match[0]) : {};
-        return new Response(JSON.stringify({ ok: true, extracted }), { headers: { 'Content-Type': 'application/json' } });
       } catch (e) {
         return new Response(JSON.stringify({ ok: false, error: String(e.message || e) }), { status: 502, headers: { 'Content-Type': 'application/json' } });
       }
@@ -1668,29 +1537,6 @@ Para "simplificationItems", agrupa por área funcional/componente de aplicación
       }
     }
 
-    if (url.pathname === '/api/resumen-cuenta' && request.method === 'POST') {
-      const token = await getDelfosToken(env);
-      if (!token) return new Response(JSON.stringify({ ok: false, error: 'Falta configurar DELFOS_API_TOKEN' }), { status: 500, headers: { 'Content-Type': 'application/json' } });
-
-      let body;
-      try { body = await request.json(); } catch (e) { return new Response('JSON inválido', { status: 400 }); }
-      const { cliente, proyectos } = body;
-      const username = request.headers.get('Cf-Access-Authenticated-User-Email') || 'usuario-crm';
-      const sessionId = crypto.randomUUID();
-
-      const prompt = `Eres un asistente de Project Management para SEIDOR México. Con base en el estado de TODOS los proyectos activos del cliente "${cliente}", escribe un resumen ejecutivo de cuenta de 4 a 6 oraciones, en español, en prosa corrida (sin encabezados ni viñetas), pensado para una revisión trimestral de negocio (QBR) con dirección. Cubre: salud general de la cuenta en conjunto, cuál proyecto está más en riesgo o más atrasado si alguno destaca, y el panorama de Change Requests pendientes. No inventes información que no esté en los datos.
-
-PROYECTOS DEL CLIENTE:
-${JSON.stringify(proyectos || [])}`;
-
-      try {
-        const resumen = await delfosGetCompletion(token, { sessionId, username, text: prompt, useOnlineSearch: false });
-        return new Response(JSON.stringify({ ok: true, resumen }), { headers: { 'Content-Type': 'application/json' } });
-      } catch (e) {
-        return new Response(JSON.stringify({ ok: false, error: String(e.message || e) }), { status: 502, headers: { 'Content-Type': 'application/json' } });
-      }
-    }
-
     if (url.pathname === '/api/handover-extraer' && request.method === 'POST') {
       const token = await getDelfosToken(env);
       if (!token) return new Response(JSON.stringify({ ok: false, error: 'Falta configurar DELFOS_API_TOKEN' }), { status: 500, headers: { 'Content-Type': 'application/json' } });
@@ -1750,27 +1596,6 @@ ${JSON.stringify(proyectos || [])}`;
       }
     }
 
-    if (url.pathname === '/api/revisor-cronograma' && request.method === 'POST') {
-      const token = await getDelfosToken(env);
-      if (!token) return new Response(JSON.stringify({ ok: false, error: 'Falta configurar DELFOS_API_TOKEN' }), { status: 500, headers: { 'Content-Type': 'application/json' } });
-
-      let body;
-      try { body = await request.json(); } catch (e) { return new Response('JSON inválido', { status: 400 }); }
-      const { proyecto, tareas, hallazgosDuros, rutaCritica } = body;
-      const username = request.headers.get('Cf-Access-Authenticated-User-Email') || 'usuario-crm';
-      const sessionId = crypto.randomUUID();
-
-      const listaTareas = (tareas || []).map(t => `- ${t.nombre}${t.fase ? ' (' + t.fase + ')' : ''}: ${t.inicio || '?'} → ${t.fin || '?'}${t.hito ? ' [HITO]' : ''}`).join('\n');
-      const prompt = `Eres un Project Manager senior de proyectos de implementación SAP revisando el cronograma del proyecto "${proyecto}". Aquí está la lista de tareas (nombre, fase, fechas):\n\n${listaTareas}\n\nHallazgos técnicos ya detectados automáticamente (fechas, traslapes):\n${(hallazgosDuros||[]).join('\n') || 'Ninguno'}\n\nTareas en la ruta crítica (sin holgura): ${(rutaCritica||[]).join(', ') || 'Ninguna detectada'}\n\nEscribe un resumen ejecutivo breve (máximo 120 palabras, en español, tono directo) para el Gerente de Proyecto, que incluya: 1) si faltan hitos típicos de un proyecto SAP (Fit-to-Standard, UAT, Cutover, Hypercare, Go-Live) que no aparecen en la lista, 2) si alguna duración se ve claramente fuera de rango para el tipo de tarea, 3) un comentario sobre los hallazgos técnicos ya detectados. No repitas la lista de tareas. Responde solo con el texto del resumen, sin markdown ni encabezados.`;
-
-      try {
-        const resumen = await delfosGetCompletion(token, { sessionId, username, text: prompt, fileRefs: [], useOnlineSearch: false });
-        return new Response(JSON.stringify({ ok: true, resumen: resumen.trim() }), { headers: { 'Content-Type': 'application/json' } });
-      } catch (e) {
-        return new Response(JSON.stringify({ ok: false, error: String(e.message || e) }), { status: 502, headers: { 'Content-Type': 'application/json' } });
-      }
-    }
-
     if (url.pathname === '/api/metricas-sap' && request.method === 'POST') {
       const token = await getDelfosToken(env);
       if (!token) return new Response(JSON.stringify({ ok: false, error: 'Falta configurar DELFOS_API_TOKEN' }), { status: 500, headers: { 'Content-Type': 'application/json' } });
@@ -1808,88 +1633,6 @@ ${texto && String(texto).trim() ? 'MÉTRICAS A EXPLICAR (una por línea o separa
       return new Response(stream.readable, { headers: { 'Content-Type': 'application/x-ndjson' } });
     }
 
-    if (url.pathname === '/api/wbs' && request.method === 'GET') {
-      const raw = await env.PM_KV.get('wbs_log');
-      return new Response(raw || '{"proyectos":{}}', { headers: { 'Content-Type': 'application/json' } });
-    }
-
-    if (url.pathname === '/api/wbs' && request.method === 'POST') {
-      { const _bloqueo = await requierePermiso(request, env, 'completo'); if (_bloqueo) return _bloqueo; }
-      let body;
-      try {
-        body = await request.json();
-        if (!body || typeof body.proyecto !== 'string' || !Array.isArray(body.tareas)) throw new Error('shape inválido');
-      } catch (e) {
-        return new Response('JSON inválido', { status: 400 });
-      }
-      const email = request.headers.get('Cf-Access-Authenticated-User-Email') || 'desconocido';
-      const raw = await env.PM_KV.get('wbs_log');
-      const store = raw ? JSON.parse(raw) : { proyectos: {} };
-      store.proyectos[body.proyecto] = { tareas: body.tareas, guardadoPor: email, guardadoAt: new Date().toISOString() };
-      await env.PM_KV.put('wbs_log', JSON.stringify(store));
-      return new Response(JSON.stringify({ ok: true }), { headers: { 'Content-Type': 'application/json' } });
-    }
-
-    if (url.pathname === '/api/wbs-generar' && request.method === 'POST') {
-      const token = await getDelfosToken(env);
-      if (!token) return new Response(JSON.stringify({ ok: false, error: 'Falta configurar DELFOS_API_TOKEN' }), { status: 500, headers: { 'Content-Type': 'application/json' } });
-
-      let body;
-      try { body = await request.json(); } catch (e) { return new Response('JSON inválido', { status: 400 }); }
-      const { proyecto, alcanceResumen, fases, integraciones, presupuestoHoras } = body;
-      const username = request.headers.get('Cf-Access-Authenticated-User-Email') || 'usuario-crm';
-      const sessionId = crypto.randomUUID();
-
-      const prompt = `Eres un Project Manager experto en implementaciones SAP bajo la metodología SAP Activate (Prepare, Explore, Realize, Deploy, Run). Con base en el alcance, fases e integraciones de este proyecto, genera un desglose de tareas (WBS) razonable y concreto. Responde ÚNICAMENTE con un arreglo JSON válido, sin texto adicional, sin markdown, con este formato exacto:
-
-[{"fase":"Prepare","tarea":"","entregable":"","rolResponsable":"","duracionEstimada":""}]
-
-Usa como fases: Prepare, Explore, Realize, Deploy, Cutover, Run. Genera entre 3 y 6 tareas por fase, concretas y accionables (no genéricas), considerando el alcance e integraciones dados. "duracionEstimada" debe ser texto corto como "3 días" o "1 semana". "rolResponsable" debe ser un rol típico de un proyecto SAP (ej. "PM", "Consultor Funcional FI", "Consultor Técnico BASIS", "Arquitecto de Integración"). No inventes texto genérico tipo "Tarea 1" — basa cada tarea en el alcance real dado.
-
-ALCANCE:
-${alcanceResumen || 'No especificado'}
-
-FASES DEL SOW:
-${JSON.stringify(fases || [])}
-
-INTEGRACIONES:
-${JSON.stringify(integraciones || [])}
-
-PRESUPUESTO DE HORAS POR ROL:
-${JSON.stringify(presupuestoHoras || [])}`;
-
-      try {
-        const raw = await delfosGetCompletion(token, { sessionId, username, text: prompt, useOnlineSearch: false });
-        const match = raw.match(/\[[\s\S]*\]/);
-        const tareas = match ? JSON.parse(match[0]) : [];
-        return new Response(JSON.stringify({ ok: true, tareas }), { headers: { 'Content-Type': 'application/json' } });
-      } catch (e) {
-        return new Response(JSON.stringify({ ok: false, error: String(e.message || e) }), { status: 502, headers: { 'Content-Type': 'application/json' } });
-      }
-    }
-
-    if (url.pathname === '/api/consumo-horas' && request.method === 'GET') {
-      const raw = await env.PM_KV.get('consumo_horas');
-      return new Response(raw || '{"proyectos":{}}', { headers: { 'Content-Type': 'application/json' } });
-    }
-
-    if (url.pathname === '/api/consumo-horas' && request.method === 'POST') {
-      { const _bloqueo = await requierePermiso(request, env, 'completo'); if (_bloqueo) return _bloqueo; }
-      let body;
-      try {
-        body = await request.json();
-        if (!body || typeof body.proyecto !== 'string' || typeof body.datos !== 'object') throw new Error('shape inválido');
-      } catch (e) {
-        return new Response('JSON inválido', { status: 400 });
-      }
-      const email = request.headers.get('Cf-Access-Authenticated-User-Email') || 'desconocido';
-      const raw = await env.PM_KV.get('consumo_horas');
-      const store = raw ? JSON.parse(raw) : { proyectos: {} };
-      store.proyectos[body.proyecto] = { ...body.datos, guardadoPor: email, guardadoAt: new Date().toISOString() };
-      await env.PM_KV.put('consumo_horas', JSON.stringify(store));
-      return new Response(JSON.stringify({ ok: true }), { headers: { 'Content-Type': 'application/json' } });
-    }
-
     if (url.pathname === '/api/linea-base' && request.method === 'GET') {
       const raw = await env.PM_KV.get('lineas_base');
       return new Response(raw || '{"proyectos":{}}', { headers: { 'Content-Type': 'application/json' } });
@@ -1910,44 +1653,6 @@ ${JSON.stringify(presupuestoHoras || [])}`;
       store.proyectos[body.proyecto] = { ...body.datos, guardadoPor: email, guardadoAt: new Date().toISOString() };
       await env.PM_KV.put('lineas_base', JSON.stringify(store));
       return new Response(JSON.stringify({ ok: true }), { headers: { 'Content-Type': 'application/json' } });
-    }
-
-    if (url.pathname === '/api/resumen-general' && request.method === 'POST') {
-      const token = await getDelfosToken(env);
-      if (!token) return new Response(JSON.stringify({ ok: false, error: 'Falta configurar DELFOS_API_TOKEN' }), { status: 500, headers: { 'Content-Type': 'application/json' } });
-
-      let body;
-      try { body = await request.json(); } catch (e) { return new Response('JSON inválido', { status: 400 }); }
-      const { proyecto, lineaBase, raid, dependencias, compromisos, changeRequests, checklist } = body;
-      const username = request.headers.get('Cf-Access-Authenticated-User-Email') || 'usuario-crm';
-      const sessionId = crypto.randomUUID();
-
-      const prompt = `Eres un asistente de Project Management para SEIDOR México. Con base en TODO el estado del proyecto "${proyecto}" (línea base contractual, RAID, dependencias críticas, compromisos, change requests, y avance del checklist de Quality Gates), escribe un resumen ejecutivo de 4 a 6 oraciones, en español, en prosa corrida (sin encabezados ni viñetas), para presentar a un Steering Committee o dirección. Cubre: salud general del proyecto, el riesgo o bloqueo más importante si existe, estado de change requests pendientes, y qué tan listo está para su siguiente fase o para cutover según el checklist. No inventes información que no esté en los datos.
-
-LÍNEA BASE:
-${JSON.stringify(lineaBase || {})}
-
-RAID:
-${JSON.stringify(raid || [])}
-
-DEPENDENCIAS CRÍTICAS:
-${JSON.stringify(dependencias || [])}
-
-COMPROMISOS:
-${JSON.stringify(compromisos || [])}
-
-CHANGE REQUESTS:
-${JSON.stringify(changeRequests || [])}
-
-AVANCE DE CHECKLIST (Quality Gates):
-${JSON.stringify(checklist || [])}`;
-
-      try {
-        const resumen = await delfosGetCompletion(token, { sessionId, username, text: prompt, useOnlineSearch: false });
-        return new Response(JSON.stringify({ ok: true, resumen }), { headers: { 'Content-Type': 'application/json' } });
-      } catch (e) {
-        return new Response(JSON.stringify({ ok: false, error: String(e.message || e) }), { status: 502, headers: { 'Content-Type': 'application/json' } });
-      }
     }
 
     if (url.pathname === '/api/backup-completo' && request.method === 'GET') {
