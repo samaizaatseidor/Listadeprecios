@@ -486,7 +486,7 @@ const NIVEL_RANGO = { 'ninguno': 0, 'lectura': 1, 'completo': 2 };
 // modo 'accion': exige 'completo' (p. ej. enviar correos).
 // modo 'admin':  solo administradores.  modo 'audit': leer = Auditoría; escribir = cualquier usuario autenticado.
 // Una ruta /api/* sin regla aquí queda denegada (acceso por defecto = ninguno).
-const RUTAS_PROPIAS = ['/api/mi-permiso', '/api/whoami', '/api/roles-config', '/api/wbr-enviar', '/api/asistente', '/api/saludo', '/api/seidor-home']; // validan por su cuenta
+const RUTAS_PROPIAS = ['/api/mi-permiso', '/api/whoami', '/api/roles-config', '/api/wbr-enviar', '/api/asistente', '/api/saludo', '/api/seidor-home', '/api/mi-menu', '/api/bienvenida-v2']; // validan por su cuenta
 const PAGINAS_PROYECTO = ['handover'];
 const RUTAS_PERMISO = {
   '/api/projects': { modo:'datos', paginas:['pipeline','ficha','kpis'], escritura:['pipeline','ficha'] },
@@ -2637,6 +2637,29 @@ ${texto && String(texto).trim() ? 'MÉTRICAS A EXPLICAR (una por línea o separa
       };
       await env.PM_KV.put('roles_config', JSON.stringify(nuevaCfg));
       return new Response(JSON.stringify({ ok:true }), { headers: { 'Content-Type': 'application/json' } });
+    }
+
+    // Menú lateral: qué páginas puede ver esta persona (un solo viaje) y si le toca la bienvenida del Sitio 2.0.
+    // Es solo para mostrar u ocultar enlaces; el acceso real lo sigue validando cada ruta /api/*.
+    if (url.pathname === '/api/mi-menu' && request.method === 'GET') {
+      const email = (request.headers.get('Cf-Access-Authenticated-User-Email') || '').toLowerCase();
+      const cfg = await getRolesConfig(env);
+      const admin = esAdmin(email, cfg);
+      const permisos = {};
+      for (const id of Object.keys(PAGINAS_REGISTRO)) {
+        const m = admin ? 2 : (email ? nivelMax(cfg, email, [id]) : 0);
+        permisos[id] = m >= 2 ? 'completo' : m === 1 ? 'lectura' : 'ninguno';
+      }
+      let bienvenida = false;
+      if (email) { try { bienvenida = !(await env.PM_KV.get('bienvenida_v2_' + email)); } catch (e) {} }
+      return new Response(JSON.stringify({ ok: true, email, esAdmin: admin, permisos, bienvenida }), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
+    }
+
+    if (url.pathname === '/api/bienvenida-v2' && request.method === 'POST') {
+      const email = (request.headers.get('Cf-Access-Authenticated-User-Email') || '').toLowerCase();
+      if (!email) return new Response(JSON.stringify({ ok: false }), { status: 403, headers: { 'Content-Type': 'application/json' } });
+      await env.PM_KV.put('bienvenida_v2_' + email, new Date().toISOString());
+      return new Response(JSON.stringify({ ok: true }), { headers: { 'Content-Type': 'application/json' } });
     }
 
     if (url.pathname === '/api/whoami') {
