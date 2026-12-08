@@ -343,13 +343,7 @@
           <a href="/dias-habiles.html">Días Hábiles México</a>
           <a href="/minutas.html">Generador de Minutas / Status</a>
           <a href="/correo-cliente.html">Redactor de Correos a Cliente</a>
-          <a href="/proyecto.html">Dashboard de Proyecto</a>
-          <a href="/checklist.html">Checklist de Quality Gates y Cutover</a>
-          <a href="/iniciar-proyecto.html">Iniciar Proyecto desde SOW/DDA</a>
-          <a href="/vista-general.html">Vista General del Proyecto</a>
-          <a href="/reporte-cuenta.html">Reporte de Cuenta (QBR)</a>
           <a href="/partners.html">Partners</a>
-          <a href="/rentabilidad.html">Rentabilidad de Proyectos</a>
           <a href="/ams.html" class="active">Seguimiento de AMS</a>
         </div>
       </div>
@@ -717,16 +711,6 @@ Promise.all([ fetch('/api/mi-permiso?page=ams').then(function(r){return r.json()
   if(!S.editable) $('roNote').innerHTML='<div class="ro-note">Modo solo lectura: tu rol no permite editar contratos AMS.</div>';
   pintar();
 }).catch(function(){ $('vista').innerHTML='<div class="loading">No se pudieron cargar los contratos. Verifica tu acceso o recarga.</div>'; });
-})();
-</script>
-<script>
-(function(){
-  var esProduccion = location.hostname === 'crmpresalesmx.com' || location.hostname === 'www.crmpresalesmx.com';
-  if(!esProduccion) return;
-  var ocultar = ['/proyecto.html','/iniciar-proyecto.html','/vista-general.html','/reporte-cuenta.html','/checklist.html'];
-  ocultar.forEach(function(href){
-    document.querySelectorAll('a[href="'+href+'"]').forEach(function(a){ a.style.display = 'none'; });
-  });
 })();
 </script>
 <script>

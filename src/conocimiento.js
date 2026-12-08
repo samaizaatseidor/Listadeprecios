@@ -44,11 +44,6 @@ Operaciones:
 - Días Hábiles México (/dias-habiles.html): calcula fechas de proyecto con festivos oficiales.
 - Generador de Minutas (/minutas.html): pegas notas de la llamada y devuelve una minuta estructurada.
 - Redactor de Correos a Cliente (/correo-cliente.html): describes la situación y da opciones de correo con el tono adecuado.
-- Dashboard de Proyecto (/proyecto.html): RAID, dependencias críticas y compromisos por proyecto.
-- Checklist de Quality Gates y Cutover (/checklist.html): basado en SAP Activate.
-- Iniciar Proyecto desde SOW/DDA (/iniciar-proyecto.html): con el SOW firmado arranca el proyecto con línea base, riesgos y dependencias.
-- Vista General del Proyecto (/vista-general.html): línea base, KPIs, avance del checklist y resumen ejecutivo.
-- Reporte de Cuenta (/reporte-cuenta.html): todos los proyectos activos de un cliente en una vista, para QBR.
 Finanzas:
 - Cartera Vencida (/cartera.html): se sube el Excel que ya maneja Finanzas, sin cambiar su formato, para ver antigüedad de saldos por cliente.
 Business Experience:

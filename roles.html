@@ -193,13 +193,7 @@
           <a href="/dias-habiles.html">Días Hábiles México</a>
           <a href="/minutas.html">Generador de Minutas / Status</a>
           <a href="/correo-cliente.html">Redactor de Correos a Cliente</a>
-          <a href="/proyecto.html">Dashboard de Proyecto</a>
-          <a href="/checklist.html">Checklist de Quality Gates y Cutover</a>
-          <a href="/iniciar-proyecto.html">Iniciar Proyecto desde SOW/DDA</a>
-          <a href="/vista-general.html">Vista General del Proyecto</a>
-          <a href="/reporte-cuenta.html">Reporte de Cuenta (QBR)</a>
           <a href="/partners.html">Partners</a>
-          <a href="/rentabilidad.html">Rentabilidad de Proyectos</a>
           <a href="/ams.html">Seguimiento de AMS</a>
         </div>
       </div>
@@ -265,9 +259,9 @@ const SECCION_DE = {
   'contactos-sap':'Comercial','forecast-semanal':'Comercial','forecast-semanal-ae':'Comercial','simulador-margen':'Comercial',
   'pipeline':'Presales','documentos':'Presales','kpis':'Presales','sow-review':'Presales','handover':'Presales','estimador':'Presales',
   'tecnicas-presentacion':'Presales','meddpicc':'Presales',
-  'wbr-operaciones-b1':'Operaciones','dias-habiles':'Operaciones','minutas':'Operaciones','correo-cliente':'Operaciones','proyecto':'Operaciones',
-  'checklist':'Operaciones','iniciar-proyecto':'Operaciones','vista-general':'Operaciones','reporte-cuenta':'Operaciones','partners':'Operaciones',
-  'rentabilidad':'Operaciones','rentabilidad-finanzas':'Operaciones','ams':'Operaciones',
+  'wbr-operaciones-b1':'Operaciones','dias-habiles':'Operaciones','minutas':'Operaciones','correo-cliente':'Operaciones',
+  'partners':'Operaciones',
+  'ams':'Operaciones',
   'cartera':'Finanzas',
   'bx-base-instalada':'Business Experience',
   'auditoria':'Administración',
@@ -554,16 +548,6 @@ document.addEventListener('input', function(e){
 });
 
 init();
-</script>
-<script>
-(function(){
-  var esProduccion = location.hostname === 'crmpresalesmx.com' || location.hostname === 'www.crmpresalesmx.com';
-  if(!esProduccion) return;
-  var ocultar = ['/proyecto.html','/iniciar-proyecto.html','/vista-general.html','/reporte-cuenta.html','/checklist.html'];
-  ocultar.forEach(function(href){
-    document.querySelectorAll('a[href="'+href+'"]').forEach(function(a){ a.style.display = 'none'; });
-  });
-})();
 </script>
 <script>
 (function(){

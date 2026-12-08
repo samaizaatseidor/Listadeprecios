@@ -160,13 +160,7 @@
           <a href="/dias-habiles.html">Días Hábiles México</a>
           <a href="/minutas.html">Generador de Minutas / Status</a>
           <a href="/correo-cliente.html">Redactor de Correos a Cliente</a>
-          <a href="/proyecto.html">Dashboard de Proyecto</a>
-          <a href="/checklist.html">Checklist de Quality Gates y Cutover</a>
-          <a href="/iniciar-proyecto.html">Iniciar Proyecto desde SOW/DDA</a>
-          <a href="/vista-general.html">Vista General del Proyecto</a>
-          <a href="/reporte-cuenta.html">Reporte de Cuenta (QBR)</a>
           <a href="/partners.html">Partners</a>
-          <a href="/rentabilidad.html">Rentabilidad de Proyectos</a>
           <a href="/ams.html">Seguimiento de AMS</a>
         </div>
       </div>
@@ -279,41 +273,6 @@
       <p>Describe la situación (retraso, escalación, cierre de fase) y recibe opciones de correo con el tono adecuado.</p>
     </a>
 
-    <a href="/proyecto.html" class="app-card">
-      <div class="app-icon">📐</div>
-      <span class="app-badge">PM</span>
-      <h3>Dashboard de Proyecto</h3>
-      <p>RAID, dependencias críticas, compromisos, Change Requests (kanban), consumo de horas vs. presupuesto y desglose de tareas (WBS) por proyecto, con KPIs y resumen ejecutivo generado por IA.</p>
-    </a>
-
-    <a href="/checklist.html" class="app-card">
-      <div class="app-icon">✅</div>
-      <span class="app-badge">PM</span>
-      <h3>Checklist de Quality Gates y Cutover</h3>
-      <p>Lista de verificación por fase de SAP Activate, más un checklist detallado de cutover/go-live, por proyecto.</p>
-    </a>
-
-    <a href="/iniciar-proyecto.html" class="app-card">
-      <div class="app-icon">🚀</div>
-      <span class="app-badge">PM</span>
-      <h3>Iniciar Proyecto desde SOW/DDA</h3>
-      <p>Sube el SOW firmado (y opcionalmente DDA/propuesta) para crear el proyecto con su línea base, riesgos y dependencias ya cargados.</p>
-    </a>
-
-    <a href="/vista-general.html" class="app-card">
-      <div class="app-icon">🧭</div>
-      <span class="app-badge">PM</span>
-      <h3>Vista General del Proyecto</h3>
-      <p>Línea base, KPIs, avance del checklist y resumen ejecutivo maestro — con su propio PPT combinado.</p>
-    </a>
-
-    <a href="/reporte-cuenta.html" class="app-card">
-      <div class="app-icon">📊</div>
-      <span class="app-badge">PM</span>
-      <h3>Reporte de Cuenta (QBR)</h3>
-      <p>Todos los proyectos activos de un cliente en una sola vista, con KPIs consolidados y resumen ejecutivo, para revisiones trimestrales.</p>
-    </a>
-
     <div class="app-card soon">
       <div class="app-icon">✨</div>
       <span class="app-badge">Próximamente</span>
@@ -333,16 +292,6 @@
   </div>
 </main>
 
-<script>
-(function(){
-  var esProduccion = location.hostname === 'crmpresalesmx.com' || location.hostname === 'www.crmpresalesmx.com';
-  if(!esProduccion) return;
-  var ocultar = ['/proyecto.html','/iniciar-proyecto.html','/vista-general.html','/reporte-cuenta.html','/checklist.html'];
-  ocultar.forEach(function(href){
-    document.querySelectorAll('a[href="'+href+'"]').forEach(function(a){ a.style.display = 'none'; });
-  });
-})();
-</script>
 <script>
 (function(){
   document.querySelectorAll('.nav-dropdown-btn').forEach(function(btn){
