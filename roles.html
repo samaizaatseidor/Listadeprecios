@@ -90,6 +90,7 @@
   .statusbar{position:fixed; left:50%; bottom:14px; transform:translateX(-50%); background:#fff; border:1px solid var(--line); box-shadow:var(--shadow); border-radius:20px; padding:6px 16px; font-size:12.5px; z-index:80; display:none;}
   .chip{display:inline-block; font-size:11px; font-weight:700; padding:2px 9px; border-radius:20px; margin:2px 4px 2px 0; border:1px solid transparent;}
   .chip.completo{background:#E7F7EE; color:#1F8A4C; border-color:#B9E1C9;} .chip.lectura{background:#FBF1DE; color:#8A6414; border-color:#E9D9AE;}
+  .chip.seccion{background:#E8EEFB; color:#2B4C9B; border-color:#C5D3F0;} .chip.fuera{background:#FDE9E9; color:#B42323; border-color:#F2C2C2;}
 </style>
 </head>
 <body>
@@ -254,6 +255,25 @@ const NIVELES = [
 ];
 const NIVEL_TXT = { ninguno:'Sin acceso', lectura:'Solo lectura', completo:'Acceso completo' };
 
+
+// Sección del menú superior a la que pertenece cada página (misma estructura que index.html).
+// Una página que no aparezca aquí se muestra como "Fuera del menú": candidata a limpieza.
+const SECCION_DE = {
+  'wbr-ejecutivo':'WBR','wbr-finanzas':'WBR','wbr-ventas':'WBR','wbr-operaciones':'WBR','wbr-bx':'WBR','wbr-cultura-talento':'WBR',
+  'wbr-ccflex':'WBR','wbr-cta':'WBR','wbr-anuncios':'WBR','wbr-marketing':'WBR','wbr-vop':'WBR',
+  'precios':'Comercial','ficha':'Comercial','prospecto':'Comercial','alta':'Comercial','metricas-sap':'Comercial','kyc':'Comercial',
+  'contactos-sap':'Comercial','forecast-semanal':'Comercial','forecast-semanal-ae':'Comercial','simulador-margen':'Comercial',
+  'pipeline':'Presales','documentos':'Presales','kpis':'Presales','sow-review':'Presales','handover':'Presales','estimador':'Presales',
+  'tecnicas-presentacion':'Presales','meddpicc':'Presales',
+  'wbr-operaciones-b1':'Operaciones','dias-habiles':'Operaciones','minutas':'Operaciones','correo-cliente':'Operaciones','proyecto':'Operaciones',
+  'checklist':'Operaciones','iniciar-proyecto':'Operaciones','vista-general':'Operaciones','reporte-cuenta':'Operaciones','partners':'Operaciones',
+  'rentabilidad':'Operaciones','rentabilidad-finanzas':'Operaciones','ams':'Operaciones',
+  'cartera':'Finanzas',
+  'bx-base-instalada':'Business Experience',
+  'auditoria':'Administración',
+};
+function seccionDe(id){ return SECCION_DE[id] || 'Fuera del menú'; }
+
 function esc(s){ return (s==null?'':String(s)).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function norm(s){ return (s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase(); }
 // Acceso cerrado por defecto: lo que un rol no menciona es "Sin acceso" (igual que en el servidor).
@@ -336,7 +356,7 @@ function borrarRol(){
 }
 function paginasVisibles(){
   const q = norm(filtroPaginas.trim());
-  return Object.entries(paginas).filter(([id,nombre])=>!q || norm(nombre).includes(q));
+  return Object.entries(paginas).filter(([id,nombre])=>!q || norm(nombre).includes(q) || norm(seccionDe(id)).includes(q));
 }
 function setNivel(pageId, nivel){
   if(!cfg.roles[rolSeleccionado]) return;
@@ -445,7 +465,7 @@ function render(){
 
       ${rolSeleccionado ? `
         <div class="toolbar">
-          <input type="search" id="filtroPaginas" value="${esc(filtroPaginas)}" placeholder="Buscar página…" aria-label="Buscar página">
+          <input type="search" id="filtroPaginas" value="${esc(filtroPaginas)}" placeholder="Buscar página o sección…" aria-label="Buscar página">
           <span style="flex:1"></span>
           <button class="btn btn-ghost" data-act="dup-rol">Duplicar rol</button>
           <button class="btn btn-danger" data-act="del-rol">Eliminar rol</button>
@@ -456,15 +476,16 @@ function render(){
           <span class="seg">${NIVELES.map(n=>`<button data-act="aplicar" data-nivel="${n.valor}">${n.etiqueta}</button>`).join('')}</span>
         </div>
         <table>
-          <tr><th style="width:34px;"><input type="checkbox" data-act="sel-todas" ${todosSel?'checked':''} aria-label="Marcar todas las páginas visibles"></th><th>Página</th><th>Nivel de acceso</th></tr>
+          <tr><th style="width:34px;"><input type="checkbox" data-act="sel-todas" ${todosSel?'checked':''} aria-label="Marcar todas las páginas visibles"></th><th>Página</th><th>Sección</th><th>Nivel de acceso</th></tr>
           ${vis.map(([pageId, nombre]) => {
             const n = nivelDe(rolSeleccionado, pageId);
             return `<tr>
               <td><input type="checkbox" data-act="sel-pagina" data-page="${esc(pageId)}" ${seleccion.has(pageId)?'checked':''} aria-label="Marcar ${esc(nombre)}"></td>
               <td>${esc(nombre)}</td>
+              <td><span class="chip ${seccionDe(pageId)==='Fuera del menú'?'fuera':'seccion'}">${esc(seccionDe(pageId))}</span></td>
               <td><span class="seg" role="group" aria-label="Nivel de acceso a ${esc(nombre)}">${NIVELES.map(x=>`<button data-act="nivel" data-page="${esc(pageId)}" data-nivel="${x.valor}" class="${n===x.valor?'on-'+x.valor:''}" aria-pressed="${n===x.valor}">${x.etiqueta}</button>`).join('')}</span></td>
             </tr>`;
-          }).join('') || '<tr><td colspan="3" class="sub">Ninguna página coincide con la búsqueda.</td></tr>'}
+          }).join('') || '<tr><td colspan="4" class="sub">Ninguna página coincide con la búsqueda.</td></tr>'}
         </table>
       ` : '<p class="sub">Crea un rol para empezar.</p>'}
     </div>
