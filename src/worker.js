@@ -429,6 +429,8 @@ const PAGINAS_REGISTRO = {
   'forecast-semanal-ae': 'Forecast Semanal — AE edita su propio tablero',
   'partners': 'Partners (registro, alta documental y tarifas)',
   'ams': 'Seguimiento de AMS (contratos, renovaciones y semáforos · ver y editar)',
+  'rentabilidad': 'Rentabilidad de Proyectos (Operaciones: ver y capturar)',
+  'rentabilidad-finanzas': 'Rentabilidad de Proyectos — Finanzas (facturación, tipo de cambio, carga SAP, validación)',
   'auditoria': 'Auditoría',
   'agentes': 'Agentes',
 };
