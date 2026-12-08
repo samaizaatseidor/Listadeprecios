@@ -171,6 +171,66 @@
   .acts{display:flex; gap:8px; justify-content:flex-end;}
   .hist td,.hist th{font-size:12px; padding:6px 8px; border-bottom:1px solid #EEF3F9; text-align:left; vertical-align:top;} .hist th{color:var(--grey); font-size:10.5px; text-transform:uppercase;}
   .leg{font-size:11.5px; color:var(--grey); margin:10px 2px 0;}
+
+  /* ===== Rediseño moderno (misma paleta navy / azul / cyan) ===== */
+  body{background:linear-gradient(180deg,#EDF3FA 0,#F4F8FC 320px);}
+  header{position:relative; overflow:hidden; padding:30px 28px;}
+  header:before{content:""; position:absolute; right:-80px; top:-120px; width:420px; height:420px; border-radius:50%; background:radial-gradient(circle,rgba(51,180,221,.35),transparent 65%);}
+  header:after{content:""; position:absolute; right:180px; bottom:-170px; width:340px; height:340px; border-radius:50%; background:radial-gradient(circle,rgba(30,91,184,.55),transparent 65%);}
+  header>*{position:relative; z-index:1;}
+  header h1{font-size:26px; letter-spacing:-.3px;}
+  .btn-add{backdrop-filter:blur(6px); border-radius:10px; transition:all .2s;} .btn-add:hover{transform:translateY(-1px);}
+  main{padding:22px 28px 64px;}
+  @keyframes up{from{opacity:0; transform:translateY(10px);} to{opacity:1; transform:none;}}
+  .kpis{gap:16px; margin-bottom:18px;}
+  .kpi{display:flex; gap:14px; align-items:center; border:1px solid rgba(216,226,238,.8); border-radius:20px; padding:18px; box-shadow:0 1px 2px rgba(14,30,63,.04),0 12px 30px rgba(14,30,63,.07); animation:up .5s both; transition:transform .2s, box-shadow .2s;}
+  .kpi:hover{transform:translateY(-3px); box-shadow:0 2px 4px rgba(14,30,63,.05),0 18px 38px rgba(14,30,63,.12);}
+  .kpi:before{display:none;}
+  .kpi:nth-child(2){animation-delay:.05s;} .kpi:nth-child(3){animation-delay:.1s;} .kpi:nth-child(4){animation-delay:.15s;} .kpi:nth-child(5){animation-delay:.2s;} .kpi:nth-child(6){animation-delay:.25s;}
+  .kpi .ic{flex:none; width:46px; height:46px; border-radius:14px; display:flex; align-items:center; justify-content:center; font-size:21px; background:#E8F0FB;}
+  .kpi.c .ic{background:#E0F5FC;} .kpi.r .ic{background:#FBE8E8;} .kpi.n .ic{background:#FDEBDD;} .kpi.k .ic{background:#E4E8EE;} .kpi.a .ic{background:#FBF1DE;}
+  .kpi .l{font-size:10.5px;} .kpi .v{font-size:28px; letter-spacing:-.5px; margin-top:2px;}
+  .kpi.r .v{color:#B23A3A;} .kpi.n .v{color:#C2610F;}
+  .panel{display:grid; grid-template-columns:minmax(340px,1fr) minmax(420px,1.7fr); gap:16px; margin-bottom:20px;}
+  .pn{background:#fff; border:1px solid rgba(216,226,238,.8); border-radius:20px; padding:18px 20px; box-shadow:0 1px 2px rgba(14,30,63,.04),0 12px 30px rgba(14,30,63,.06); animation:up .6s .1s both;}
+  .pn h3{margin:0 0 14px; font-size:13px; letter-spacing:.4px; color:var(--navy2);} .pn h3 small{color:var(--greyl); font-weight:500; margin-left:6px;}
+  .pd{display:flex; gap:22px; align-items:center; flex-wrap:wrap;}
+  .dn{width:132px; height:132px; border-radius:50%; display:flex; align-items:center; justify-content:center; flex:none; box-shadow:0 6px 18px rgba(14,30,63,.12);}
+  .dh{width:84px; height:84px; border-radius:50%; background:#fff; display:flex; flex-direction:column; align-items:center; justify-content:center;} .dh b{font-size:26px; color:var(--navy2); line-height:1;} .dh span{font-size:10px; color:var(--greyl); text-transform:uppercase; letter-spacing:.5px;}
+  .lgs{flex:1; min-width:180px; display:flex; flex-direction:column; gap:4px;}
+  .lgd{display:grid; grid-template-columns:12px 1fr auto auto; white-space:nowrap; gap:8px; align-items:center; border:none; background:transparent; padding:6px 8px; border-radius:10px; font:500 12.5px Poppins,sans-serif; color:var(--ink); cursor:pointer; text-align:left; transition:background .15s;}
+  .lgd:hover,.lgd.on{background:#EEF4FB;} .lgd i{width:10px; height:10px; border-radius:50%;} .lgd b{color:var(--navy2);} .lgd em{font-style:normal; color:var(--greyl); font-size:11.5px; min-width:54px; text-align:right;}
+  .bars{display:flex; gap:6px; align-items:flex-end; height:190px;}
+  .bc{flex:1; display:flex; flex-direction:column; align-items:center; height:100%; min-width:0;}
+  .bv{font-size:10px; font-weight:700; color:var(--navy2); height:16px; white-space:nowrap;}
+  .bb{flex:1; width:100%; display:flex; align-items:flex-end; justify-content:center; border-bottom:1px solid var(--line);}
+  .bb i{display:block; width:72%; max-width:34px; border-radius:8px 8px 3px 3px; transform-origin:bottom; animation:grow .7s cubic-bezier(.2,.8,.2,1) both;}
+  @keyframes grow{from{transform:scaleY(0);} to{transform:scaleY(1);}}
+  .bl{font-size:10px; color:var(--greyl); margin-top:6px; white-space:nowrap;}
+  .tabs2{padding:5px; background:#E4ECF6; border-radius:14px; width:max-content; max-width:100%;}
+  .tab2{border:none; background:transparent; border-radius:10px; padding:8px 18px; color:var(--grey); transition:all .2s;} .tab2:hover{color:var(--navy2);} .tab2.on{background:#fff; color:var(--navy2); box-shadow:0 2px 8px rgba(14,30,63,.12);}
+  .tabs2 .chip{border:none; background:transparent;} .tabs2 .chip.on{background:var(--navy2); color:#fff;}
+  .tabs2{width:auto; display:flex;}
+  .bar{margin-bottom:16px;} .bar input[type=search]{border-radius:12px; padding:10px 16px; box-shadow:0 1px 2px rgba(14,30,63,.04);}
+  .bar select{border-radius:12px; padding:9px 14px;} .chip{border-radius:12px; padding:8px 14px;}
+  .tw{border:1px solid rgba(216,226,238,.8); border-radius:20px; box-shadow:0 1px 2px rgba(14,30,63,.04),0 16px 40px rgba(14,30,63,.08); animation:up .6s .15s both;}
+  table.t th{background:rgba(244,248,252,.92); backdrop-filter:blur(6px); padding:13px 10px; font-size:10px; letter-spacing:.8px; color:#7C8AA1; border-bottom:1px solid var(--line);}
+  table.t td{padding:9px 8px; border-bottom:1px solid #F0F4F9; transition:background .15s;}
+  table.t tr:hover td{background:#F6FAFE;} table.t tr:hover td.pep{background:#F6FAFE;}
+  table.t tr td:first-child{box-shadow:inset 4px 0 0 transparent;}
+  table.t tr.s-rojo td:first-child{box-shadow:inset 4px 0 0 #C94A4A;} table.t tr.s-naranja td:first-child{box-shadow:inset 4px 0 0 #E58A2B;} table.t tr.s-amarillo td:first-child{box-shadow:inset 4px 0 0 #E0B628;} table.t tr.s-verde td:first-child{box-shadow:inset 4px 0 0 #2FA86A;} table.t tr.s-gris td:first-child{box-shadow:inset 4px 0 0 #8A97AC;} table.t tr.s-ok td:first-child{box-shadow:inset 4px 0 0 #2FA86A;}
+  table.t td.pep .ed{font-weight:700; color:var(--navy2);}
+  .ed{border-radius:8px;} .ed:hover{border-color:#D2DEEC;}
+  select.ed{appearance:none; -webkit-appearance:none; background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%238A97AC' stroke-width='1.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 8px center; padding-right:24px;}
+  .sm{padding:4px 11px; font-size:11px; box-shadow:inset 0 0 0 1px rgba(0,0,0,.04);}
+  .sm.rojo:before,.sm.naranja:before{animation:pulso 1.8s infinite;} @keyframes pulso{0%,100%{opacity:1;}50%{opacity:.35;}}
+  .pg{height:4px; border-radius:4px; background:#E8EEF6; margin:3px 6px 0; overflow:hidden;} .pg i{display:block; height:100%; border-radius:4px; background:linear-gradient(90deg,var(--cyan),var(--blue));}
+  .avw{display:flex; align-items:center; gap:4px; min-width:180px;} .av{flex:none; width:26px; height:26px; border-radius:50%; color:#fff; font-size:10px; font-weight:700; display:flex; align-items:center; justify-content:center; margin-left:4px;}
+  .btn{border-radius:10px;} .btn.s{border-radius:8px;}
+  .kcol{background:#E9F0F8; border-radius:18px;} .kc{border-radius:14px; transition:transform .15s, box-shadow .15s;} .kc:hover{transform:translateY(-2px); box-shadow:0 8px 20px rgba(14,30,63,.1);}
+  .dlg .box{border-radius:22px;}
+  .leg{font-size:12px;}
+  @media(max-width:1100px){ .panel{grid-template-columns:1fr;} }
 </style>
 </head>
 <body>
@@ -301,6 +361,7 @@
 <main>
   <div id="roNote"></div>
   <div class="kpis" id="kpis"></div>
+  <div class="panel" id="panel"></div>
   <div class="tabs2" id="tabs"></div>
   <div class="bar" id="bar"></div>
   <div id="vista"><div class="loading">Cargando contratos…</div></div>
@@ -403,14 +464,34 @@ function kpis(){
   var tot=sum(vig,function(c){return c.monto;}), mrr=sum(vig,mensual);
   var por={}; vig.forEach(function(c){ var k=c.pep.split(/[-\s]/).slice(1,2)[0]||c.pep; por[k]=(por[k]||0)+c.monto; });
   var top=Object.keys(por).sort(function(a,b){ return por[b]-por[a]; })[0];
-  var K=function(cls,l,v,s){ return '<div class="kpi '+cls+'"><div class="l">'+l+'</div><div class="v">'+v+'</div><div class="s">'+s+'</div></div>'; };
+  var K=function(cls,ic,l,v,s){ return '<div class="kpi '+cls+'"><div class="ic">'+ic+'</div><div class="tx"><div class="l">'+l+'</div><div class="v">'+v+'</div><div class="s">'+s+'</div></div></div>'; };
   $('kpis').innerHTML =
-    K('', 'Contratos vigentes', vig.length, mil(tot)+' contratado')+
-    K('c', 'MRR (monto mensual)', mil(mrr), 'MXN · ≈ €'+Math.round(mrr/(S.d.tc||20.12)/1000)+' k')+
-    K('r', 'Vencen en ≤ 30 días', r30.length, mil(sum(r30,function(c){return c.monto;}))+' por renovar')+
-    K('n', 'Vencen en 31–90 días', r90.length, mil(sum(r90,function(c){return c.monto;}))+' en ventana de renovación')+
-    K('k', 'Vencidos sin cerrar', venc.length, mil(sum(venc,function(c){return c.monto;}))+' · definir renovación o cierre')+
-    K('a', 'Mayor concentración', tot?Math.round(por[top]/tot*100)+'%':'—', top?esc(top)+' del monto vigente':'');
+    K('', '📑', 'Contratos vigentes', vig.length, mil(tot)+' contratado')+
+    K('c', '💧', 'MRR mensual', mil(mrr), 'MXN · ≈ €'+Math.round(mrr/(S.d.tc||20.12)/1000)+' k')+
+    K('r', '🔥', 'Vencen en ≤ 30 días', r30.length, mil(sum(r30,function(c){return c.monto;}))+' por renovar')+
+    K('n', '⏳', 'Vencen en 31–90 días', r90.length, mil(sum(r90,function(c){return c.monto;}))+' en ventana')+
+    K('k', '⚠️', 'Vencidos sin cerrar', venc.length, mil(sum(venc,function(c){return c.monto;}))+' por definir')+
+    K('a', '🎯', 'Mayor concentración', tot?Math.round(por[top]/tot*100)+'%':'—', top?esc(top)+' del monto vigente':'');
+  panel(act);
+}
+var SEMC={rojo:'#C94A4A',naranja:'#E58A2B',amarillo:'#E0B628',verde:'#2FA86A',gris:'#8A97AC'};
+var SEMN={rojo:'≤ 30 días',naranja:'31–90 días',amarillo:'91–180 días',verde:'> 180 días',gris:'Vencido'};
+function panel(act){
+  var m={rojo:0,naranja:0,amarillo:0,verde:0,gris:0}, n={rojo:0,naranja:0,amarillo:0,verde:0,gris:0}, tot=0;
+  act.forEach(function(c){ var k=sem(c).k; if(m[k]==null) return; m[k]+=c.monto||0; n[k]++; tot+=c.monto||0; });
+  var ang=0, seg=[]; Object.keys(m).forEach(function(k){ if(!m[k]) return; var d=m[k]/tot*360; seg.push(SEMC[k]+' '+ang.toFixed(1)+'deg '+(ang+d).toFixed(1)+'deg'); ang+=d; });
+  var dona='<div class="dn" style="background:conic-gradient('+(seg.join(',')||'#E4E8EE 0 360deg')+')"><div class="dh"><b>'+act.length+'</b><span>contratos</span></div></div>';
+  var leg=Object.keys(m).filter(function(k){ return n[k]; }).map(function(k){ return '<button class="lgd'+(S.sem===k?' on':'')+'" data-s="'+k+'"><i style="background:'+SEMC[k]+'"></i><span>'+SEMN[k]+'</span><b>'+n[k]+'</b><em>'+mil(m[k])+'</em></button>'; }).join('');
+  // vencimientos por mes (monto): vencidos + próximos 12 meses
+  var meses=[], base=new Date(HOY.getFullYear(), HOY.getMonth(), 1), NM=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+  meses.push({l:'Vencido',v:0,k:'gris'}); for(var i=0;i<12;i++){ var d=new Date(base.getFullYear(), base.getMonth()+i, 1); meses.push({l:NM[d.getMonth()]+(d.getMonth()===0||i===0?' '+String(d.getFullYear()).slice(2):''),v:0,y:d.getFullYear(),mo:d.getMonth(),n:0}); }
+  act.forEach(function(c){ var f=pf(c.fin); if(!f) return; var dd=Math.round((f-HOY)/864e5);
+    if(dd<0){ meses[0].v+=c.monto||0; meses[0].n++; return; }
+    meses.forEach(function(x,ix){ if(ix&&x.y===f.getFullYear()&&x.mo===f.getMonth()){ x.v+=c.monto||0; x.n++; } }); });
+  var max=Math.max.apply(null,meses.map(function(x){return x.v;}))||1;
+  var barras=meses.map(function(x,ix){ var h=Math.max(x.v?6:2, Math.round(x.v/max*100)); var col=ix===0?SEMC.gris:(ix===1?SEMC.rojo:(ix<=3?SEMC.naranja:'#3D7BD9'));
+    return '<div class="bc" title="'+x.l+': '+x.n+' contratos · '+mxn(x.v)+'"><div class="bv">'+(x.v?mil(x.v):'')+'</div><div class="bb"><i style="height:'+h+'%;background:'+col+'"></i></div><div class="bl">'+x.l+'</div></div>'; }).join('');
+  $('panel').innerHTML='<div class="pn"><h3>Cartera por semáforo</h3><div class="pd">'+dona+'<div class="lgs">'+leg+'</div></div></div><div class="pn"><h3>Vencimientos por mes <small>monto MXN</small></h3><div class="bars">'+barras+'</div></div>';
 }
 
 /* ---------- controles ---------- */
@@ -436,6 +517,11 @@ var COLS = [
  ['monto','Monto total MXN','num'],['mensual','Mensual MXN','num'],['horas','Horas contrato','num'],['hmes','Horas/mes','num'],['eur','Mensual EUR','num'],
  ['cobro','Tipo de cobro'],['status','Status'],['lider','Líder'],['legal','Legal validó'],['nuevoContrato','Requiere nuevo contrato'],['motivo','Motivo de exclusión'],['notas','Notas'],['acc','','nos']
 ];
+function avance(c){ var a=pf(c.inicio), b=pf(c.fin); if(!a||!b||b<=a) return 0; return Math.max(0,Math.min(100,Math.round((HOY-a)/(b-a)*100))); }
+var AVC=['#1E5BB8','#33B4DD','#0E1E3F','#6B4FD8','#0F8B8D','#C2610F','#B23A6E'];
+function ini(n){ var p=String(n||'').trim().split(/\s+/); return ((p[0]||'?')[0]+(p[1]?p[1][0]:'')).toUpperCase(); }
+function av(c,f){ var n=c[f]||'', h=0; for(var i=0;i<n.length;i++) h=(h*31+n.charCodeAt(i))%97;
+  return '<div class="avw"><span class="av" data-av="'+f+'" style="background:'+AVC[h%AVC.length]+'">'+esc(ini(n))+'</span><input class="ed w-l" data-f="'+f+'" type="text" value="'+esc(n)+'"'+(S.editable?'':' disabled')+'></div>'; }
 function tabla(){
   var rows=filtrada(), k=S.sort.k, dir=S.sort.dir;
   rows.sort(function(a,b){ var x=valor(a,k), y=valor(b,k); return (x<y?-1:x>y?1:0)*dir; });
@@ -446,13 +532,13 @@ function tabla(){
   var body=rows.map(function(c){
     var s=sem(c), sc=semC(c);
     var legal=function(f){ return '<select class="ed" data-f="'+f+'"'+dis+'>'+opciones(['Sí','No'],c[f],'')+'</select>'; };
-    return '<tr data-id="'+esc(c.id)+'">'+
+    return '<tr class="s-'+s.k+'" data-id="'+esc(c.id)+'">'+
      '<td data-c="sem"><span class="sm '+s.k+'">'+esc(s.t)+'</span></td>'+
      '<td>'+sel(c,'unidad',['D31','D20'],'')+'</td>'+
      '<td class="pep">'+inp(c,'pep','text','w-l')+'</td>'+
-     '<td>'+inp(c,'inicio','date','w-d')+'</td><td>'+inp(c,'fin','date','w-d')+'</td>'+
+     '<td>'+inp(c,'inicio','date','w-d')+'</td><td>'+inp(c,'fin','date','w-d')+'<div class="pg"><i style="width:'+avance(c)+'%"></i></div></td>'+
      '<td class="num calc" data-c="meses">'+meses(c)+'</td>'+
-     '<td>'+inp(c,'comercial','text','w-l')+'</td><td>'+inp(c,'contacto','text','w-l')+'</td>'+
+     '<td>'+av(c,'comercial')+'</td><td>'+inp(c,'contacto','text','w-l')+'</td>'+
      '<td>'+sel(c,'estatusRenov',ESTATUS_REN,'w-l')+'</td>'+
      '<td data-c="semc"><span class="sm '+sc.k+'">'+esc(sc.t)+'</span></td>'+
      '<td>'+inp(c,'monto','number','w-n')+'</td>'+
@@ -461,7 +547,7 @@ function tabla(){
      '<td class="num calc" data-c="hmes">'+hmes(c).toFixed(0)+'</td>'+
      '<td class="num calc" data-c="eur">€'+Math.round(mensual(c)/(S.d.tc||20.12)).toLocaleString('es-MX')+'</td>'+
      '<td>'+sel(c,'cobro',COBROS,'w-m')+'</td><td>'+sel(c,'status',STATUS,'w-m')+'</td>'+
-     '<td>'+inp(c,'lider','text','w-m')+'</td>'+
+     '<td>'+av(c,'lider')+'</td>'+
      '<td>'+legal('legal')+'</td><td>'+legal('nuevoContrato')+'</td>'+
      (S.tab==='revisar'?'<td>'+inp(c,'motivo','text','w-l')+'</td>':'')+
      '<td>'+inp(c,'notas','text','w-l')+'</td>'+
@@ -487,6 +573,7 @@ function porId(id){ return S.d.contratos.filter(function(c){ return c.id===id; }
 function refrescarFila(tr,c){
   var s=sem(c), sc=semC(c), q=function(n){ return tr.querySelector('[data-c="'+n+'"]'); };
   q('sem').innerHTML='<span class="sm '+s.k+'">'+esc(s.t)+'</span>'; q('semc').innerHTML='<span class="sm '+sc.k+'">'+esc(sc.t)+'</span>';
+  tr.className='s-'+s.k; var pg=tr.querySelector('.pg i'); if(pg) pg.style.width=avance(c)+'%';
   q('meses').textContent=meses(c); q('mensual').textContent=mxn(mensual(c)); q('hmes').textContent=hmes(c).toFixed(0); q('eur').textContent='€'+Math.round(mensual(c)/(S.d.tc||20.12)).toLocaleString('es-MX');
 }
 document.addEventListener('change', function(e){
