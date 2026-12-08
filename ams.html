@@ -231,6 +231,36 @@
   .dlg .box{border-radius:22px;}
   .leg{font-size:12px;}
   @media(max-width:1100px){ .panel{grid-template-columns:1fr;} }
+
+  /* ===== Gráficas: estilo "amazing dashboards" — dato héroe, historia resaltada, resto atenuado, etiquetas directas grandes ===== */
+  .panel{grid-template-columns:minmax(380px,1fr) minmax(520px,1.8fr);}
+  .pn{padding:24px 28px;}
+  .eb{font-size:12.5px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:#7C8AA1; margin-bottom:10px;}
+  .hero{display:flex; align-items:baseline; gap:14px; flex-wrap:wrap; margin-bottom:18px;}
+  .hero b{font-size:52px; font-weight:800; letter-spacing:-2px; color:var(--navy2); line-height:1;}
+  .hero span{font-size:15px; color:var(--grey); font-weight:500;}
+  .sgs{display:flex; gap:2px; height:22px; margin-bottom:20px;}
+  .sg{border:none; padding:0; cursor:pointer; min-width:6px; transition:opacity .15s, transform .15s; border-radius:4px;}
+  .sg:first-child{border-radius:11px 4px 4px 11px;} .sg:last-child{border-radius:4px 11px 11px 4px;} .sg:only-child{border-radius:11px;}
+  .sgs:hover .sg{opacity:.45;} .sgs .sg:hover,.sgs .sg.on{opacity:1; transform:scaleY(1.25);}
+  .fls{display:flex; flex-direction:column; gap:2px;}
+  .fl{display:grid; grid-template-columns:14px minmax(96px,1fr) auto 74px 42px; gap:12px; align-items:center; border:none; background:transparent; padding:9px 10px; border-radius:12px; font:500 15px Poppins,sans-serif; color:var(--ink); cursor:pointer; text-align:left; white-space:nowrap; transition:background .15s;}
+  .fl:hover,.fl.on{background:#EEF4FB;}
+  .fl i{width:11px; height:11px; border-radius:50%;} .fl .nm{font-weight:600; color:var(--navy2);} .fl .fc{color:var(--grey); font-size:13.5px;}
+  .fl b{font-size:16px; font-weight:700; color:var(--navy2); text-align:right;} .fl em{font-style:normal; font-size:13.5px; color:var(--greyl); text-align:right;}
+  .pn h3.ins{margin:0; font-size:22px; font-weight:600; letter-spacing:-.4px; color:var(--navy2); line-height:1.25;} .pn h3.ins b{font-weight:800; color:var(--blue);}
+  .ins2{font-size:14px; color:var(--grey); margin:4px 0 6px;}
+  .mcs{display:flex; gap:10px; align-items:flex-end; height:250px; margin-top:8px;}
+  .mc{flex:1; min-width:0; height:100%; display:flex; flex-direction:column; align-items:center; position:relative; cursor:default;}
+  .mv{font-size:13.5px; font-weight:700; color:var(--navy2); height:22px; white-space:nowrap;}
+  .mb{flex:1; width:100%; display:flex; align-items:flex-end; justify-content:center; border-bottom:1px solid #CBD6E4;}
+  .mb i{display:block; width:100%; max-width:24px; border-radius:6px 6px 0 0; background:#C3D6F0; transform-origin:bottom; animation:grow .8s cubic-bezier(.2,.8,.2,1) both; transition:background .15s;}
+  .mc.pico .mb i{background:linear-gradient(180deg,var(--blue),#0E3E8C);} .mc.ven .mb i{background:#9AA7BA;}
+  .mc:hover .mb i{background:var(--cyan);} .mc.pico:hover .mb i{background:var(--blue);}
+  .ml{font-size:12.5px; line-height:1.25; color:#5E6B82; margin-top:8px; text-align:center; font-weight:500; min-height:32px;}
+  .mc.pico .ml{color:var(--navy2); font-weight:700;}
+  .mc[data-tip]:hover:after{content:attr(data-tip); position:absolute; bottom:calc(100% - 2px); left:50%; transform:translateX(-50%); background:var(--navy2); color:#fff; font:600 12.5px Poppins,sans-serif; padding:8px 12px; border-radius:10px; white-space:nowrap; z-index:10; box-shadow:0 10px 24px rgba(10,18,38,.3); pointer-events:none;}
+  @media(max-width:1100px){ .fl{grid-template-columns:14px 1fr auto 70px;} .fl em{display:none;} }
 </style>
 </head>
 <body>
@@ -477,21 +507,30 @@ function kpis(){
 var SEMC={rojo:'#C94A4A',naranja:'#E58A2B',amarillo:'#E0B628',verde:'#2FA86A',gris:'#8A97AC'};
 var SEMN={rojo:'≤ 30 días',naranja:'31–90 días',amarillo:'91–180 días',verde:'> 180 días',gris:'Vencido'};
 function panel(act){
-  var m={rojo:0,naranja:0,amarillo:0,verde:0,gris:0}, n={rojo:0,naranja:0,amarillo:0,verde:0,gris:0}, tot=0;
-  act.forEach(function(c){ var k=sem(c).k; if(m[k]==null) return; m[k]+=c.monto||0; n[k]++; tot+=c.monto||0; });
-  var ang=0, seg=[]; Object.keys(m).forEach(function(k){ if(!m[k]) return; var d=m[k]/tot*360; seg.push(SEMC[k]+' '+ang.toFixed(1)+'deg '+(ang+d).toFixed(1)+'deg'); ang+=d; });
-  var dona='<div class="dn" style="background:conic-gradient('+(seg.join(',')||'#E4E8EE 0 360deg')+')"><div class="dh"><b>'+act.length+'</b><span>contratos</span></div></div>';
-  var leg=Object.keys(m).filter(function(k){ return n[k]; }).map(function(k){ return '<button class="lgd'+(S.sem===k?' on':'')+'" data-s="'+k+'"><i style="background:'+SEMC[k]+'"></i><span>'+SEMN[k]+'</span><b>'+n[k]+'</b><em>'+mil(m[k])+'</em></button>'; }).join('');
-  // vencimientos por mes (monto): vencidos + próximos 12 meses
-  var meses=[], base=new Date(HOY.getFullYear(), HOY.getMonth(), 1), NM=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
-  meses.push({l:'Vencido',v:0,k:'gris'}); for(var i=0;i<12;i++){ var d=new Date(base.getFullYear(), base.getMonth()+i, 1); meses.push({l:NM[d.getMonth()]+(d.getMonth()===0||i===0?' '+String(d.getFullYear()).slice(2):''),v:0,y:d.getFullYear(),mo:d.getMonth(),n:0}); }
+  var m={rojo:0,naranja:0,amarillo:0,verde:0,gris:0}, n={rojo:0,naranja:0,amarillo:0,verde:0,gris:0}, tot=0, mrr=0;
+  act.forEach(function(c){ var k=sem(c).k; if(m[k]==null) return; m[k]+=c.monto||0; n[k]++; tot+=c.monto||0; mrr+=mensual(c); });
+  var ks=Object.keys(m).filter(function(k){ return n[k]; });
+  var seg=ks.map(function(k){ return '<button class="sg'+(S.sem===k?' on':'')+'" data-s="'+k+'" style="flex:'+Math.max(m[k],tot*0.015)+';background:'+SEMC[k]+'" title="'+SEMN[k]+': '+n[k]+' contratos · '+mxn(m[k])+'"></button>'; }).join('');
+  var fil=ks.map(function(k){ var pc=tot?Math.round(m[k]/tot*100):0;
+    return '<button class="fl'+(S.sem===k?' on':'')+'" data-s="'+k+'"><i style="background:'+SEMC[k]+'"></i><span class="nm">'+SEMN[k]+'</span><span class="fc">'+n[k]+' contrato'+(n[k]===1?'':'s')+'</span><b>'+mil(m[k])+'</b><em>'+pc+'%</em></button>'; }).join('');
+  // vencimientos por mes: vencidos + próximos 12 meses
+  var base=new Date(HOY.getFullYear(), HOY.getMonth(), 1), NM=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+  var mm=[{l:'Vencido',v:0,n:0,ven:true}];
+  for(var i=0;i<12;i++){ var d=new Date(base.getFullYear(), base.getMonth()+i, 1); mm.push({l:NM[d.getMonth()]+' '+String(d.getFullYear()).slice(2),y:d.getFullYear(),mo:d.getMonth(),v:0,n:0}); }
   act.forEach(function(c){ var f=pf(c.fin); if(!f) return; var dd=Math.round((f-HOY)/864e5);
-    if(dd<0){ meses[0].v+=c.monto||0; meses[0].n++; return; }
-    meses.forEach(function(x,ix){ if(ix&&x.y===f.getFullYear()&&x.mo===f.getMonth()){ x.v+=c.monto||0; x.n++; } }); });
-  var max=Math.max.apply(null,meses.map(function(x){return x.v;}))||1;
-  var barras=meses.map(function(x,ix){ var h=Math.max(x.v?6:2, Math.round(x.v/max*100)); var col=ix===0?SEMC.gris:(ix===1?SEMC.rojo:(ix<=3?SEMC.naranja:'#3D7BD9'));
-    return '<div class="bc" title="'+x.l+': '+x.n+' contratos · '+mxn(x.v)+'"><div class="bv">'+(x.v?mil(x.v):'')+'</div><div class="bb"><i style="height:'+h+'%;background:'+col+'"></i></div><div class="bl">'+x.l+'</div></div>'; }).join('');
-  $('panel').innerHTML='<div class="pn"><h3>Cartera por semáforo</h3><div class="pd">'+dona+'<div class="lgs">'+leg+'</div></div></div><div class="pn"><h3>Vencimientos por mes <small>monto MXN</small></h3><div class="bars">'+barras+'</div></div>';
+    if(dd<0){ mm[0].v+=c.monto||0; mm[0].n++; return; }
+    for(var j=1;j<mm.length;j++) if(mm[j].y===f.getFullYear()&&mm[j].mo===f.getMonth()){ mm[j].v+=c.monto||0; mm[j].n++; } });
+  var pico=1; mm.forEach(function(x,ix){ if(ix&&x.v>mm[pico].v) pico=ix; });
+  var max=mm[pico].v||1, pct=tot?Math.round(mm[pico].v/tot*100):0;
+  var ins = mm[pico].v ? 'El <b>'+pct+'%</b> del monto abierto vence en <b>'+mm[pico].l+'</b>' : 'Sin vencimientos próximos';
+  var sub = mm[pico].v ? mm[pico].n+' contratos por '+mil(mm[pico].v)+' · hoy es '+HOY.toLocaleDateString('es-MX',{day:'numeric',month:'long'}) : '';
+  var cols=mm.map(function(x,ix){ var h=Math.max(x.v?4:0, Math.round(x.v/max*100));
+    var cls=ix===0?'ven':(ix===pico?'pico':'');
+    return '<div class="mc '+cls+'" data-tip="'+x.l+' · '+x.n+' contrato'+(x.n===1?'':'s')+' · '+mxn(x.v)+'"><div class="mv">'+(x.v?mil(x.v):'')+'</div><div class="mb"><i style="height:'+h+'%"></i></div><div class="ml">'+x.l.replace(' ','<br>')+'</div></div>'; }).join('');
+  $('panel').innerHTML=
+   '<div class="pn pL"><div class="eb">Cartera abierta</div><div class="hero"><b>'+mil(tot)+'</b><span>'+act.length+' contratos · MRR '+mil(mrr)+'</span></div>'+
+   '<div class="sgs">'+seg+'</div><div class="fls">'+fil+'</div></div>'+
+   '<div class="pn pR"><div class="eb">Vencimientos por mes</div><h3 class="ins">'+ins+'</h3><div class="ins2">'+sub+'</div><div class="mcs">'+cols+'</div></div>';
 }
 
 /* ---------- controles ---------- */
