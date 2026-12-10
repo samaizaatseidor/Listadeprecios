@@ -11,7 +11,7 @@
   /* ---------- Estructura del menú ---------- */
   var MENU = [
     { id:'inicio', titulo:'Inicio', icono:'home', href:'/index.html' },
-    { id:'wbr', titulo:'WBR', icono:'chart', items:[
+    { id:'wbr', titulo:'Tableros del Management Team', icono:'chart', items:[
       ['/wbr.html','Resumen — Todas las áreas'],
       ['/wbr-ejecutivo.html','Centro de Mando'],
       ['/wbr-finanzas.html','Finanzas'],
@@ -124,7 +124,7 @@
   '.dln-nav{flex:1;overflow-y:auto;overflow-x:hidden;padding:2px 10px 12px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.18) transparent}'+
   '.dln-sec{margin:2px 0}'+
   '.dln-h{width:100%;display:flex;align-items:center;gap:12px;padding:9px 10px;border-radius:10px;border:0;background:transparent;color:#C9D6EA;cursor:pointer;text-decoration:none;font-size:13.5px;font-weight:600;text-align:left}'+
-  '.dln-h:hover{background:rgba(255,255,255,.07);color:#fff}.dln-h .dln-t{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'+
+  '.dln-h:hover{background:rgba(255,255,255,.07);color:#fff}.dln-h .dln-t{flex:1;white-space:normal;line-height:1.25}'+
   '.dln-h .dln-car{width:14px;height:14px;opacity:.6;transition:transform .18s ease}.dln-sec.open>.dln-h .dln-car{transform:rotate(90deg)}'+
   '.dln-sec.has-act>.dln-h{color:#fff}.dln-sec.has-act>.dln-h .dln-i{color:#6FD3F0}'+
   '.dln-sub{display:none;margin:2px 0 6px 21px;padding-left:12px;border-left:1px solid rgba(255,255,255,.12)}.dln-sec.open>.dln-sub{display:block}'+
@@ -169,7 +169,7 @@
     var st = document.createElement('style'); st.id = 'dlnCss'; st.textContent = CSS; document.head.appendChild(st);
     document.body.classList.add('dln-on'); if(colapsado) document.body.classList.add('dln-col');
 
-    aside = document.createElement('aside'); aside.className = 'dln'; aside.id = 'dln'; aside.setAttribute('aria-label','Navegación principal');
+    aside = document.createElement('div'); aside.className = 'dln'; aside.setAttribute('role','complementary'); aside.id = 'dln'; aside.setAttribute('aria-label','Navegación principal');
     aside.innerHTML =
       '<div class="dln-top"><a class="dln-logo" href="/index.html" aria-label="Inicio"><img src="/assets/logo_dark.png" alt="SEIDOR"></a>'+
       '<button type="button" class="dln-btn" id="dlnTog" aria-label="Contraer menú" aria-expanded="'+(!colapsado)+'" title="Contraer o expandir el menú">'+svg('collapse','')+'</button></div>'+
@@ -177,7 +177,7 @@
       '<nav class="dln-nav" id="dlnNav"><div class="dln-sk"></div><div class="dln-sk"></div><div class="dln-sk"></div><div class="dln-sk"></div></nav>'+
       '<div class="dln-foot" id="dlnFoot"></div>';
     scrim = document.createElement('div'); scrim.className = 'dln-scrim';
-    bar = document.createElement('header'); bar.className = 'dln-bar';
+    bar = document.createElement('div'); bar.className = 'dln-bar'; bar.setAttribute('role','banner');
     bar.innerHTML = '<button type="button" class="dln-btn" id="dlnMov" aria-label="Abrir menú" aria-controls="dln">'+svg('menu','')+'</button><a href="/index.html"><img src="/assets/logo_dark.png" alt="SEIDOR"></a><span class="dln-sp"></span><button type="button" class="dln-btn" id="dlnMovBus" aria-label="Buscar página">'+svg('search','')+'</button>';
     document.body.insertBefore(bar, document.body.firstChild);
     document.body.insertBefore(scrim, document.body.firstChild);
