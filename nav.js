@@ -55,14 +55,14 @@
       ['/partners.html','Partners'],
       ['/rentabilidad.html','Rentabilidad de Proyectos'],
       ['/ams.html','Seguimiento de AMS'],
-      ['/clientes-sap.html','Clientes SAP (Customer 360)'],
       ['/tarifario.html','Tarifario']
     ]},
     { id:'finanzas', titulo:'Finanzas', icono:'coin', items:[
       ['/cartera.html','Cartera Vencida']
     ]},
     { id:'bx', titulo:'Business Experience', icono:'people', items:[
-      ['/bx-base-instalada.html','Base Instalada — Resumen BX']
+      ['/bx-base-instalada.html','Base Instalada — Resumen BX'],
+      ['/clientes-sap.html','Clientes SAP (Customer 360)']
     ]},
     { id:'admin', titulo:'Administración', icono:'shield', items:[
       ['/auditoria.html','Auditoría'],
