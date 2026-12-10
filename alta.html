@@ -80,6 +80,34 @@
   .hidden{display:none !important;}
 </style>
 <link rel="stylesheet" href="/modern.css?v=1">
+<style>
+/* Alta 2.0 */
+main{counter-reset:paso;}
+main>.section>h2{counter-increment:paso;}
+main>.section>h2::before{content:counter(paso); width:30px; height:30px; border-radius:50%; background:linear-gradient(135deg,#1E5BB8,#33B4DD); color:#fff; display:inline-grid; place-items:center; font-size:13px; font-weight:700; box-shadow:0 4px 10px rgba(30,91,184,.3);}
+main>.section>h2{font-size:16px !important;}
+main>.section>h2::after{display:none;}
+.dropzone{padding:40px 20px !important;} .dropzone div{font-size:38px !important;} .dropzone p{font-size:14px !important; font-weight:500;}
+#formFields{display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:0 24px;}
+#formFields>.group-title{grid-column:1/-1; display:flex; align-items:center; gap:12px; margin:26px 0 10px !important; color:var(--navy2); font-size:12.5px; letter-spacing:.8px;}
+#formFields>.group-title::after{content:""; flex:1; height:1px; background:linear-gradient(90deg,#CFE0F4,transparent);}
+#formFields>.group-title:first-child{margin-top:0 !important;}
+.field.extracted input,.field.extracted select{background:#EAF4FF !important; border-color:#7DC4E8 !important;}
+.badge-extracted{background:#DCEEFF; border-radius:20px; padding:1px 8px;}
+main>.section:nth-of-type(1){display:grid; grid-template-columns:auto 1fr; gap:4px 28px; align-items:center;}
+main>.section:nth-of-type(1)>h2,main>.section:nth-of-type(1)>.sub{grid-column:1/-1;}
+main>.section:nth-of-type(1) .dropzone{grid-column:1; min-width:340px; padding:26px 30px !important;}
+main>.section:nth-of-type(1) #filename{grid-column:2; align-self:end;} main>.section:nth-of-type(1)>div:nth-of-type(2){grid-column:2;} main>.section:nth-of-type(1) #extractStatus{grid-column:2;}
+#facturacionRows>div,#tercerosRows>div{display:grid !important; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:0 16px; border-radius:14px !important; border-color:#E1E9F4 !important; background:#FAFCFE; padding:14px 16px !important; margin-bottom:12px !important;}
+#facturacionRows>div>*:first-child,#tercerosRows>div>*:first-child{grid-column:1/-1;}
+#costosTable input,#costosTable select{width:100% !important; min-width:90px;} #costosTable table{min-width:560px;} #costosTable td{padding:5px 8px !important;}
+@media(max-width:900px){ main>.section:nth-of-type(1){grid-template-columns:1fr;} main>.section:nth-of-type(1) .dropzone{min-width:0;} main>.section:nth-of-type(1) #filename,main>.section:nth-of-type(1)>div:nth-of-type(2),main>.section:nth-of-type(1) #extractStatus{grid-column:1;} }
+main>.section:last-child{position:sticky; bottom:16px; z-index:30; display:flex; align-items:center; gap:18px; flex-wrap:wrap; background:rgba(255,255,255,.92) !important; backdrop-filter:blur(10px); border-color:#BCD4F0 !important; box-shadow:0 10px 36px rgba(30,60,110,.22) !important; padding:14px 24px !important; margin-bottom:0;}
+main>.section:last-child h2{margin:0 !important;} main>.section:last-child #genStatus{margin:0 !important;}
+main>.section:last-child .btn-primary{margin-left:auto; padding:13px 28px; font-size:14.5px;}
+#facturacionRows,#tercerosRows,#costosTable{overflow-x:auto;}
+</style>
+
 </head>
 <body>
 <script>
