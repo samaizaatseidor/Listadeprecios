@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alta de estimación · SEIDOR México</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#0A1226; --navy2:#0E1E3F; --blue:#1E5BB8;
+    --cyan:#33B4DD; --cyan-l:#6FD3F0;
+    --ink:#16223A; --grey:#5E6B82; --greyl:#8A97AC;
+    --line:#D8E2EE; --card:#F4F8FC;
+    --shadow: 0 3px 9px rgba(159,179,204,0.35);
+  }
+  
+  *{box-sizing:border-box;}
+  body{margin:0; font-family:'Poppins',"Segoe UI",sans-serif; color:var(--ink); background:#EEF3F9; min-height:100vh;}
+  header{background:radial-gradient(circle at 85% -10%, var(--blue) 0%, var(--navy2) 45%, var(--navy) 100%); color:#fff; padding:28px 32px;}
+  header h1{margin:0 0 4px; font-size:24px; font-weight:700;} header p{margin:0; color:var(--cyan-l); font-size:13px;}
+  main{padding:24px 32px 80px;}
+  .hero{display:grid; grid-template-columns:minmax(300px,1.1fr) repeat(3,minmax(170px,1fr)); gap:16px; margin-bottom:20px;}
+  .tcard{background:#fff; border:1px solid #E1E9F4; border-radius:20px; padding:18px 22px; box-shadow:0 2px 10px rgba(120,145,180,.12);}
+  .tcard.main{background:linear-gradient(135deg,#0E1E3F,#1E5BB8); color:#fff; border:0; box-shadow:0 12px 30px rgba(30,60,110,.28);}
+  .tcard .k{font-size:11px; letter-spacing:1px; text-transform:uppercase; color:var(--greyl); margin-bottom:6px;} .tcard.main .k{color:#9FD6F0;}
+  .tcard .v{font-size:26px; font-weight:700; color:var(--navy2);} .tcard.main .v{color:#fff;}
+  .tcard .s{font-size:12px; color:var(--grey); margin-top:4px;} .tcard.main .s{color:#B8C8E4;}
+  .tc-row{display:flex; align-items:center; gap:10px;} .tc-row span{font-size:15px; opacity:.85;}
+  .tc-in{width:130px; padding:8px 12px; border-radius:12px; border:1px solid rgba(255,255,255,.35); background:rgba(255,255,255,.14); color:#fff; font:700 24px Poppins,sans-serif;}
+  .tc-in:focus{outline:2px solid #6FD3F0; background:rgba(255,255,255,.22);} .tc-in:disabled{opacity:.9; border-color:transparent; background:transparent; padding-left:0;}
+  .bar{display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:14px;}
+  .bar input[type=search]{padding:10px 14px; border:1px solid #D4DFEE; border-radius:12px; min-width:260px; font:13.5px Poppins,sans-serif; background:#fff;}
+  .chips{display:flex; gap:6px; flex-wrap:wrap;} .chips button{border:1px solid #D4DFEE; background:#fff; border-radius:20px; padding:7px 15px; font:600 12.5px Poppins,sans-serif; color:var(--grey); cursor:pointer;}
+  .chips button.on{background:var(--navy2); color:#fff; border-color:var(--navy2);} .chips .n{opacity:.6; margin-left:4px; font-weight:500;}
+  .btn{border:0; border-radius:10px; padding:10px 18px; font:600 13px Poppins,sans-serif; cursor:pointer;} .btn:disabled{opacity:.5; cursor:not-allowed;}
+  .btn-primary{background:linear-gradient(135deg,#1E5BB8,#2F7BE0); color:#fff; box-shadow:0 4px 12px rgba(30,91,184,.28);} .btn-ghost{background:#fff; border:1px solid #D4DFEE; color:var(--grey);}
+  .panel{background:#fff; border:1px solid #E1E9F4; border-radius:20px; overflow:hidden; box-shadow:0 2px 10px rgba(120,145,180,.12);}
+  table{width:100%; border-collapse:collapse; font-size:13.5px;}
+  th{background:#F3F7FC; color:var(--grey); text-align:left; font-size:11.5px; letter-spacing:.4px; padding:12px 16px; position:sticky; top:0;} th.r,td.r{text-align:right;}
+  td{padding:10px 16px; border-top:1px solid #EDF2F8;} tbody tr:hover td{background:#F7FAFE;}
+  .ub{display:inline-block; padding:3px 11px; border-radius:20px; font-size:11.5px; font-weight:700; color:#fff; background:var(--c,#1E5BB8);}
+  .u-Rise{--c:#1E5BB8}.u-Public{--c:#2E9E5B}.u-SFSF{--c:#7A4FD0}.u-AMS{--c:#E0802F}.u-Especialidades{--c:#C2386B}
+  td input{width:100%; padding:7px 10px; border:1px solid #D4DFEE; border-radius:9px; font:13.5px Poppins,sans-serif; background:#FAFCFE;} td input.num{text-align:right; max-width:170px;}
+  td input:focus{outline:none; border-color:var(--blue); box-shadow:0 0 0 3px rgba(30,91,184,.15); background:#fff;}
+  .usd{font-weight:700; color:var(--navy2);} .mx{color:var(--ink);} .nota{display:block; font-size:11px; color:var(--greyl); margin-top:2px; max-width:520px;}
+  .del{background:none; border:0; color:var(--greyl); font-size:18px; cursor:pointer;} .del:hover{color:#B23A3A;}
+  .foot{display:flex; gap:10px; align-items:center; padding:14px 16px; background:#F8FBFE; border-top:1px solid #E1E9F4; flex-wrap:wrap;}
+  .dirty{position:fixed; left:50%; bottom:20px; transform:translateX(-50%); z-index:50; background:#0E1E3F; color:#fff; border-radius:16px; padding:12px 14px 12px 22px; display:none; align-items:center; gap:14px; box-shadow:0 14px 40px rgba(10,18,38,.4); font-size:13px;} .dirty.on{display:flex;}
+  .toast{position:fixed; right:24px; bottom:24px; background:#fff; border:1px solid #E1E9F4; border-radius:14px; padding:12px 18px; box-shadow:0 10px 30px rgba(30,60,110,.2); font-size:13px; display:none; z-index:60;} .toast.on{display:block;}
+  .hist{position:fixed; top:0; right:0; bottom:0; width:min(480px,100vw); background:#F4F8FC; z-index:70; box-shadow:-24px 0 70px rgba(5,10,24,.35); display:none; flex-direction:column;} .hist.on{display:flex;}
+  .hist h3{margin:0; padding:22px 24px; background:var(--navy2); color:#fff; font-size:17px;} .hist .lst{flex:1; overflow:auto; padding:16px 22px;}
+  .hi{background:#fff; border:1px solid #E1E9F4; border-radius:14px; padding:11px 14px; margin-bottom:10px; font-size:12.5px;} .hi b{color:var(--navy2);} .hi small{display:block; color:var(--greyl); margin-top:3px;}
+  .empty{text-align:center; color:var(--greyl); padding:40px;}
+
+  .tabs{display:flex; gap:6px; margin-bottom:16px; flex-wrap:wrap;} .tabs button{border:1px solid #D4DFEE; background:#fff; border-radius:12px; padding:10px 18px; font:600 13px Poppins,sans-serif; color:var(--grey); cursor:pointer;} .tabs button.on{background:var(--navy2); color:#fff; border-color:var(--navy2);}
+  .idchip{display:inline-flex; align-items:center; gap:8px; background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.3); border-radius:999px; padding:5px 14px; font:600 12.5px Poppins,sans-serif; color:#fff; margin-top:10px; cursor:pointer;}
+  .grid2{display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:14px; padding:20px;} label.f{display:block; font-size:11.5px; font-weight:600; color:var(--grey); margin-bottom:5px;}
+  .in{width:100%; padding:9px 12px; border:1px solid #D4DFEE; border-radius:10px; font:13.5px Poppins,sans-serif; background:#FFFBE8;} .in:focus{outline:none; border-color:var(--blue); box-shadow:0 0 0 3px rgba(30,91,184,.15); background:#fff;} .in:disabled{background:#F1F5FA;} select.in{background:#FFFBE8;}
+  .ro{background:#F1F5FA; border-radius:10px; padding:9px 12px; font-size:13.5px; font-weight:600; color:var(--navy2);} .ro.r{text-align:right;}
+  .sec{padding:18px 20px 6px; font-weight:700; color:var(--navy2); font-size:14px; border-top:1px solid #EDF2F8;} .sec:first-child{border-top:0;}
+  .choose{display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:16px; padding:20px;}
+  .opt{border:2px solid #E1E9F4; border-radius:18px; padding:20px; cursor:pointer; background:#fff; text-align:left; font-family:Poppins,sans-serif; transition:.15s;} .opt:hover{border-color:var(--blue); transform:translateY(-2px); box-shadow:0 10px 24px rgba(30,60,110,.15);} .opt.on{border-color:var(--blue); background:#F0F6FF;} .opt:disabled{opacity:.55; cursor:not-allowed; transform:none; box-shadow:none;}
+  .opt b{display:block; font-size:16px; color:var(--navy2); margin-bottom:4px;} .opt span{font-size:12.5px; color:var(--grey);}
+  .row-a{display:flex; align-items:center; gap:14px; padding:14px 20px; border-top:1px solid #EDF2F8; text-decoration:none; color:inherit;} .row-a:hover{background:#F7FAFE;} .row-a .id{font-weight:700; color:var(--blue); min-width:130px;}
+  .tag{font-size:11px; font-weight:700; padding:3px 10px; border-radius:20px; background:#E8F0FB; color:#1E5BB8;} .tag.p{background:#F1E8FB; color:#7A4FD0;}
+  .res{display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:14px; padding:20px;} .semaf{padding:14px 20px; font-weight:700; font-size:14px; border-radius:12px; margin:0 20px 20px;} .s-ok{background:#E3F6EA; color:#1D7A44;} .s-warn{background:#FBF1DE; color:#8A6414;} .s-bad{background:#FBE4E4; color:#B23A3A;} .s-na{background:#EEF2F8; color:#8A97AD;}
+  .pl td:first-child{font-weight:600;} .pl tr.tot td{background:#F3F7FC; font-weight:700; color:var(--navy2);} .actions{display:flex; gap:10px; flex-wrap:wrap; margin:0 0 16px;}
+  .modal{position:fixed; inset:0; background:rgba(5,10,24,.6); z-index:90; display:none; align-items:center; justify-content:center; padding:20px;} .modal.on{display:flex;} .mbox{background:#fff; border-radius:20px; width:min(640px,100%); max-height:86vh; display:flex; flex-direction:column; overflow:hidden;} .mbox h3{margin:0; padding:20px 24px; background:var(--navy2); color:#fff; font-size:17px;} .mbody{padding:18px 24px; overflow:auto; font-size:13px;} .mfoot{padding:14px 24px; border-top:1px solid #E1E9F4; display:flex; gap:10px; justify-content:flex-end;}
+  .df{display:grid; grid-template-columns:1.2fr 1fr 1fr; gap:8px; padding:7px 0; border-bottom:1px solid #EDF2F8;} .df .a{color:#B23A3A;} .df .b{color:#1D7A44; font-weight:700;} .warn{background:#FBF1DE; color:#8A6414; border-radius:10px; padding:10px 14px; margin-bottom:12px; font-size:12.5px;}
+  @media(max-width:1100px){ .hero{grid-template-columns:1fr 1fr;} } @media(max-width:700px){ main{padding:16px;} .hero{grid-template-columns:1fr;} }
+</style>
+</head>
+<body>
+<script>
+(async function(){
+  const m = location.pathname.match(/\/([a-z0-9-]+)\.html$/i);
+  if(!m) return;
+  try{
+    const r = await fetch('/api/mi-permiso?page=' + m[1]);
+    const d = await r.json();
+    if(!d.ok) return;
+    window.ES_ADMIN = !!d.esAdmin;
+    function _desbloquearCamposAdmin(){
+      document.querySelectorAll('.admin-only-edit').forEach(function(el){
+        if(d.esAdmin){
+          el.removeAttribute('readonly');
+          var hint = el.parentElement.querySelector('.admin-lock-hint');
+          if(hint) hint.style.display = 'none';
+        }
+      });
+    }
+    if(document.readyState === 'loading'){
+      document.addEventListener('DOMContentLoaded', _desbloquearCamposAdmin);
+    }else{
+      _desbloquearCamposAdmin();
+    }
+    if(d.permiso === 'ninguno'){
+      const overlay = document.createElement('div');
+      overlay.style.cssText = 'position:fixed; inset:0; background:#F4F8FC; z-index:99999; display:flex; align-items:center; justify-content:center; flex-direction:column; font-family:Poppins,sans-serif; text-align:center; padding:20px;';
+      overlay.innerHTML = '<div style="font-size:40px; margin-bottom:12px;">🔒</div><h2 style="color:#0E1E3F; margin:0 0 8px; font-size:18px;">No tienes acceso a esta página</h2><p style="color:#8A97AC; font-size:13.5px; max-width:380px; margin:0;">Si crees que deberías verla, pide a un Administrador que revise tu rol en Roles y Permisos.</p><a href="/index.html" style="margin-top:16px; color:#1E5BB8; font-weight:600; text-decoration:none; font-size:13.5px;">← Volver al inicio</a>';
+      document.body.appendChild(overlay);
+      document.body.style.overflow = 'hidden';
+    }else if(d.permiso === 'lectura'){
+      window.SOLO_LECTURA = true;
+      const banner = document.createElement('div');
+      banner.style.cssText = 'background:#FBF1DE; color:#8A6414; font-size:12.5px; font-weight:600; text-align:center; padding:8px 16px;';
+      banner.textContent = '👁️ Modo solo lectura — puedes ver esta página pero no guardar cambios';
+      document.body.insertBefore(banner, document.body.firstChild);
+    }
+  }catch(e){ /* si falla el chequeo, no bloqueamos: evita dejar a todos fuera si el endpoint falla */ }
+})();
+</script>
+
+<script src="/nav.js?v=4"></script>
+
+<header>
+  <h1 id="h1">Alta de estimación</h1>
+  <p id="hsub">Elige el tipo de alta, llénala en el panel y descárgala en el formato oficial de Excel</p>
+  <div id="hid"></div>
+</header>
+<main id="app"><p class="empty">Cargando…</p></main>
+<div class="dirty" id="dirty"><span>Cambios sin guardar</span><button class="btn btn-ghost" onclick="recargar()">Descartar</button><button class="btn btn-primary" onclick="guardar()">Guardar alta</button></div>
+<div class="toast" id="toast"></div>
+<div class="modal" id="modal"><div class="mbox"><h3 id="mt"></h3><div class="mbody" id="mb"></div><div class="mfoot" id="mf"></div></div></div>
+<input type="file" id="fup" accept=".xlsx" style="display:none">
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<script>
+const Q=new URLSearchParams(location.search); const ID=(Q.get('id')||'').toUpperCase();
+let A=null, base='', T=null, TIPO='ams', TAB='res';
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fm=(n,d=2)=>Number(n).toLocaleString('es-MX',{minimumFractionDigits:d,maximumFractionDigits:d});
+const usd=n=>'US$ '+fm(n); const pct=n=>fm(n*100,1)+'%';
+const ro=()=>!!window.SOLO_LECTURA;
+const MODULOS=['SD','MM','FI','CO','HR','PP','WM','EWM','BW/BI','HANA','BASIS','ABAP','PM','QM','PS','Gestión'];
+// Roles del Excel AMS y de dónde sale su tarifa: del Tarifario (unidad/división/clasificación) o fija.
+const AMS_ROLES=[
+ {grupo:'SEIDOR MÉXICO',rol:'Funcional - TRM, EWM, TM, PP',t:['Especialidades','—','EWM, TRM, RE, TM y PP']},
+ {grupo:'',rol:'Funcional Consultor I ',t:['AMS','D20','Consultor I']},
+ {grupo:'',rol:'Funcional Consultor II',t:['AMS','D20','Consultor II']},
+ {grupo:'',rol:'Funcional Consultor III',t:['AMS','D20','Consultor III']},
+ {grupo:'',rol:'SFSF I',t:['Especialidades','—','EWM, TRM, RE, TM y PP']},
+ {grupo:'',rol:'SFSF II',t:['AMS','D31','Consultor II SFSF']},
+ {grupo:'',rol:'SFSF III',t:['AMS','D31','Consultor III SFSF']},
+ {grupo:'',rol:'PMO AMS',t:['AMS','D20','PMO I']},
+ {grupo:'FÁBRICA CHILE',rol:'Fábrica Basis',fija:384},
+ {grupo:'',rol:'Fábrica Roles y Perfiles',fija:320},
+ {grupo:'',rol:'Fábrica Desarrollo',fija:336}];
+function maestrosDesde(T){
+  const hm=T.horasMes, tc=T.tc;
+  const roles=AMS_ROLES.map(r=>{
+    if(r.fija) return {grupo:r.grupo,rol:r.rol,jornada:r.fija,fuente:'Fija (no está en el Tarifario)'};
+    const f=T.filas.find(x=>x.unidad===r.t[0]&&x.division===r.t[1]&&x.clasificacion===r.t[2]);
+    return {grupo:r.grupo,rol:r.rol,jornada:f?(f.promedioMensual/hm/tc*8):0,fuente:f?('Tarifario · '+f.unidad+' '+f.division+' '+f.clasificacion):'No se encontró en el Tarifario'};
+  });
+  return {tarifarioV:T.v,tc:T.tc,horasMes:hm,fecha:Date.now(),roles};
+}
+const hrsJ=8;
+function tarifaHora(rol){ const r=(A.maestros.roles||[]).find(x=>x.rol===rol); return r&&r.jornada? r.jornada/hrsJ : null; }
+function nuevoAMS(cliente,deal){
+  return {tipo:'ams',cliente:cliente||'',proyecto:'',responsable:'',fecha:new Date().toISOString().slice(0,10),vigencia:1,moneda:'USD',deal:deal||'',
+    supuestos:{margen:0.46,indirectos:0.15,baddebt:0.005,sga:0.224,ebitda:0},
+    recursos:Array.from({length:15},()=>({modulo:'',rol:'',horas:'',meses:''}))};
+}
+// ---- Motor de cálculo (mismas fórmulas del Excel AMS_Calc) ----
+function calc(a){
+  const R=a.recursos.map(r=>{ const d=tarifaHora(r.rol); const h=Number(r.horas)||0, m=Number(r.meses)||0;
+    const G=(d==null||!h||!m)?'-':d*h*m; return {d,G,h,m,ok:!!r.rol&&d!=null}; });
+  const totalRec=R.reduce((s,r)=>s+(typeof r.G==='number'?r.G:0),0);
+  const hrsMes=a.recursos.reduce((s,r,i)=>s+(R[i].ok?R[i].h:0),0);
+  const dur=Math.max(0,...a.recursos.map(r=>Number(r.meses)||0));
+  const s=a.supuestos, pisoM=s.indirectos+s.baddebt+s.sga, objM=pisoM+s.ebitda;
+  const costo=totalRec, err=s.margen>=1;
+  const precio=err?null:costo/(1-s.margen), extra=err?null:costo*s.margen/(1-s.margen);
+  const rev=precio||0, ind=rev*s.indirectos, bd=rev*s.baddebt, sg=rev*s.sga;
+  const mDir=rev-totalRec, mBru=mDir-ind, ebit=mBru-bd-sg;
+  const f=x=>rev?x/rev:0;
+  const horasTot=a.recursos.reduce((t,r)=>t+(Number(r.horas)||0)*(Number(r.meses)||0),0);
+  let sem='-'; if(rev>0) sem=f(mDir)<pisoM?'⚠ BAJO PISO — EBITDA negativo':(f(mDir)<objM?'✓ ACEPTABLE':'✔ SALUDABLE');
+  return {R,totalRec,hrsMes,dur,pisoM,objM,costo,err,precio,extra,rev,ind,bd,sg,mDir,mBru,ebit,f,horasTot,
+    mens:{precio:dur?rev/dur:0,costo:dur?costo/dur:0,mdir:dur?mDir/dur:0,ebit:dur?ebit/dur:0},
+    cph:horasTot?costo/horasTot:0,pph:horasTot?rev/horasTot:0,sem};
+}
+function sucio(){ return A&&JSON.stringify(A)!==base; }
+function marcar(){ document.getElementById('dirty').classList.toggle('on',!!sucio()); }
+function toast(t){ const el=document.getElementById('toast'); el.textContent=t; el.classList.add('on'); setTimeout(()=>el.classList.remove('on'),3000); }
+function modal(t,b,btns){ document.getElementById('mt').textContent=t; document.getElementById('mb').innerHTML=b; const f=document.getElementById('mf'); f.innerHTML=''; btns.forEach(x=>{ const e=document.createElement('button'); e.className='btn '+(x.p?'btn-primary':'btn-ghost'); e.textContent=x.t; e.onclick=()=>{document.getElementById('modal').classList.remove('on'); x.f&&x.f();}; f.appendChild(e); }); document.getElementById('modal').classList.add('on'); }
+async function jget(u){ const r=await fetch(u); return r.json(); }
+async function iniciar(){
+  try{ T=await jget('/api/tarifario'); }catch(e){ T=null; }
+  if(ID) return abrir(); return lista();
+}
+// ---------- Lista / alta nueva ----------
+async function lista(){
+  document.getElementById('hid').innerHTML='';
+  const deal=Q.get('deal')||'', cli=Q.get('cliente')||'';
+  let d={altas:[]}; try{ d=await jget('/api/altas'+(deal?('?deal='+encodeURIComponent(deal)):'')); }catch(e){}
+  const dis=ro()?'disabled':'';
+  document.getElementById('app').innerHTML=`
+   <div class="panel" style="margin-bottom:20px"><div class="sec">1 · ¿Qué tipo de alta vas a hacer?</div>
+    <div class="choose">
+      <button class="opt ${TIPO==='ams'?'on':''}" onclick="TIPO='ams'; lista()"><b>Alta de AMS</b><span>Calculadora AMS: recursos por horas, precio de venta y P&L</span></button>
+      <button class="opt" disabled><b>Alta de Proyecto</b><span>Próximamente: se está construyendo por bloques</span></button>
+    </div>
+    <div class="sec">2 · Datos de la oportunidad</div>
+    <div class="grid2"><div><label class="f">Cliente / Empresa</label><input class="in" id="ncli" value="${esc(cli)}"></div><div><label class="f">Nombre del proyecto</label><input class="in" id="nproy"></div></div>
+    <div style="padding:0 20px 20px"><button class="btn btn-primary" ${dis} onclick="crear()">Crear alta de AMS</button> <span style="font-size:12px;color:var(--greyl);margin-left:8px">${T&&T.filas?('Usará el Tarifario v'+T.v+' · TC '+T.tc):'No se pudo leer el Tarifario'}</span></div></div>
+   <div class="panel"><div class="sec">${deal?'Altas de esta oportunidad':'Altas recientes'}</div>
+    ${d.altas.length?d.altas.slice(0,60).map(x=>`<a class="row-a" href="/alta-estimacion.html?id=${esc(x.id)}"><span class="id">${esc(x.id)}</span><span class="tag ${x.tipo==='ams'?'':'p'}">${x.tipo==='ams'?'AMS':'Proyecto'}</span><span style="flex:1"><b>${esc(x.cliente||'(sin cliente)')}</b> <span style="color:var(--greyl)">${esc(x.proyecto||'')}</span></span><span style="font-size:12px;color:var(--greyl)">${esc(x.por||'')} · ${new Date(x.u).toLocaleDateString('es-MX')}</span></a>`).join(''):'<p class="empty">Aún no hay altas.</p>'}
+    ${deal?'<div style="padding:12px 20px"><a href="/alta-estimacion.html" style="font-size:12.5px">Ver todas las altas</a></div>':''}</div>`;
+}
+async function crear(){
+  if(!T||!T.filas||!T.filas.length){ toast('No se pudo leer el Tarifario.'); return; }
+  const datos=nuevoAMS(document.getElementById('ncli').value,Q.get('deal')||''); datos.proyecto=document.getElementById('nproy').value; datos.maestros=maestrosDesde(T);
+  const r=await fetch('/api/altas',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({accion:'crear',tipo:'ams',datos})});
+  const d=await r.json().catch(()=>({})); if(!d.ok){ toast(d.error||'No se pudo crear.'); return; }
+  location.href='/alta-estimacion.html?id='+d.id;
+}
+// ---------- Editor ----------
+async function abrir(){
+  const d=await jget('/api/altas?id='+encodeURIComponent(ID));
+  if(d.ok===false){ document.getElementById('app').innerHTML='<p class="empty">'+esc(d.error||'No se encontró el alta.')+' <a href="/alta-estimacion.html">Volver</a></p>'; return; }
+  A=d; base=JSON.stringify(A);
+  document.getElementById('h1').textContent=(A.cliente||'Alta')+(A.proyecto?(' · '+A.proyecto):'');
+  document.getElementById('hsub').textContent='Alta de AMS · versión de datos '+A.v+' · última edición de '+(A.por||'')+' el '+new Date(A.u).toLocaleString('es-MX',{dateStyle:'medium',timeStyle:'short'});
+  document.getElementById('hid').innerHTML='<span class="idchip" onclick="copiarLink()" title="Copiar enlace directo">'+esc(A.id)+' · copiar enlace ⧉</span>';
+  pintar();
+}
+function copiarLink(){ navigator.clipboard&&navigator.clipboard.writeText(location.origin+'/alta-estimacion.html?id='+A.id); toast('Enlace copiado: '+A.id); }
+async function recargar(){ await abrir(); }
+function pintar(){
+  const c=calc(A);
+  const tabs=[['res','3 · Resumen'],['rec','1 · Recursos'],['dm','0 · Datos maestros']];
+  document.getElementById('app').innerHTML=`
+   <div class="actions"><button class="btn btn-ghost" onclick="location.href='/alta-estimacion.html'">← Altas</button><span style="flex:1"></span>
+     ${ro()?'':'<button class="btn btn-ghost" onclick="document.getElementById(\'fup\').click()">⬆ Cargar Excel lleno</button>'}
+     <button class="btn btn-primary" onclick="descargar()">⬇ Descargar Excel (formato oficial)</button></div>
+   <div class="tabs">${tabs.map(t=>`<button class="${TAB===t[0]?'on':''}" onclick="TAB='${t[0]}'; pintar()">${t[1]}</button>`).join('')}</div>
+   <div id="tab"></div>`;
+  document.getElementById('tab').innerHTML= TAB==='res'?htmlRes(c): TAB==='rec'?htmlRec(c): htmlDM();
+  marcar();
+}
+function fld(lbl,cell,val,type,extra){ return `<div><label class="f">${lbl}</label><input class="in" data-cell="${cell}" type="${type||'text'}" ${extra||''} value="${esc(val)}" ${ro()?'disabled':''} oninput="setF('${cell}',this.value,this)"></div>`; }
+function setF(cell,v,el){
+  const S=A.supuestos;
+  const m={'3. Resumen!D6':()=>A.cliente=v,'3. Resumen!D7':()=>A.proyecto=v,'3. Resumen!D8':()=>A.responsable=v,'3. Resumen!D9':()=>A.fecha=v,'3. Resumen!D10':()=>A.vigencia=Number(v)||0,'3. Resumen!D11':()=>A.moneda=v,
+   '3. Resumen!D15':()=>S.margen=(parseFloat(v)||0)/100,'3. Resumen!D16':()=>S.indirectos=(parseFloat(v)||0)/100,'3. Resumen!D17':()=>S.baddebt=(parseFloat(v)||0)/100,'3. Resumen!D18':()=>S.sga=(parseFloat(v)||0)/100,'3. Resumen!D19':()=>S.ebitda=(parseFloat(v)||0)/100};
+  if(m[cell]) m[cell](); refrescarCalc(); marcar();
+}
+function htmlRes(c){
+  const S=A.supuestos, P=(n)=>fm(n*100,1);
+  const sc=c.sem.startsWith('⚠')?'s-bad':c.sem.startsWith('✓')?'s-warn':c.sem.startsWith('✔')?'s-ok':'s-na';
+  return `<div class="panel" id="rv">
+   <div class="sec">A · Datos del proyecto</div>
+   <div class="grid2">${fld('Cliente / Empresa','3. Resumen!D6',A.cliente)}${fld('Nombre del proyecto AMS','3. Resumen!D7',A.proyecto)}${fld('Responsable de la propuesta','3. Resumen!D8',A.responsable)}${fld('Fecha de propuesta','3. Resumen!D9',A.fecha,'date')}${fld('Vigencia de la propuesta (meses)','3. Resumen!D10',A.vigencia,'number')}${fld('Moneda','3. Resumen!D11',A.moneda)}<div><label class="f">Duración del contrato (meses, auto)</label><div class="ro" id="r-dur">${c.dur}</div></div></div>
+   <div class="sec">B · Supuestos (% del valor añadido)</div>
+   <div class="grid2">${fld('Margen directo objetivo (%)','3. Resumen!D15',P(S.margen),'number','step="0.1"')}${fld('Indirectos (%)','3. Resumen!D16',P(S.indirectos),'number','step="0.1"')}${fld('Bad debt (%)','3. Resumen!D17',P(S.baddebt),'number','step="0.1"')}${fld('SG&A (%)','3. Resumen!D18',P(S.sga),'number','step="0.1"')}${fld('EBITDA objetivo (%)','3. Resumen!D19',P(S.ebitda),'number','step="0.1"')}
+   <div><label class="f">Piso margen directo (EBITDA = 0)</label><div class="ro" id="r-piso">${pct(c.pisoM)}</div></div><div><label class="f">Objetivo margen directo</label><div class="ro" id="r-obj">${pct(c.objM)}</div></div></div>
+   <div id="calcbox">${htmlCalc(c)}</div></div>`;
+}
+function htmlCalc(c){
+  const row=(l,v,p,cls)=>`<tr class="${cls||''}"><td>${l}</td><td class="r">${v}</td><td class="r">${p===undefined?'':pct(p)}</td></tr>`;
+  return `<div class="res">
+    <div class="tcard main"><div class="k">Precio de venta / Valor añadido</div><div class="v" id="r-precio">${c.err?'ERROR':usd(c.precio)}</div><div class="s">Costo directo ${usd(c.costo)}</div></div>
+    <div class="tcard"><div class="k">Precio por hora</div><div class="v" style="font-size:22px">${usd(c.pph)}</div><div class="s">${fm(c.horasTot,0)} horas del contrato</div></div>
+    <div class="tcard"><div class="k">Precio mensual</div><div class="v" style="font-size:22px">${usd(c.mens.precio)}</div><div class="s">Costo mensual ${usd(c.mens.costo)}</div></div>
+    <div class="tcard"><div class="k">EBITDA</div><div class="v" style="font-size:22px">${usd(c.ebit)}</div><div class="s">${pct(c.f(c.ebit))} del VA</div></div></div>
+   <div class="semaf ${c.sem.startsWith('⚠')?'s-bad':c.sem.startsWith('✓')?'s-warn':c.sem.startsWith('✔')?'s-ok':'s-na'}" data-cell="3. Resumen!E55">Semáforo de margen directo: ${esc(c.sem)}</div>
+   <div class="sec">E · P&L del proyecto</div>
+   <table class="pl"><thead><tr><th>Concepto</th><th class="r">Monto</th><th class="r">% del VA</th></tr></thead><tbody>
+    ${row('Revenue = Valor Añadido',usd(c.rev),c.f(c.rev))}${row('(–) Costos directos: personal',usd(c.totalRec),c.f(c.totalRec))}${row('(–) Costos directos: otros (terceros)',usd(0),c.f(0))}
+    ${row('MARGEN DIRECTO',usd(c.mDir),c.f(c.mDir),'tot')}${row('(–) Costos indirectos',usd(c.ind),c.f(c.ind))}${row('MARGEN BRUTO',usd(c.mBru),c.f(c.mBru),'tot')}
+    ${row('(–) Bad debt',usd(c.bd),c.f(c.bd))}${row('(–) SG&A',usd(c.sg),c.f(c.sg))}${row('EBITDA',usd(c.ebit),c.f(c.ebit),'tot')}</tbody></table>
+   <div style="padding:16px 20px;font-size:12px;color:var(--greyl)">Las celdas amarillas son editables; el resto se calcula con las mismas fórmulas del Excel. La hoja "2. Costos adicionales" no se usa.</div>`;
+}
+function refrescarCalc(){
+  const c=calc(A);
+  if(TAB==='res'){ const b=document.getElementById('calcbox'); if(b) b.innerHTML=htmlCalc(c); const q=(i,v)=>{const e=document.getElementById(i); if(e) e.textContent=v;}; q('r-dur',c.dur); q('r-piso',pct(c.pisoM)); q('r-obj',pct(c.objM)); }
+  if(TAB==='rec'){ c.R.forEach((r,i)=>{ const d=document.getElementById('d'+i), g=document.getElementById('g'+i); if(d) d.textContent=r.d==null?'':usd(r.d); if(g) g.textContent=typeof r.G==='number'?usd(r.G):'-'; }); const t=document.getElementById('trec'); if(t) t.textContent=usd(c.totalRec); const h=document.getElementById('thrs'); if(h) h.textContent=fm(c.hrsMes,0); }
+}
+function htmlRec(c){
+  const roles=A.maestros.roles;
+  return `<div class="panel"><div style="overflow-x:auto"><table><thead><tr><th>#</th><th>Módulo SAP</th><th>Rol interno</th><th class="r">Tarifa/hora (auto)</th><th class="r">Horas/mes</th><th class="r">Meses</th><th class="r">Costo total</th></tr></thead><tbody>
+  ${A.recursos.map((r,i)=>`<tr><td>${i+1}</td>
+   <td><select class="in" data-cell="1. Recursos!B${8+i}" ${ro()?'disabled':''} onchange="setR(${i},'modulo',this.value)"><option value=""></option>${MODULOS.map(m=>`<option ${r.modulo===m?'selected':''}>${m}</option>`).join('')}${r.modulo&&!MODULOS.includes(r.modulo)?`<option selected>${esc(r.modulo)}</option>`:''}</select></td>
+   <td><select class="in" data-cell="1. Recursos!C${8+i}" ${ro()?'disabled':''} onchange="setR(${i},'rol',this.value)"><option value=""></option>${roles.map(o=>`<option value="${esc(o.rol)}" ${r.rol===o.rol?'selected':''}>${esc(o.rol.trim())}</option>`).join('')}${r.rol&&!roles.some(o=>o.rol===r.rol)?`<option selected value="${esc(r.rol)}">${esc(r.rol)} (no existe en maestros)</option>`:''}</select></td>
+   <td class="r" id="d${i}">${c.R[i].d==null?'':usd(c.R[i].d)}</td>
+   <td class="r"><input class="in" style="max-width:100px;text-align:right" type="number" min="0" data-cell="1. Recursos!E${8+i}" value="${esc(r.horas)}" ${ro()?'disabled':''} oninput="setR(${i},'horas',this.value)"></td>
+   <td class="r"><input class="in" style="max-width:90px;text-align:right" type="number" min="0" data-cell="1. Recursos!F${8+i}" value="${esc(r.meses)}" ${ro()?'disabled':''} oninput="setR(${i},'meses',this.value)"></td>
+   <td class="r usd" id="g${i}">${typeof c.R[i].G==='number'?usd(c.R[i].G):'-'}</td></tr>`).join('')}
+  <tr class="pl tot"><td colspan="6" style="font-weight:700">TOTAL RECURSOS</td><td class="r usd" id="trec">${usd(c.totalRec)}</td></tr>
+  <tr><td colspan="4" style="font-weight:600">TOTAL HORAS/MES (línea base)</td><td class="r" id="thrs">${fm(c.hrsMes,0)}</td><td colspan="2"></td></tr></tbody></table></div></div>`;
+}
+function setR(i,k,v){ A.recursos[i][k]=(k==='horas'||k==='meses')?v:v; refrescarCalc(); marcar(); }
+function htmlDM(){
+  const m=A.maestros;
+  return `<div class="panel"><div class="sec">Datos maestros con los que se hizo esta alta</div>
+  <div style="padding:6px 20px 14px;font-size:13px;color:var(--grey)">Tarifario v${esc(m.tarifarioV)} · tipo de cambio ${esc(m.tc)} · ${new Date(m.fecha).toLocaleDateString('es-MX')}. Estas tarifas quedan congeladas en esta alta: si el Tarifario cambia, esta alta no se mueve hasta que tú lo decidas.
+  ${ro()?'':' <button class="btn btn-ghost" style="margin-left:8px" onclick="actualizarTarifas()">Actualizar a las tarifas vigentes</button>'}</div>
+  <div style="overflow-x:auto"><table><thead><tr><th>Grupo</th><th>Rol interno</th><th class="r">Costo x jornada (USD)</th><th class="r">Hrs/jornada</th><th class="r">Tarifa/hora (USD)</th><th>Fuente</th></tr></thead><tbody>
+  ${m.roles.map(r=>`<tr><td>${esc(r.grupo)}</td><td><b>${esc(r.rol.trim())}</b></td><td class="r">${usd(r.jornada)}</td><td class="r">${hrsJ}</td><td class="r usd">${usd(r.jornada/hrsJ)}</td><td style="font-size:12px;color:var(--greyl)">${esc(r.fuente)}</td></tr>`).join('')}</tbody></table></div></div>`;
+}
+async function actualizarTarifas(){
+  const NT=await jget('/api/tarifario'); const nm=maestrosDesde(NT);
+  const difs=nm.roles.map(n=>{ const o=A.maestros.roles.find(x=>x.rol===n.rol); return (o&&Math.abs(o.jornada-n.jornada)>0.005)?{rol:n.rol.trim(),a:o.jornada/hrsJ,b:n.jornada/hrsJ}:null; }).filter(Boolean);
+  const info='Tarifario v'+NT.v+' · TC '+NT.tc+' (esta alta: v'+A.maestros.tarifarioV+' · TC '+A.maestros.tc+')';
+  if(!difs.length){ modal('Tarifas al día','<p>'+esc(info)+'</p><p>Ninguna tarifa por hora cambió.</p>',[{t:'Cerrar'}]); return; }
+  modal('Actualizar tarifas','<div class="warn">'+esc(info)+'. Cambiarán los costos y el precio de esta alta.</div><div class="df"><b>Rol</b><b>Tarifa/hora actual</b><b>Nueva</b></div>'+difs.map(d=>`<div class="df"><span>${esc(d.rol)}</span><span class="a">${usd(d.a)}</span><span class="b">${usd(d.b)}</span></div>`).join(''),[{t:'Cancelar'},{t:'Aceptar y actualizar',p:1,f:()=>{ A.maestros=nm; pintar(); }}]);
+}
+async function guardar(){
+  const r=await fetch('/api/altas',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:A.id,v:A.v,datos:A})});
+  const d=await r.json().catch(()=>({})); if(!d.ok){ toast(d.error||'No se pudo guardar.'); if(d.conflicto) abrir(); return; }
+  toast('✓ Alta guardada'); await abrir();
+}
+// ---------- Cargar Excel lleno ----------
+document.getElementById('fup').addEventListener('change',async e=>{
+  const f=e.target.files[0]; e.target.value=''; if(!f) return;
+  try{
+    const wb=XLSX.read(await f.arrayBuffer(),{type:'array',cellDates:true});
+    const sr=wb.Sheets['1. Recursos'], ss=wb.Sheets['3. Resumen'], sm=wb.Sheets['0. Datos maestros'];
+    if(!sr||!ss){ modal('Archivo no válido','<p>No parece el formato AMS_Calc (faltan las hojas "1. Recursos" o "3. Resumen").</p>',[{t:'Cerrar'}]); return; }
+    const g=(s,ref)=>{ const c=s[ref]; return c?c.v:undefined; };
+    const N=A.supuestos, nuevo=JSON.parse(JSON.stringify(A)); const cambios=[]; const avisos=[];
+    const set=(lbl,ref,viejo,nv)=>{ if(nv===undefined) return; if(String(viejo??'')!==String(nv)) cambios.push({lbl,ref,a:viejo,b:nv}); };
+    const txt=v=>v===undefined||v===null?'':String(v).trim();
+    const dt=v=>v instanceof Date?v.toISOString().slice(0,10):txt(v);
+    const campos=[['Cliente','3. Resumen!D6','cliente',txt(g(ss,'D6'))],['Proyecto','3. Resumen!D7','proyecto',txt(g(ss,'D7'))],['Responsable','3. Resumen!D8','responsable',txt(g(ss,'D8'))],['Fecha','3. Resumen!D9','fecha',dt(g(ss,'D9'))],['Vigencia (meses)','3. Resumen!D10','vigencia',g(ss,'D10')===undefined?undefined:Number(g(ss,'D10'))],['Moneda','3. Resumen!D11','moneda',txt(g(ss,'D11'))]];
+    campos.forEach(([l,ref,k,nv])=>{ if(nv===undefined||nv==='') return; set(l,ref,A[k],nv); nuevo[k]=nv; });
+    [['Margen directo objetivo','D15','margen'],['Indirectos','D16','indirectos'],['Bad debt','D17','baddebt'],['SG&A','D18','sga'],['EBITDA objetivo','D19','ebitda']].forEach(([l,c,k])=>{ const v=g(ss,c); if(typeof v!=='number') return; set(l,'3. Resumen!'+c,pct(N[k]),pct(v)); nuevo.supuestos[k]=v; });
+    for(let i=0;i<15;i++){ const r=8+i; const o=A.recursos[i], n={modulo:txt(g(sr,'B'+r)),rol:txt(g(sr,'C'+r)),horas:g(sr,'E'+r)===undefined?'':g(sr,'E'+r),meses:g(sr,'F'+r)===undefined?'':g(sr,'F'+r)};
+      [['Módulo','B','modulo'],['Rol','C','rol'],['Horas/mes','E','horas'],['Meses','F','meses']].forEach(([l,col,k])=>set('Recurso '+(i+1)+' · '+l,'1. Recursos!'+col+r,o[k],n[k]));
+      nuevo.recursos[i]=n; if(n.rol&&!A.maestros.roles.some(x=>x.rol===n.rol)) avisos.push('El rol "'+n.rol+'" (fila '+r+') no existe en los datos maestros de esta alta: no tendrá tarifa.'); }
+    if(sm){ A.maestros.roles.forEach((r,i)=>{ const v=g(sm,'D'+(7+i)); if(typeof v==='number'&&Math.abs(v-r.jornada)>0.01) avisos.push('Tarifa distinta en el Excel para "'+r.rol.trim()+'": Excel US$ '+fm(v/hrsJ)+'/h · sitio US$ '+fm(r.jornada/hrsJ)+'/h. Se conserva la del sitio (Tarifario).'); }); }
+    if(!cambios.length){ modal('Sin cambios','<p>El Excel cargado trae los mismos datos que el panel.</p>'+avisos.map(a=>'<div class="warn">'+esc(a)+'</div>').join(''),[{t:'Cerrar'}]); return; }
+    modal('Esto sobrescribirá '+cambios.length+' dato(s) del panel','<div class="warn">Revisa antes de aceptar. Si cancelas, el panel queda como está.</div>'+avisos.map(a=>'<div class="warn">'+esc(a)+'</div>').join('')+'<div class="df"><b>Campo</b><b>Panel (actual)</b><b>Excel (nuevo)</b></div>'+cambios.map(c=>`<div class="df"><span>${esc(c.lbl)}</span><span class="a">${esc(c.a===''||c.a==null?'—':c.a)}</span><span class="b">${esc(c.b===''?'—':c.b)}</span></div>`).join(''),[{t:'Cancelar'},{t:'Aceptar y sobrescribir',p:1,f:()=>{ nuevo.maestros=A.maestros; Object.assign(A,nuevo); pintar(); toast('Datos cargados del Excel. Recuerda guardar.'); }}]);
+  }catch(err){ modal('No se pudo leer el archivo','<p>'+esc(err.message)+'</p>',[{t:'Cerrar'}]); }
+});
+// ---------- Descargar en el formato oficial (se inyectan los datos en la plantilla original) ----------
+const X=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function setCell(xml,ref,val,quitarF){
+  const re=new RegExp('<c r="'+ref+'"([^>]*?)(?:/>|>([\\s\\S]*?)</c>)');
+  const m=xml.match(re); if(!m) return xml;
+  const attrs=m[1].replace(/\s+t="[^"]*"/,''); const inner=m[2]||''; const fm_=quitarF?null:(inner.match(/<f[^>]*\/>|<f[^>]*>[\s\S]*?<\/f>/)||[null])[0];
+  let nc;
+  if(val===null||val===undefined||val==='') nc='<c r="'+ref+'"'+attrs+'>'+(fm_||'')+(fm_?'<v></v>':'')+'</c>';
+  else if(typeof val==='number') nc='<c r="'+ref+'"'+attrs+'>'+(fm_||'')+'<v>'+val+'</v></c>';
+  else nc=fm_? '<c r="'+ref+'"'+attrs+' t="str">'+fm_+'<v>'+X(val)+'</v></c>' : '<c r="'+ref+'"'+attrs+' t="inlineStr"><is><t xml:space="preserve">'+X(val)+'</t></is></c>';
+  return xml.replace(re,()=>nc);
+}
+async function descargar(){
+  try{
+    if(sucio()) toast('Descargando con los cambios actuales (aún sin guardar)');
+    const buf=await (await fetch('/templates/AMS_Calc_Diciembre.xlsx?v=1')).arrayBuffer();
+    const z=await JSZip.loadAsync(buf); const c=calc(A);
+    let s1=await z.file('xl/worksheets/sheet1.xml').async('string'), s2=await z.file('xl/worksheets/sheet2.xml').async('string'), s4=await z.file('xl/worksheets/sheet4.xml').async('string');
+    A.maestros.roles.forEach((r,i)=>{ const row=7+i; s1=setCell(s1,'D'+row,r.jornada,true); s1=setCell(s1,'F'+row,r.jornada/hrsJ); });
+    A.recursos.forEach((r,i)=>{ const row=8+i, R=c.R[i];
+      s2=setCell(s2,'B'+row,r.modulo||''); s2=setCell(s2,'C'+row,r.rol||'');
+      s2=setCell(s2,'E'+row,r.horas===''?'':Number(r.horas)); s2=setCell(s2,'F'+row,r.meses===''?'':Number(r.meses));
+      s2=setCell(s2,'D'+row,R.d==null?'':R.d); s2=setCell(s2,'G'+row,R.G); });
+    s2=setCell(s2,'G23',c.totalRec); s2=setCell(s2,'E24',c.hrsMes);
+    const S=A.supuestos, bar=v=>'|'.repeat(Math.round(v*80));
+    const fecha=A.fecha?Math.round((Date.parse(A.fecha+'T00:00:00Z')-Date.UTC(1899,11,30))/86400000):'';
+    [['D6',A.cliente],['D7',A.proyecto],['D8',A.responsable],['D9',fecha],['D10',Number(A.vigencia)||''],['D11',A.moneda],['D15',S.margen],['D16',S.indirectos],['D17',S.baddebt],['D18',S.sga],['D19',S.ebitda]].forEach(([r,v])=>{ s4=setCell(s4,r,v,true); });
+    const W=[['D12',c.dur],['E15',bar(S.margen)],['E16',bar(S.indirectos)],['E17',bar(S.baddebt)],['E18',bar(S.sga)],['E19',bar(S.ebitda)],['D20',c.pisoM],['D21',c.objM],['E24',c.totalRec],['E25',0],['E26',c.costo],
+      ['B29','Margen directo objetivo ('+(S.margen*100).toFixed(1)+'% del precio)'],['E29',c.err?'ERROR':c.extra],['E30',c.err?'ERROR':c.precio],
+      ['E34',c.rev],['E35',c.totalRec],['E36',0],['E37',c.mDir],['E38',c.ind],['E39',c.mBru],['E40',c.bd],['E41',c.sg],['E42',c.ebit],
+      ['F34',c.f(c.rev)],['F35',c.f(c.totalRec)],['F36',0],['F37',c.f(c.mDir)],['F38',c.f(c.ind)],['F39',c.f(c.mBru)],['F40',c.f(c.bd)],['F41',c.f(c.sg)],['F42',c.f(c.ebit)],
+      ['E45',c.mens.precio],['E46',c.mens.costo],['E47',c.mens.mdir],['E48',c.mens.ebit],['E49',c.hrsMes],['E50',c.horasTot],['E51',c.cph],['E52',c.pph],['E55',c.sem]];
+    W.forEach(([r,v])=>{ s4=setCell(s4,r,v); });
+    z.file('xl/worksheets/sheet1.xml',s1); z.file('xl/worksheets/sheet2.xml',s2); z.file('xl/worksheets/sheet4.xml',s4);
+    let wbx=await z.file('xl/workbook.xml').async('string');
+    if(/<calcPr[^>]*>/.test(wbx)) wbx=wbx.replace(/<calcPr[^>]*?\/?>/,'<calcPr calcId="191029" fullCalcOnLoad="1"/>'); else wbx=wbx.replace('</workbook>','<calcPr calcId="191029" fullCalcOnLoad="1"/></workbook>');
+    z.file('xl/workbook.xml',wbx);
+    const blob=await z.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+    const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=A.id+' AMS '+(A.cliente||'').replace(/[^A-Za-z0-9 ._-]/g,'').trim()+'.xlsx'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  }catch(err){ modal('No se pudo generar el Excel','<p>'+esc(err.message)+'</p>',[{t:'Cerrar'}]); }
+}
+window.addEventListener('beforeunload',e=>{ if(sucio()){ e.preventDefault(); e.returnValue=''; } });
+iniciar();
+</script>
+<script>if('serviceWorker' in navigator){ window.addEventListener('load',function(){ navigator.serviceWorker.register('/sw.js').catch(function(){}); }); }</script>
+</body>
+</html>

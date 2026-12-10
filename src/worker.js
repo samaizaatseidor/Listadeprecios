@@ -499,6 +499,7 @@ const RUTAS_PERMISO = {
   '/api/contactos-sap': { modo:'datos', paginas:['contactos-sap'] },
   '/api/partners': { modo:'datos', paginas:['partners'], escritura:['partners'] },
   '/api/ams': { modo:'datos', paginas:['ams'], escritura:['ams'] },
+  '/api/altas': { modo:'datos', paginas:['alta-estimacion'], escritura:['alta-estimacion'] },
   '/api/tarifario': { modo:'datos', paginas:['tarifario','alta-estimacion'], escritura:['tarifario'] }, // las altas leen las tarifas; solo quien edita el tarifario las cambia
   '/api/rentabilidad': { modo:'datos', paginas:['rentabilidad','rentabilidad-finanzas'], escritura:['rentabilidad','rentabilidad-finanzas'] }, // el detalle (qué campos edita Operaciones y cuáles Finanzas) se valida dentro
   '/api/bx-base-instalada': { modo:'datos', paginas:['bx-base-instalada'] },
@@ -1831,6 +1832,65 @@ ${texto && String(texto).trim() ? 'MÉTRICAS A EXPLICAR (una por línea o separa
       const h = await env.PM_KV.get('tarifario_hist');
       await env.PM_KV.put('tarifario_hist', JSON.stringify((h ? JSON.parse(h) : []).concat(hist).slice(-2000)));
       return new Response(JSON.stringify({ ok:true, v: nuevo.v, tcFecha: nuevo.tcFecha, u: ahora }), { headers: jh });
+    }
+
+    // ---- Altas de estimación (AMS / Proyecto): una por ID único, con las tarifas usadas congeladas ----
+    if (url.pathname === '/api/altas' && request.method === 'GET') {
+      const jh = { 'Content-Type': 'application/json' };
+      const id = (url.searchParams.get('id') || '').toUpperCase();
+      if (id) {
+        const raw = await env.PM_KV.get('alta:' + id);
+        if (!raw) return new Response(JSON.stringify({ ok:false, error:'No existe una alta con ese ID.' }), { status:404, headers: jh });
+        return new Response(raw, { headers: jh });
+      }
+      const idx = await env.PM_KV.get('altas_idx');
+      let lista = idx ? JSON.parse(idx) : [];
+      const deal = url.searchParams.get('deal');
+      if (deal) lista = lista.filter(a => a.deal === deal);
+      return new Response(JSON.stringify({ altas: lista.slice().reverse() }), { headers: jh });
+    }
+
+    if (url.pathname === '/api/altas' && request.method === 'POST') {
+      const jh = { 'Content-Type': 'application/json' };
+      let body;
+      try { body = await request.json(); } catch (e) { return new Response('JSON inválido', { status: 400 }); }
+      const email = request.headers.get('Cf-Access-Authenticated-User-Email') || 'desconocido';
+      const ahora = Date.now();
+      const idxRaw = await env.PM_KV.get('altas_idx');
+      const idx = idxRaw ? JSON.parse(idxRaw) : [];
+      const resumen = a => ({ id: a.id, tipo: a.tipo, cliente: a.cliente || '', proyecto: a.proyecto || '', deal: a.deal || '', u: a.u, por: a.por, creado: a.creado, creadoPor: a.creadoPor, estado: a.estado || 'borrador' });
+      const limpia = a => {
+        const o = JSON.parse(JSON.stringify(a));
+        o.cliente = String(o.cliente || '').slice(0, 200); o.proyecto = String(o.proyecto || '').slice(0, 200); o.deal = String(o.deal || '').slice(0, 80);
+        return o;
+      };
+      if (body.accion === 'crear') {
+        const tipo = body.tipo === 'proyecto' ? 'proyecto' : 'ams';
+        const pref = tipo === 'ams' ? 'AMS' : 'ALTA';
+        const anio = new Date(ahora - 8 * 3600 * 1000).getUTCFullYear();
+        const kseq = 'altas_seq:' + pref + ':' + anio;
+        const n = (parseInt(await env.PM_KV.get(kseq) || '0', 10) || 0) + 1;
+        await env.PM_KV.put(kseq, String(n));
+        const id = pref + '-' + anio + '-' + String(n).padStart(4, '0');
+        const a = limpia(Object.assign({}, body.datos || {}, { id, tipo, v: 1, u: ahora, por: email, creado: ahora, creadoPor: email, estado: 'borrador' }));
+        await env.PM_KV.put('alta:' + id, JSON.stringify(a));
+        idx.push(resumen(a));
+        await env.PM_KV.put('altas_idx', JSON.stringify(idx));
+        return new Response(JSON.stringify({ ok:true, id, v: 1 }), { headers: jh });
+      }
+      const id = String(body.id || '').toUpperCase();
+      const raw = await env.PM_KV.get('alta:' + id);
+      if (!raw) return new Response(JSON.stringify({ ok:false, error:'No existe una alta con ese ID.' }), { status:404, headers: jh });
+      const actual = JSON.parse(raw);
+      if (Number(body.v) !== Number(actual.v)) {
+        return new Response(JSON.stringify({ ok:false, conflicto:true, error:'Alguien más guardó esta alta mientras la editabas. Recarga para ver sus cambios.' }), { status:409, headers: jh });
+      }
+      const a = limpia(Object.assign({}, body.datos || {}, { id, tipo: actual.tipo, creado: actual.creado, creadoPor: actual.creadoPor, v: actual.v + 1, u: ahora, por: email }));
+      await env.PM_KV.put('alta:' + id, JSON.stringify(a));
+      const i = idx.findIndex(x => x.id === id);
+      if (i >= 0) idx[i] = resumen(a); else idx.push(resumen(a));
+      await env.PM_KV.put('altas_idx', JSON.stringify(idx));
+      return new Response(JSON.stringify({ ok:true, id, v: a.v, u: ahora }), { headers: jh });
     }
 
     if (url.pathname === '/api/contactos-sap' && request.method === 'GET') {

@@ -303,7 +303,7 @@
 })();
 </script>
 
-<script src="/nav.js?v=3"></script>
+<script src="/nav.js?v=4"></script>
 
 <header>
   <h1>CRM PresalesMX — SEIDOR México</h1>
@@ -1078,7 +1078,7 @@ function dealFiles(p){
 function dealActions(p){
   const c = enc(p.client);
   const a = [
-    { ic:'📝', t:'Crear hoja de alta', s:'Formato de alta con el cliente cargado', onclick:"dealToast('La nueva pantalla de hoja de alta está en construcción')", primary:true },
+    { ic:'📝', t:'Crear hoja de alta', s:'Alta de estimación (AMS o Proyecto) con el cliente cargado', href:`/alta-estimacion.html?deal=${enc(p.id)}&cliente=${c}`, primary:true },
     { ic:'🔎', t:'Investigar prospecto', s:'Cliente 360 con inteligencia de la cuenta', href:`/prospecto.html?cliente=${c}` },
     { ic:'📐', t:'Estimar esfuerzo', s:'DDA, Readiness Check o estimación manual', href:'/estimador.html' },
     { ic:'💲', t:'Simular margen', s:'Venta, costo y margen del proyecto', href:'/simulador-margen.html' },

@@ -29,6 +29,7 @@
       ['/precios.html','Lista de Precios'],
       ['/ficha.html','Ficha del Cliente'],
       ['/prospecto.html','Investigación de Prospecto'],
+      ['/alta-estimacion.html','Alta de Estimación (AMS / Proyecto)'],
       ['/alta.html','Generador de Formato de Alta'],
       ['/metricas-sap.html','Explicador de Métricas SAP'],
       ['/kyc.html','Formularios KYC / Diligencia Debida'],
