@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#0A1226">
+<link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/assets/icons/favicon-16.png">
+<title>Clientes SAP · Customer 360 · SEIDOR México</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{ --navy:#0A1226; --navy2:#0E1E3F; --blue:#1E5BB8; --cyan:#33B4DD; --cyan-l:#6FD3F0; --ink:#16223A; --grey:#5E6B82; --greyl:#8A97AC; --line:#D8E2EE; --card:#F4F8FC; --green:#1F8A4C; --amber:#D8A63A; --red:#B23A3A; --shadow: 0 3px 9px rgba(159,179,204,0.35); }
+  *{box-sizing:border-box;}
+  body{margin:0; font-family:'Poppins',"Segoe UI",sans-serif; color:var(--ink); background:var(--card); min-height:100vh;}
+  .topnav{background:#fff; border-bottom:1px solid var(--line);}
+  .topnav-wrap{max-width:none; margin:0; padding:14px 24px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;}
+  .topnav-logo img{height:26px; display:block;}
+  .topnav-links{display:flex; gap:4px; align-items:center; flex-wrap:wrap;}
+  .nav-link{color:var(--navy2); text-decoration:none; font-size:14px; font-weight:500; padding:8px 8px; border-radius:6px;}
+  .nav-dropdown{position:relative;}
+  .nav-dropdown-btn{background:none; border:none; font-family:inherit; color:var(--navy2); font-size:14px; font-weight:500; padding:8px 8px; cursor:pointer; display:flex; align-items:center; gap:4px; border-radius:6px;}
+  .nav-dropdown-btn.active{color:var(--blue);}
+  .nav-dropdown-btn .caret{font-size:10px; margin-top:1px;}
+  .nav-dropdown.open .nav-dropdown-btn .caret{transform:rotate(180deg);}
+  .nav-dropdown-menu{display:none; position:absolute; top:100%; left:0; margin-top:6px; background:#fff; border:1px solid var(--line); border-radius:10px; box-shadow:0 10px 28px rgba(10,18,38,0.14); padding:8px; min-width:240px; z-index:60;}
+  .nav-dropdown.open .nav-dropdown-menu{display:block;}
+  .nav-dropdown-menu a{display:block; padding:8px 10px; color:var(--navy2); text-decoration:none; font-size:13.5px; border-radius:6px; white-space:nowrap;}
+  .nav-dropdown-menu a:hover{background:var(--card); color:var(--blue);}
+  .nav-dropdown-menu a.active{color:var(--blue); font-weight:600; background:var(--card);}
+  .nav-dropdown-sep{height:1px; background:var(--line); margin:6px 4px;}
+  header{background:radial-gradient(circle at 85% -10%, var(--blue) 0%, var(--navy2) 45%, var(--navy) 100%); color:#fff; padding:26px 24px; display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:16px;}
+  header h1{margin:0 0 4px; font-size:22px; font-weight:700;}
+  header p{margin:0; color:var(--cyan-l); font-size:13px;}
+  .fecha-revision{display:inline-block; margin-top:8px; background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.25); border-radius:20px; padding:5px 14px; font-size:12px; font-weight:600;}
+  input[type=file]{display:none;}
+  .upload-label{background:rgba(255,255,255,0.12); color:#fff; border:1px solid rgba(255,255,255,0.35); border-radius:8px; padding:10px 16px; font-size:13.5px; font-weight:600; cursor:pointer; display:inline-block;}
+  main{max-width:1200px; margin:0 auto; padding:24px 24px 60px;}
+  .section{background:#fff; border-radius:14px; padding:20px 22px; margin-bottom:18px; box-shadow:var(--shadow);}
+  .section h2{font-size:15px; color:var(--navy2); margin:0 0 4px;}
+  .empty{text-align:center; padding:70px 20px; color:var(--greyl);}
+  .kpi-grid{display:grid; grid-template-columns:repeat(auto-fit, minmax(180px,1fr)); gap:14px; margin-bottom:18px;}
+  .kpi-card{background:#fff; border-radius:14px; padding:16px 18px; box-shadow:var(--shadow);}
+  .kpi-card .label{font-size:11px; color:var(--greyl); font-weight:600; line-height:1.3;}
+  .kpi-card .value{font-size:20px; font-weight:800; color:var(--navy2); margin-top:6px;}
+  .kpi-card .meta{font-size:11px; color:var(--grey); margin-top:2px;}
+  .insight-box{background:linear-gradient(135deg, #F4F8FC 0%, #EAF3FB 100%); border:1px solid var(--line); border-radius:12px; padding:18px 20px; display:flex; gap:14px; align-items:flex-start;}
+  .insight-icon{font-size:26px; flex-shrink:0;}
+  .insight-text{font-size:13.5px; line-height:1.6; color:var(--ink); white-space:pre-wrap;}
+  .bullet{display:flex; gap:10px; padding:10px 0; border-bottom:1px solid var(--line); font-size:13.5px; line-height:1.5;}
+  .bullet:last-child{border-bottom:none;}
+  .bullet .dot{color:var(--blue); flex-shrink:0;}
+  .mensaje-clave{background:#EDF3FA; border-left:4px solid var(--blue); border-radius:8px; padding:16px 18px; font-size:14px; line-height:1.6; color:var(--navy2);}
+  table{width:100%; border-collapse:collapse; font-size:12.5px;}
+  th{text-align:left; color:var(--grey); border-bottom:1px solid var(--line); padding:6px; font-weight:700; font-size:10px; text-transform:uppercase;}
+  td{padding:8px 6px; border-bottom:1px solid var(--line);}
+  .loading{color:var(--grey); font-size:13px; text-align:center; padding:20px;}
+  .spinner{display:inline-block; width:12px; height:12px; border:2px solid var(--line); border-top-color:var(--blue); border-radius:50%; animation:spin 0.8s linear infinite; vertical-align:middle; margin-right:6px;}
+  @keyframes spin{ to { transform:rotate(360deg); } }
+  .wk-wi-out .wk-stat-row{width:100%;}
+</style>
+</head>
+<body>
+<script>
+(async function(){
+  const m = location.pathname.match(/\/([a-z0-9-]+)\.html$/i);
+  if(!m) return;
+  try{
+    const r = await fetch('/api/mi-permiso?page=' + m[1]);
+    const d = await r.json();
+    if(!d.ok) return;
+    if(d.permiso === 'ninguno'){
+      const overlay = document.createElement('div');
+      overlay.style.cssText = 'position:fixed; inset:0; background:#F4F8FC; z-index:99999; display:flex; align-items:center; justify-content:center; flex-direction:column; font-family:Poppins,sans-serif; text-align:center; padding:20px;';
+      overlay.innerHTML = '<div style="font-size:40px; margin-bottom:12px;">🔒</div><h2 style="color:#0E1E3F; margin:0 0 8px; font-size:18px;">No tienes acceso a esta página</h2><p style="color:#8A97AC; font-size:13.5px; max-width:380px; margin:0;">Si crees que deberías verla, pide a un Administrador que revise tu rol en Roles y Permisos.</p><a href="/index.html" style="margin-top:16px; color:#1E5BB8; font-weight:600; text-decoration:none; font-size:13.5px;">← Volver al inicio</a>';
+      document.body.appendChild(overlay);
+      document.body.style.overflow = 'hidden';
+    }else if(d.permiso === 'lectura'){
+      const banner = document.createElement('div');
+      banner.style.cssText = 'background:#FBF1DE; color:#8A6414; font-size:12.5px; font-weight:600; text-align:center; padding:8px 16px;';
+      banner.textContent = '👁️ Modo solo lectura — puedes ver esta página pero no guardar cambios';
+      document.body.insertBefore(banner, document.body.firstChild);
+    }
+  }catch(e){}
+})();
+</script>
+
+<script src="/nav.js?v=5"></script>
+<style>
+  .cs-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}
+  .cs-tabs .wk-chip{cursor:pointer}
+  .cs-bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+  .cs-bar input[type=text],.cs-bar select{padding:9px 12px;border:1px solid var(--wk-line);border-radius:10px;font:500 13px Poppins,sans-serif;background:var(--cs-in);color:var(--wk-ink)}
+  .cs-bar input[type=text]{min-width:260px}
+  .cs-bar label{font-size:12.5px;color:var(--wk-grey);display:flex;gap:6px;align-items:center}
+  .cs-bar button,.cs-btn{padding:7px 14px;border:1px solid var(--wk-line);border-radius:10px;background:var(--cs-in);font:600 12.5px Poppins,sans-serif;color:var(--wk-navy2);cursor:pointer}
+  .cs-bar button:hover,.cs-btn:hover{border-color:var(--wk-cyan);color:var(--wk-blue)}
+  .cs-cnt{font-size:12px;color:var(--wk-grey);font-weight:600}
+  .wk-table tr.cl{cursor:pointer} .wk-table tr.cl:hover td{background:var(--cs-hov)}
+  .wk-table tr.gh td{background:var(--cs-gh);font-weight:700;color:var(--wk-navy2);cursor:pointer}
+  .wk-table tr.gh:hover td{background:var(--cs-hov)}
+  .wk-table tr.gh .go{float:right;color:var(--wk-blue);font-weight:600;font-size:12px}
+  .wk-table td.n,.wk-table th.n{text-align:right;font-variant-numeric:tabular-nums}
+  .wk-table th{cursor:pointer;white-space:nowrap}
+  a.lk{color:var(--wk-blue);font-weight:600;cursor:pointer;text-decoration:none} a.lk:hover{text-decoration:underline}
+  .mu{color:var(--wk-grey)} .sm{font-size:12px}
+  .up{display:inline-block;width:110px;height:8px;border-radius:99px;background:var(--cs-tr);overflow:hidden;vertical-align:middle}
+  .up i{display:block;height:100%;background:linear-gradient(90deg,var(--wk-blue),var(--wk-cyan))} .up.wa i{background:linear-gradient(90deg,#C8921F,#EBC260)} .up.er i{background:linear-gradient(90deg,#B23A3A,#E06C6C)}
+  .c3-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;margin-bottom:6px}
+  .c3-head h2{margin:0;font-size:26px;font-weight:800;color:var(--wk-navy2)} .c3-meta{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 16px}
+  .back{color:var(--wk-blue);font-weight:600;cursor:pointer;font-size:13px;display:inline-block;margin-bottom:10px}
+  .cs-sel{padding:9px 12px;border:1px solid var(--wk-line);border-radius:10px;font:500 13px Poppins,sans-serif;min-width:260px}
+  .cs-sub{display:flex;gap:4px;border-bottom:2px solid var(--wk-line);margin:4px 0 18px;flex-wrap:wrap}
+  .cs-sub button{background:none;border:0;padding:10px 14px;font:600 13px Poppins,sans-serif;cursor:pointer;color:var(--wk-grey);border-bottom:3px solid transparent;margin-bottom:-2px}
+  .cs-sub button.on{color:var(--wk-navy2);border-color:var(--wk-cyan)} .cs-sub button:hover{color:var(--wk-blue)}
+  details.cd{background:var(--cs-in);border:1px solid var(--wk-line);border-radius:12px;margin-bottom:10px}
+  details.cd>summary{padding:12px 16px;cursor:pointer;font-weight:600;color:var(--wk-navy2);font-size:13.5px}
+  details.cd>div{padding:0 16px 14px}
+  .tl{list-style:none;margin:0;padding:0} .tl li{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--wk-line);align-items:flex-start}
+  .tl li:last-child{border:0} .tl .d{min-width:96px;font-weight:700;color:var(--wk-navy2);font-size:13px} .tl .d small{display:block;font-weight:500;color:var(--wk-grey);font-size:11px}
+  .dot{width:10px;height:10px;border-radius:50%;margin-top:6px;flex:none;background:var(--wk-cyan)} .dot.wa{background:var(--wk-amber)} .dot.er{background:var(--wk-red)} .dot.ok{background:var(--wk-green)} .dot.n{background:#8b6fd0}
+  .ch{position:relative;height:260px}
+  .wk-kpis.k7{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+  :root{--cs-in:#fff;--cs-hov:#EEF6FD;--cs-gh:#F1F5FA;--cs-tr:#E6EDF6}
+  body.wk-dark{--cs-in:rgba(255,255,255,.06);--cs-hov:rgba(61,214,255,.10);--cs-gh:rgba(255,255,255,.06);--cs-tr:rgba(255,255,255,.12)}
+  body.wk-dark .cs-sel option,body.wk-dark .cs-bar select option{background:#0E1E3F;color:#E3ECFA}
+</style>
+<header>
+  <div>
+    <h1>🧭 Clientes SAP — Customer 360</h1>
+    <p>Contratos, consumo, renovaciones y facturación de la base instalada · fuente: SAP for Me · Éxito del cliente</p>
+    <div id="fechaBadge"></div>
+  </div>
+  <label class="upload-label" for="fileInput" id="upLbl" style="display:none">⬆️ Cargar extracción</label>
+  <input type="file" id="fileInput" accept=".json" onchange="subir(this.files[0], this)">
+</header>
+<main class="wk-main">
+  <div id="content"><div class="loading"><span class="spinner"></span>Cargando…</div></div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="/wbr-kit.js?v=20261125a"></script>
+<script>
+let D=null,CL=[],today=new Date();
+const $=s=>document.querySelector(s),esc=WK.esc;
+const fm=(n,m)=>n==null||n===''?'—':(m?m+' ':'')+Math.round(n).toLocaleString('en-US');
+const fd=s=>s?String(s).slice(0,10):'—';
+const MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+const fl=s=>{if(!s)return '—';const d=String(s).slice(0,10).split('-');return +d[2]+' '+MES[+d[1]-1]+' '+d[0]};
+const dd=s=>s?Math.round((new Date(s)-today)/864e5):null;
+const cli=id=>CL.find(c=>c.id===id);
+const tag=(t,k)=>`<span class="wk-b ${k||''}">${esc(t)}</span>`;
+const pb=p=>{if(p==null)return '—';const k=p>100?'er':p>=80?'wa':'';return `<span class="up ${k}"><i style="width:${Math.min(100,p)}%"></i></span> ${Math.round(p)}%`};
+const lk=c=>`<a class="lk" onclick="event.stopPropagation();go360('${c.id}')">${esc(c.nombre)}</a>`;
+const dtag=n=>n==null?'':n<0?tag('vencido '+(-n)+'d','red'):n<=90?tag(n+' d','amber'):`<span class="mu sm">(${n} d)</span>`;
+const stTono=s=>/lost|churn/i.test(s||'')?'red':/booked|won/i.test(s||'')?'green':'amber';
+
+async function init(){
+  let r;try{r=await (await fetch('/api/clientes-sap')).json()}catch(e){r={}}
+  $('#upLbl').style.display='';
+  if(!r||!r.data||!r.data.clientes){$('#content').innerHTML=WK.card({titulo:'Aún no hay datos',ico:'📭',body:'<p class="mu">Carga el archivo <b>data.json</b> generado por la extracción de SAP for Me con el botón “Cargar extracción”. Cuando la tarea diaria esté activa, se actualiza sola.</p>'});return}
+  D=r.data;CL=D.clientes;today=new Date(String(D.fecha).slice(0,10));
+  const dt=new Date(D.fecha);$('#fechaBadge').innerHTML='<span class="fecha-revision">Corte SAP for Me: '+dt.toLocaleString('es-MX')+' · '+CL.length+' clientes · '+CL.reduce((a,c)=>a+c.contratos.length,0)+' contratos</span>';
+  CL.forEach(c=>{
+    c.cc=c.contratos.filter(x=>x.k==='Cloud');c.co=c.contratos.filter(x=>x.k==='On-Premise');
+    c.usd=c.cc.filter(x=>x.mon==='USD').reduce((a,x)=>a+(x.fee||0),0);c.mxn=c.cc.filter(x=>x.mon==='MXN').reduce((a,x)=>a+(x.fee||0),0);
+    const f=c.cc.map(x=>x.fin).filter(x=>x&&dd(x)>=0).sort();c.nx=f[0]||null;
+    c.mantUSD=c.mant.filter(m=>m.mon==='USD'&&(m.estado==='CURRENT'||!m.estado)).reduce((a,m)=>a+(m.fee||0),0);
+    c.sob=c.cons.filter(m=>m.sobre||m.pct>100).length+c.priv.filter(m=>m.sobre).length;
+    const s=JSON.stringify(c.cc.map(x=>x.areas)).toLowerCase()+JSON.stringify(c.cc.flatMap(x=>x.mats.map(m=>m[1]))).toLowerCase();
+    c.nb=c.cc.length?(/private|rise/.test(s)?'Privada':'Pública'):'';
+    c.renAcv=c.ren.reduce((a,r)=>a+(r.acv||0),0);
+  });
+  route();
+}
+window.addEventListener('hashchange',()=>route());
+function route(){
+  const h=location.hash.slice(1);
+  if(h.startsWith('c/')){const p=h.split('/');C360(p[1],p.slice(2).join('/')||'edo')}
+  else show(TABS.some(t=>t[0]===h)?h:'res',true);
+}
+async function subir(f,inp){
+  if(!f)return;try{const t=JSON.parse(await f.text());if(!t.clientes||!t.fecha)throw new Error('El archivo no tiene el formato de la extracción (clientes y fecha).');
+    const r=await (await fetch('/api/clientes-sap',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({data:t})})).json();
+    if(!r.ok)throw new Error(r.error||'No se pudo guardar');location.reload()}catch(e){alert('No se pudo cargar: '+e.message)}inp.value=''}
+
+const TABS=[['res','Panorama'],['cli','Clientes'],['con','Contratos'],['ren','Renovaciones'],['cns','Consumo'],['onp','On-premise'],['fac','Facturación'],['ia','IA y créditos']];
+let charts=[];const kill=()=>{charts.forEach(c=>c.destroy());charts=[]};
+function tabsHtml(t){return '<div class="cs-tabs">'+TABS.map(x=>`<a class="wk-chip ${x[0]===t?'on':''}" onclick="show('${x[0]}')">${x[1]}</a>`).join('')+'</div>'}
+function show(t,noHash){kill();$('#content').innerHTML=tabsHtml(t)+'<div id="main"></div>';V[t]();if(!noHash)history.replaceState(null,'','#'+t);else history.replaceState(null,'','#'+t);window.scrollTo(0,0)}
+function go360(id,sub){kill();history.replaceState(null,'','#c/'+id+'/'+(sub||'edo'));C360(id,sub||'edo');window.scrollTo(0,0)}
+function tbl(el,cols,rows,o={}){
+  let sk=o.sort!=null?o.sort:-1,asc=o.asc!==false;const grp=!!o.group,open=new Set();
+  const draw=()=>{
+    let r=rows.slice();const key=sk>=0?(cols[sk].v||cols[sk].k):null;
+    if(key)r.sort((a,b)=>{let x=key(a),y=key(b);if(x==null||x==='')return 1;if(y==null||y==='')return -1;return (x>y?1:x<y?-1:0)*(asc?1:-1)});
+    const head=`<thead><tr>${cols.map((c,i)=>`<th class="${c.n?'n':''}" data-i="${i}">${c.t}${i===sk?(asc?' ▲':' ▼'):''}</th>`).join('')}</tr></thead>`;
+    const rowH=x=>`<tr class="${o.click?'cl':''}" data-r="${rows.indexOf(x)}">${cols.map(c=>`<td class="${c.n?'n':''}">${c.h?c.h(x):esc(c.k(x)==null||c.k(x)===''?'—':c.k(x))}</td>`).join('')}</tr>`;
+    let body,extra;
+    if(grp){const g=new Map();r.forEach(x=>{const c=o.group(x);if(!g.has(c.id))g.set(c.id,{c,rows:[]});g.get(c.id).rows.push(x)});
+      const gs=[...g.values()].sort((a,b)=>a.c.nombre.localeCompare(b.c.nombre));
+      body=gs.map(G=>{const op=open.has(G.c.id||G.c.nombre);return `<tr class="gh" data-g="${esc(G.c.id||G.c.nombre)}"><td colspan="${cols.length}">${op?'▾':'▸'} ${esc(G.c.nombre)} <span class="mu sm">· ${G.rows.length} ${o.unit||'registros'}${o.sum?' · '+o.sum(G.rows):''}</span>${G.c.id?`<a class="go lk" data-o="${G.c.id}">Abrir Customer 360 →</a>`:''}</td></tr>`+(op?G.rows.map(rowH).join(''):'')}).join('');
+      extra=`<span class="cs-cnt">${gs.length} clientes · ${r.length} ${o.unit||'registros'}</span><button class="ea">Expandir todo</button><button class="ec">Contraer todo</button>`;
+    }else{body=r.slice(0,o.max||1500).map(rowH).join('');extra=`<span class="cs-cnt">${r.length} registros</span>`}
+    el.innerHTML=`<div class="cs-bar" style="margin-bottom:6px">${extra}</div><div class="wk-tablewrap"><table class="wk-table">${head}<tbody>${body}</tbody></table></div>`;
+    el.querySelectorAll('th').forEach(th=>th.onclick=()=>{const i=+th.dataset.i;if(sk===i)asc=!asc;else{sk=i;asc=true}draw()});
+    if(o.click)el.querySelectorAll('tr.cl').forEach(tr=>tr.onclick=()=>o.click(rows[+tr.dataset.r]));
+    if(grp){el.querySelectorAll('tr.gh').forEach(tr=>tr.onclick=()=>{const k=tr.dataset.g;open.has(k)?open.delete(k):open.add(k);draw()});
+      el.querySelectorAll('a.go').forEach(a=>a.onclick=e=>{e.stopPropagation();go360(a.dataset.o)});
+      el.querySelector('.ea').onclick=()=>{rows.forEach(x=>{const c=o.group(x);open.add(c.id||c.nombre)});draw()};el.querySelector('.ec').onclick=()=>{open.clear();draw()}}
+  };draw();
+}
+const V={};
+V.res=()=>{
+  const cc=CL.flatMap(c=>c.cc.map(x=>({c,x}))),co=CL.flatMap(c=>c.co);
+  const usd=CL.reduce((a,c)=>a+c.usd,0),mant=CL.reduce((a,c)=>a+c.mantUSD,0);
+  const r90=cc.filter(o=>{const n=dd(o.x.fin);return n!=null&&n>=0&&n<=90}).length,sob=CL.reduce((a,c)=>a+c.sob,0);
+  const T=k=>CL.filter(c=>c.tipo===k).length;
+  const cnt=(a,f)=>{const m={};a.forEach(x=>{const k=f(x)||'Sin dato';m[k]=(m[k]||0)+1});return Object.entries(m)};
+  const tipo=cnt(CL,c=>c.tipo).map(([l,v])=>({label:l,value:v}));
+  const sg=cnt(CL.filter(c=>c.cc.length),c=>c.seg).map(([l,v])=>({label:l,value:v}));
+  const mod=cnt(cc.map(o=>o.x),x=>x.modelo).map(([l,v])=>({label:l,value:v}));
+  const q=s=>{const d=new Date(s);return d.getFullYear()+' T'+(Math.floor(d.getMonth()/3)+1)};
+  const qm={};cc.filter(o=>o.x.fin&&dd(o.x.fin)>=0).forEach(o=>{const k=q(o.x.fin);qm[k]=(qm[k]||0)+1});const qk=Object.keys(qm).sort().slice(0,8);
+  const top=CL.filter(c=>c.usd).sort((a,b)=>b.usd-a.usd).slice(0,10).map(c=>({label:c.nombre.slice(0,30),value:Math.round(c.usd),tip:c.nombre+'\nUS$ '+fm(c.usd)}));
+  const all=CL.flatMap(c=>c.ren).concat(D.renSinCliente||[]);const rq={};all.forEach(r=>{rq[r.q]=(rq[r.q]||0)+(r.acv||0)});
+  const rk=Object.keys(rq).sort((a,b)=>(a.split(' ')[1]+a.split(' ')[0])<(b.split(' ')[1]+b.split(' ')[0])?-1:1);
+  const riesgo=CL.filter(c=>c.sob).sort((a,b)=>b.sob-a.sob).slice(0,10).map(c=>({label:c.nombre.slice(0,30),value:c.sob,tono:'red'}));
+  $('#main').innerHTML=`<div class="wk-kpis k7">
+   ${WK.kpi({label:'Clientes únicos',ico:'🏢',value:CL.length,sub:`${T('Cloud')} cloud · ${T('On-Premise')} on-prem · ${T('Mixto')} con ambos`})}
+   ${WK.kpi({label:'Contratos activos',ico:'📄',value:cc.length+co.length,sub:`${cc.length} cloud + ${co.length} on-premise (igual que SAP for Me)`,tono:'cyan'})}
+   ${WK.kpi({label:'Cuota anual cloud',ico:'☁️',value:'US$ '+fm(usd),sub:'Suma de materiales vigentes en USD',tono:'green'})}
+   ${WK.kpi({label:'Mantenimiento on-prem',ico:'🛠️',value:'US$ '+fm(mant),sub:'Cuota anual vigente en USD',tono:'green'})}
+   ${WK.kpi({label:'Vencen en 90 días',ico:'⏳',value:r90,sub:'Contratos cloud',tono:r90?'amber':''})}
+   ${WK.kpi({label:'Métricas en sobreuso',ico:'🚨',value:sob,sub:'Consumo medido por encima de lo suscrito',tono:sob?'red':''})}</div>
+   <div class="wk-grid2">
+   ${WK.card({titulo:'Clientes por tipo',body:WK.donut(tipo,{centro:CL.length,sub:'clientes'})})}
+   ${WK.card({titulo:'Clientes cloud por segmento',body:WK.donut(sg,{centro:CL.filter(c=>c.cc.length).length,sub:'clientes cloud'})})}
+   ${WK.card({titulo:'Vencimientos de contratos cloud por trimestre',body:WK.columns(qk,[{nombre:'Contratos',valores:qk.map(k=>qm[k])}],{fmt:v=>String(v)})})}
+   ${WK.card({titulo:'Renovaciones en forecast por trimestre',sub:'ACV a renovar',body:WK.columns(rk,[{nombre:'ACV',valores:rk.map(k=>Math.round(rq[k]))}],{fmt:v=>fm(v/1000)+'K'})})}
+   ${WK.card({titulo:'Top 10 por cuota anual cloud (USD)',body:WK.ranked(top,{fmt:v=>'US$ '+fm(v)})})}
+   ${WK.card({titulo:'Clientes con más métricas en sobreuso',body:riesgo.length?WK.ranked(riesgo,{fmt:v=>v+' métricas'}):WK.empty('Sin sobreuso.')})}
+   ${WK.card({titulo:'Contratos cloud por modelo',body:WK.donut(mod,{centro:cc.length,sub:'contratos'})})}
+   </div>`;
+};
+V.cli=()=>{
+  $('#main').innerHTML=`<div class="cs-bar"><input type="text" id="q" placeholder="Buscar cliente o ID…"><select id="ft"><option value="">Tipo: todos</option><option>Cloud</option><option>On-Premise</option><option>Mixto</option></select><select id="fs"><option value="">Segmento: todos</option>${[...new Set(CL.map(c=>c.seg).filter(Boolean))].map(s=>`<option>${esc(s)}</option>`).join('')}</select><label><input type="checkbox" id="fo"> Solo con sobreuso</label></div><div id="t"></div>`;
+  const cols=[{t:'Cliente',k:c=>c.nombre,h:c=>`<b>${esc(c.nombre)}</b><br><span class="mu sm">${c.id} · ${esc(c.ciudad||'')}</span>`},
+   {t:'Tipo',k:c=>c.tipo,h:c=>tag(c.tipo,c.tipo==='Cloud'?'green':c.tipo==='Mixto'?'amber':'')+(c.nb?' '+tag('Nube '+c.nb):'')},
+   {t:'Segmento',k:c=>c.seg||''},{t:'Modelo',k:c=>c.modelo||''},
+   {t:'Cloud',k:c=>c.cc.length,n:1},{t:'On-prem',k:c=>c.co.length,n:1},{t:'Cuota anual cloud',k:c=>c.usd,n:1,h:c=>c.usd?'US$ '+fm(c.usd):'—'},
+   {t:'Mant. on-prem',k:c=>c.mantUSD,n:1,h:c=>c.mantUSD?'US$ '+fm(c.mantUSD):'—'},{t:'Próx. vencimiento',k:c=>c.nx||'',h:c=>c.nx?fd(c.nx)+' '+dtag(dd(c.nx)):'—'},
+   {t:'Renov. forecast',k:c=>c.renAcv,n:1,h:c=>c.renAcv?fm(c.renAcv):'—'},{t:'Sobreuso',k:c=>c.sob,n:1,h:c=>c.sob?tag(c.sob,'red'):'—'}];
+  const g=()=>{const q=$('#q').value.toLowerCase(),t=$('#ft').value,s=$('#fs').value;
+   tbl($('#t'),cols,CL.filter(c=>(!q||(c.nombre+c.id).toLowerCase().includes(q))&&(!t||c.tipo===t)&&(!s||c.seg===s)&&(!$('#fo').checked||c.sob)),{click:c=>go360(c.id),sort:0,max:300})};
+  ['q','ft','fs','fo'].forEach(i=>$('#'+i).oninput=g);g();
+};
+V.con=()=>{
+  const R=CL.flatMap(c=>c.contratos.map(x=>({c,x})));
+  $('#main').innerHTML=`<div class="cs-bar"><input type="text" id="q" placeholder="Buscar cliente, contrato o CMS…"><select id="fk"><option value="">Tipo: todos</option><option>Cloud</option><option>On-Premise</option></select></div><div id="t"></div>`;
+  const cols=[{t:'Cliente',k:o=>o.c.nombre,h:o=>lk(o.c)},{t:'Tipo',k:o=>o.x.k,h:o=>tag(o.x.k,o.x.k==='Cloud'?'green':'')},{t:'Contrato',k:o=>o.x.id,h:o=>`${o.x.id}${o.x.cms&&o.x.cms!=='0000000000'?`<br><span class="mu sm">CMS ${o.x.cms}</span>`:''}`},
+   {t:'Inicio',k:o=>o.x.ini||''},{t:'Fin',k:o=>o.x.fin||'',h:o=>o.x.fin?fd(o.x.fin)+' '+dtag(dd(o.x.fin)):'<span class="mu">sin fecha fin</span>'},
+   {t:'Renovación',k:o=>o.x.renov||''},{t:'Modelo',k:o=>o.x.modelo||''},{t:'Facturación',k:o=>o.x.fact||''},{t:'Pago',k:o=>o.x.pago||''},
+   {t:'Cuota anual',k:o=>o.x.fee,n:1,h:o=>o.x.fee?fm(o.x.fee,o.x.mon):'—'},{t:'Mat./Lic.',k:o=>(o.x.mats||o.x.lic||[]).length,n:1}];
+  const g=()=>{const q=$('#q').value.toLowerCase(),k=$('#fk').value;
+   tbl($('#t'),cols,R.filter(o=>(!q||(o.c.nombre+o.x.id+(o.x.cms||'')).toLowerCase().includes(q))&&(!k||o.x.k===k)),{click:o=>go360(o.c.id,'con'),sort:4,group:o=>o.c,unit:'contratos',sum:rs=>{const u=rs.filter(r=>r.x.mon==='USD').reduce((a,r)=>a+(r.x.fee||0),0);return u?'cuota US$ '+fm(u):''}})};
+  ['q','fk'].forEach(i=>$('#'+i).oninput=g);g();
+};
+V.ren=()=>{
+  const R=CL.flatMap(c=>c.ren.map(r=>({c,r}))).concat((D.renSinCliente||[]).map(r=>({c:{id:'',nombre:r.cliente},r})));
+  $('#main').innerHTML=WK.card({titulo:'Previsión de renovación cloud',sub:'Forecast de SAP',body:'<div id="t1"></div>'})+WK.card({titulo:'Contratos cloud por vencer (12 meses)',body:'<div id="t2"></div>'})+WK.card({titulo:'Mantenimiento on-premise',body:'<div id="t3"></div>'});
+  tbl($('#t1'),[{t:'Cliente',k:o=>o.c.nombre,h:o=>o.c.id?lk(o.c):esc(o.c.nombre)},{t:'Oportunidad',k:o=>o.r.opp},{t:'Orden SAP',k:o=>o.r.orden},{t:'Áreas',k:o=>o.r.areas,h:o=>`<span class="sm">${esc((o.r.areas||'').split('#').join(' · '))}</span>`},{t:'ACV a renovar',k:o=>o.r.acv,n:1,h:o=>fm(o.r.acv,o.r.mon)},{t:'Tipo',k:o=>o.r.tipo},{t:'Fecha',k:o=>o.r.fecha},{t:'Trim.',k:o=>o.r.q},
+   {t:'Prob.',k:o=>o.r.prob,n:1,h:o=>Math.round(o.r.prob||0)+'%'},{t:'Fuga',k:o=>o.r.churn,n:1,h:o=>fm(o.r.churn,o.r.mon)},{t:'Estatus',k:o=>o.r.estatus,h:o=>tag(o.r.estatus,stTono(o.r.estatus))},{t:'Motivo de riesgo',k:o=>o.r.riesgo||''}],R,{click:o=>o.c.id&&go360(o.c.id,'ren'),sort:6,group:o=>o.c,unit:'oportunidades',sum:rs=>'ACV '+fm(rs.reduce((a,o)=>a+(o.r.acv||0),0))});
+  const v=CL.flatMap(c=>c.cc.filter(x=>x.fin&&dd(x.fin)>=0&&dd(x.fin)<=365).map(x=>({c,x})));
+  tbl($('#t2'),[{t:'Cliente',k:o=>o.c.nombre,h:o=>lk(o.c)},{t:'Contrato',k:o=>o.x.id},{t:'Fin',k:o=>o.x.fin},{t:'Días',k:o=>dd(o.x.fin),n:1},{t:'Renovación',k:o=>o.x.renov||''},{t:'Cuota anual',k:o=>o.x.fee,n:1,h:o=>fm(o.x.fee,o.x.mon)},{t:'Contacto SAP',k:o=>o.x.contact||''}],v,{click:o=>go360(o.c.id,'ren'),sort:2,group:o=>o.c,unit:'contratos'});
+  const mm=CL.flatMap(c=>c.mant.map(m=>({c,m})));
+  tbl($('#t3'),[{t:'Cliente',k:o=>o.c.nombre,h:o=>lk(o.c)},{t:'Contrato',k:o=>o.m.id},{t:'Soporte',k:o=>o.m.soporte},{t:'Fin mant.',k:o=>o.m.fin},{t:'Cuota actual',k:o=>o.m.fee,n:1,h:o=>fm(o.m.fee,o.m.mon)},{t:'Próx. fin',k:o=>o.m.finProx},{t:'Próx. cuota',k:o=>o.m.feeProx,n:1,h:o=>fm(o.m.feeProx,o.m.mon)},{t:'Renovación',k:o=>o.m.renov},{t:'PO',k:o=>o.m.po}],mm,{click:o=>go360(o.c.id,'ren'),sort:3,group:o=>o.c,unit:'líneas',sum:rs=>{const u=rs.filter(r=>r.m.mon==='USD').reduce((a,r)=>a+(r.m.fee||0),0);return u?'US$ '+fm(u):''}});
+};
+V.cns=()=>{
+  const R=CL.flatMap(c=>c.cons.map(m=>({c,m}))),P=CL.flatMap(c=>c.priv.map(m=>({c,m})));
+  $('#main').innerHTML=`<div class="cs-bar"><input type="text" id="q" placeholder="Buscar cliente o métrica (ej. CS17)…"><select id="fu"><option value="">Uso: todos</option><option value="o">En sobreuso (&gt;100%)</option><option value="h">Alto (≥80%)</option><option value="l">Bajo (&lt;20%)</option></select></div>`+WK.card({titulo:'Cloud pública · suscrito vs medido',body:'<div id="t"></div>'})+WK.card({titulo:'Private cloud · última medición',body:'<div id="t2"></div>'});
+  const cols=[{t:'Cliente',k:o=>o.c.nombre,h:o=>lk(o.c)},{t:'ID métrica',k:o=>o.m.id,h:o=>tag(o.m.id)},{t:'Métrica',k:o=>o.m.nombre},{t:'Solución',k:o=>o.m.area||''},{t:'Materiales',k:o=>o.m.mats.map(x=>x[0]).join(' '),h:o=>`<span class="sm">${o.m.mats.map(x=>x[0]).join(', ')||'—'}</span>`},
+   {t:'Suscrito',k:o=>o.m.compr,n:1,h:o=>fm(o.m.compr)},{t:'Medido',k:o=>o.m.cons,n:1,h:o=>fm(o.m.cons)},{t:'Uso',k:o=>o.m.pct,h:o=>pb(o.m.pct)},{t:'Delta',k:o=>o.m.delta,n:1},{t:'Medición',k:o=>o.m.upd||''}];
+  const g=()=>{const q=$('#q').value.toLowerCase(),u=$('#fu').value;
+   tbl($('#t'),cols,R.filter(o=>(!q||(o.c.nombre+o.m.id+o.m.nombre).toLowerCase().includes(q))&&(!u||(u==='o'?o.m.pct>100||o.m.sobre:u==='h'?o.m.pct>=80:o.m.pct<20))),{click:o=>go360(o.c.id,'cns:'+o.m.id),sort:7,asc:false,group:o=>o.c,unit:'métricas',sum:rs=>{const s=rs.filter(r=>r.m.pct>100).length;return s?s+' en sobreuso':''}})};
+  ['q','fu'].forEach(i=>$('#'+i).oninput=g);g();
+  tbl($('#t2'),[{t:'Cliente',k:o=>o.c.nombre,h:o=>lk(o.c)},{t:'Métrica',k:o=>o.m.nombre},{t:'ID',k:o=>o.m.id},{t:'Contrato',k:o=>o.m.tipo},{t:'Unidad',k:o=>o.m.unidad},{t:'Suscrito',k:o=>o.m.compr,n:1},{t:'Medido',k:o=>o.m.medido,n:1},{t:'Uso',k:o=>o.m.pct,h:o=>pb(o.m.pct)},{t:'Medición',k:o=>o.m.fecha}],P,{click:o=>go360(o.c.id,'cns'),sort:7,asc:false,group:o=>o.c,unit:'métricas'});
+};
+V.onp=()=>{
+  const L=CL.flatMap(c=>c.lic.map(l=>({c,l}))),A=CL.filter(c=>c.aud).map(c=>({c,a:c.aud}));
+  $('#main').innerHTML=WK.card({titulo:'Licencias on-premise por cliente',body:'<div id="t1"></div>'})+WK.card({titulo:'Auditorías de licencia',body:'<div id="t2"></div>'});
+  tbl($('#t1'),[{t:'Cliente',k:o=>o.c.nombre,h:o=>lk(o.c)},{t:'Material',k:o=>o.l[0]},{t:'Descripción',k:o=>o.l[1]},{t:'Producto',k:o=>o.l[6]||''},{t:'Área',k:o=>o.l[4]||''},{t:'Cantidad',k:o=>o.l[2],n:1,h:o=>fm(o.l[2])+' '+esc(o.l[3]||'')},{t:'ID métrica',k:o=>o.l[5]||''},{t:'Pedido',k:o=>o.l[7]||''}],L,{click:o=>go360(o.c.id,'lic'),sort:0,group:o=>o.c,unit:'licencias'});
+  tbl($('#t2'),[{t:'Cliente',k:o=>o.c.nombre,h:o=>lk(o.c)},{t:'Estatus',k:o=>o.a.estatus,h:o=>tag(o.a.estatus,/complet/i.test(o.a.estatus)?'green':'amber')},{t:'Medición',k:o=>o.a.medicion},{t:'Lista de precios',k:o=>o.a.lista},{t:'Vence',k:o=>o.a.vence},{t:'Completada',k:o=>o.a.fin||''},{t:'Contacto SAP',k:o=>o.a.sap||''}],A,{click:o=>go360(o.c.id),sort:4});
+};
+V.fac=()=>{
+  const F=CL.flatMap(c=>c.fact.map(f=>({c,f})));
+  $('#main').innerHTML=`<div class="cs-bar"><input type="text" id="q" placeholder="Buscar cliente o material…"></div><div id="t"></div>`;
+  const g=()=>{const q=$('#q').value.toLowerCase();tbl($('#t'),[{t:'Cliente',k:o=>o.c.nombre,h:o=>lk(o.c)},{t:'Orden',k:o=>o.f.orden},{t:'Material',k:o=>o.f.mat},{t:'Cant.',k:o=>o.f.qty},{t:'Intervalo',k:o=>o.f.int},{t:'Cuota',k:o=>o.f.fee,n:1,h:o=>fm(o.f.fee,o.f.mon)},{t:'Inicio',k:o=>o.f.ini||''},{t:'Fin',k:o=>o.f.fin||''},{t:'Próx. facturación',k:o=>o.f.prox||''},{t:'Fin contrato',k:o=>o.f.finc||''},{t:'Estado',k:o=>o.f.estado},{t:'PO',k:o=>o.f.po||''}],F.filter(o=>!q||(o.c.nombre+o.f.mat).toLowerCase().includes(q)),{click:o=>go360(o.c.id,'fac'),sort:8,group:o=>o.c,unit:'líneas'})};
+  $('#q').oninput=g;g();
+};
+V.ia=()=>{
+  const A=CL.filter(c=>c.ai).map(c=>({c,a:c.ai})),P=CL.filter(c=>c.cpea).map(c=>({c,a:c.cpea}));
+  $('#main').innerHTML=WK.card({titulo:'IA empresarial · unidades',body:'<div id="t1"></div>'})+WK.card({titulo:'Créditos cloud (CPEA)',body:'<div id="t2"></div>'});
+  tbl($('#t1'),[{t:'Cliente',k:o=>o.c.nombre,h:o=>lk(o.c)},{t:'ID',k:o=>o.c.id},{t:'Unidades de IA',k:o=>o.a.unidades,n:1,h:o=>fm(o.a.unidades)},{t:'Consumo',k:o=>o.a.consumo,n:1},{t:'Inicio',k:o=>o.a.inicio}],A,{click:o=>go360(o.c.id)});
+  tbl($('#t2'),[{t:'Cliente',k:o=>o.c.nombre,h:o=>lk(o.c)},{t:'Crédito total',k:o=>o.a.total,n:1,h:o=>fm(o.a.total,o.a.mon)},{t:'Restante',k:o=>o.a.restante,n:1,h:o=>fm(o.a.restante,o.a.mon)},{t:'Usado',k:o=>o.a.usado,h:o=>pb(o.a.usado)}],P,{click:o=>go360(o.c.id),sort:3,asc:false});
+};
+/* ---------- Customer 360 ---------- */
+const S360=[['edo','Estado de cuenta'],['con','Contratos'],['cns','Consumo'],['ren','Renovaciones y mantenimiento'],['fac','Facturación'],['lic','Licencias on-prem'],['his','Histórico de pedidos']];
+function C360(id,sub){
+  const c=cli(id);if(!c){location.hash='#cli';return}kill();
+  let st=sub||'edo',metric=null;if(st.startsWith('cns:')){metric=st.slice(4);st='cns'}
+  const nxRen=c.ren.slice().sort((a,b)=>a.fecha>b.fecha?1:-1)[0];
+  const nf=c.fact.filter(f=>f.prox&&dd(f.prox)>=0).sort((a,b)=>a.prox>b.prox?1:-1)[0];
+  $('#content').innerHTML=`<a class="back" onclick="show('cli')">← Clientes SAP</a>
+   <div class="c3-head"><div><h2>${esc(c.nombre)}</h2><div class="mu">ID ${c.id} · ${esc(c.ciudad||'')} · ${esc(c.pais||'')}</div></div>
+   <select class="cs-sel" id="jmp">${CL.slice().sort((a,b)=>a.nombre.localeCompare(b.nombre)).map(x=>`<option value="${x.id}" ${x.id===id?'selected':''}>${esc(x.nombre)}</option>`).join('')}</select></div>
+   <div class="c3-meta">${tag(c.tipo,c.tipo==='Cloud'?'green':'')}${c.nb?tag('Nube '+c.nb):''}${c.seg?tag('Segmento '+c.seg):''}${c.modelo?tag(c.modelo):''}${c.aud?tag('Auditoría: '+c.aud.estatus,/complet/i.test(c.aud.estatus)?'green':'amber'):''}${c.ai?tag('IA: '+fm(c.ai.unidades)+' unidades'):''}${c.cpea?tag('Créditos CPEA restantes: '+fm(c.cpea.restante,c.cpea.mon)):''}</div>
+   ${c.areas?`<p class="mu sm" style="margin:-6px 0 14px">Áreas de solución: ${esc(c.areas.split(',').join(' · '))}</p>`:''}
+   <div class="wk-kpis k7">
+    ${WK.kpi({label:'Contratos',ico:'📄',value:c.cc.length+c.co.length,sub:`${c.cc.length} cloud · ${c.co.length} on-prem`})}
+    ${WK.kpi({label:'Cuota anual cloud',ico:'☁️',value:c.usd?'US$ '+fm(c.usd):c.mxn?'MX$ '+fm(c.mxn):'—',tono:'green',sub:'Materiales vigentes'})}
+    ${WK.kpi({label:'Mantenimiento on-prem',ico:'🛠️',value:c.mantUSD?'US$ '+fm(c.mantUSD):'—',tono:'green',sub:'Cuota anual'})}
+    ${WK.kpi({label:'Próx. vencimiento cloud',ico:'⏳',value:c.nx?fl(c.nx):'—',sub:c.nx?dd(c.nx)+' días':'',tono:c.nx&&dd(c.nx)<=90?'amber':''})}
+    ${WK.kpi({label:'Renovación en forecast',ico:'🔁',value:nxRen?fm(nxRen.acv,nxRen.mon):'—',sub:nxRen?`${fd(nxRen.fecha)} · ${Math.round(nxRen.prob||0)}% · ${esc(nxRen.estatus)}`:'',tono:nxRen&&/lost/i.test(nxRen.estatus)?'red':''})}
+    ${WK.kpi({label:'Consumo',ico:'📊',value:c.cons.length+c.priv.length,sub:`métricas · ${c.sob} en sobreuso`,tono:c.sob?'red':''})}
+    ${WK.kpi({label:'Próxima facturación',ico:'🧾',value:nf?fl(nf.prox):'—',sub:nf?fm(nf.fee,nf.mon):''})}</div>
+   <div class="cs-sub" id="sb">${S360.map(s=>`<button data-s="${s[0]}">${s[1]}${{con:' ('+c.contratos.length+')',cns:' ('+(c.cons.length+c.priv.length)+')',fac:' ('+c.fact.length+')',lic:' ('+c.lic.length+')',his:' ('+c.otros.length+')'}[s[0]]||''}</button>`).join('')}</div><div id="sv"></div>`;
+  $('#jmp').onchange=e=>go360(e.target.value,st);
+  const setS=s=>{kill();st=s;document.querySelectorAll('#sb button').forEach(b=>b.classList.toggle('on',b.dataset.s===s));$('#sv').innerHTML='';SV[s](c,metric);history.replaceState(null,'','#c/'+id+'/'+s)};
+  $('#sb').onclick=e=>{if(e.target.dataset.s){metric=null;setS(e.target.dataset.s)}};
+  setS(st);
+}
+const wt=(h,rows)=>`<div class="wk-tablewrap" style="max-height:none"><table class="wk-table"><thead><tr>${h.map(x=>`<th class="${x[1]?'n':''}">${x[0]}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>`;
+const matTbl=(mats,mon)=>wt([['Material'],['Descripción'],['Producto'],['Cant.',1],['Cuota anual',1]],mats.map(m=>`<tr><td>${m[0]}</td><td>${esc(m[1])}</td><td>${esc(m[5]||'')}</td><td class="n">${m[2]} ${esc(m[3]||'')}</td><td class="n">${fm(m[4],mon)}</td></tr>`).join(''));
+const SV={};
+SV.edo=c=>{
+  const ev=[];
+  c.cc.forEach(x=>x.fin&&ev.push({d:x.fin,t:'Vence contrato cloud '+x.id,s:`${x.renov||''} · ${fm(x.fee,x.mon)}/año`,k:'er'}));
+  c.ren.forEach(r=>ev.push({d:r.fecha,t:'Renovación en forecast · opp '+r.opp,s:`ACV ${fm(r.acv,r.mon)} · ${Math.round(r.prob||0)}% · ${r.estatus}${r.riesgo?' · '+r.riesgo:''}`,k:/lost/i.test(r.estatus)?'er':'wa'}));
+  c.mant.forEach(m=>m.fin&&ev.push({d:m.fin,t:'Fin de mantenimiento '+m.id,s:`${m.soporte||''} · ${fm(m.fee,m.mon)} → próx. ${fm(m.feeProx,m.mon)}`,k:'n'}));
+  c.fact.forEach(f=>f.prox&&ev.push({d:f.prox,t:'Próxima facturación '+f.orden,s:`${f.mat} · ${fm(f.fee,f.mon)} · ${f.int||''}`,k:'ok'}));
+  if(c.aud&&c.aud.vence)ev.push({d:c.aud.vence,t:'Auditoría de licencia',s:`${c.aud.estatus} · ${c.aud.lista||''}`,k:'n'});
+  const up=ev.filter(e=>dd(e.d)>=-30).sort((a,b)=>a.d>b.d?1:-1).slice(0,30);
+  const al=c.cons.concat(c.priv.map(m=>({...m,cons:m.medido}))).filter(m=>m.pct>=80).sort((a,b)=>b.pct-a.pct).slice(0,8);
+  const ctr=wt([['Tipo'],['Contrato'],['Vigencia'],['Renovación'],['Cuota anual',1]],c.contratos.map(x=>`<tr><td>${tag(x.k,x.k==='Cloud'?'green':'')}</td><td>${x.id}</td><td>${fd(x.ini)} → ${x.fin?fd(x.fin)+' '+dtag(dd(x.fin)):'sin fin'}</td><td>${esc(x.renov||'—')}</td><td class="n">${x.fee?fm(x.fee,x.mon):'—'}</td></tr>`).join('')||'<tr><td colspan=5 class="mu">Sin contratos</td></tr>');
+  $('#sv').innerHTML=`<div class="wk-grid2">`+WK.card({titulo:'Próximos eventos',ico:'🗓️',body:up.length?`<ul class="tl">${up.map(e=>`<li><span class="dot ${e.k}"></span><span class="d">${fd(e.d)}<small>${dd(e.d)<0?'hace '+(-dd(e.d))+' d':'en '+dd(e.d)+' d'}</small></span><span><b>${esc(e.t)}</b><br><span class="mu sm">${esc(e.s)}</span></span></li>`).join('')}</ul>`:WK.empty('Sin eventos próximos.')})+
+  `<div>`+WK.card({titulo:'Contratos',ico:'📄',body:ctr})+WK.card({titulo:'Consumo a vigilar (≥80%)',ico:'📊',body:al.length?wt([['Métrica'],['Medido / suscrito',1],['Uso']],al.map(m=>`<tr><td>${tag(m.id)} ${esc(m.nombre)}</td><td class="n">${fm(m.cons)} / ${fm(m.compr)}</td><td>${pb(m.pct)}</td></tr>`).join('')):WK.empty('Sin métricas en riesgo.')})+`</div></div>`;
+};
+SV.con=c=>{
+  const cs=c.contratos.slice().sort((a,b)=>(a.k+a.fin).localeCompare(b.k+b.fin));
+  $('#sv').innerHTML=cs.map(x=>x.k==='Cloud'?`<details class="cd" ${cs.length<4?'open':''}><summary>${tag('Cloud','green')} ${x.id} · ${fd(x.ini)} → ${fd(x.fin)} ${dtag(dd(x.fin))} · ${x.fee?fm(x.fee,x.mon)+'/año':'sin detalle de cuota'}</summary><div>
+    <p class="sm">${[x.modelo,x.renov,'Facturación: '+(x.fact||'—'),'Pago: '+(x.pago||'—'),x.cms&&x.cms!=='0000000000'?'CMS '+x.cms:'',x.opp?'Oportunidad '+x.opp:'',x.po?'PO '+x.po:'',x.contact||''].filter(Boolean).map(esc).join(' · ')}</p>
+    <p class="sm mu">${esc((x.areas||'').split(',').join(' · '))}</p>${x.mats.length?matTbl(x.mats,x.mon):WK.empty('Sin materiales en el detalle.')}</div></details>`
+   :`<details class="cd" ${cs.length<4?'open':''}><summary>${tag('On-Premise')} ${x.id} · desde ${fd(x.ini)} · ${x.lic.length} licencias · ${x.mant.length} líneas de mantenimiento</summary><div>
+    <p class="sm mu">${esc(x.modelo||'')} · ${esc((x.areas||'').split(',').join(' · '))}${x.pedidos&&x.pedidos.length?' · pedidos: '+x.pedidos.join(', '):''}</p>
+    ${x.lic.length?wt([['Material'],['Descripción'],['Área'],['Cant.',1],['Métrica'],['Pedido']],x.lic.map(l=>`<tr><td>${l[0]}</td><td>${esc(l[1])}</td><td>${esc(l[4]||'')}</td><td class="n">${fm(l[2])} ${esc(l[3]||'')}</td><td>${l[5]||''}</td><td>${l[7]||''}</td></tr>`).join('')):WK.empty('Sin licencias en el detalle.')}
+    ${x.mant.length?'<div style="height:8px"></div>'+wt([['Mantenimiento'],['Soporte'],['Fin'],['Cuota',1],['Próx. fin'],['Próx. cuota',1]],x.mant.map(m=>`<tr><td>${m.id}-${m.pos}</td><td>${esc(m.soporte||'')}</td><td>${fd(m.fin)}</td><td class="n">${fm(m.fee,m.mon)}</td><td>${fd(m.finProx)}</td><td class="n">${fm(m.feeProx,m.mon)}</td></tr>`).join('')):''}</div></details>`).join('')||WK.empty('Sin contratos.');
+};
+SV.cns=(c,metric)=>{
+  const mts=c.cons;
+  $('#sv').innerHTML=(mts.length?WK.card({titulo:'Cloud pública · suscrito vs medido',body:`<div class="cs-bar"><select class="cs-sel" id="ms">${mts.map(m=>`<option value="${m.id}" ${m.id===metric?'selected':''}>${m.id} · ${esc(m.nombre)}</option>`).join('')}</select></div><div id="mi"></div><div class="ch"><canvas id="mc"></canvas></div><div style="height:12px"></div>`+wt([['ID'],['Métrica'],['Solución'],['Suscrito',1],['Medido',1],['Uso'],['Materiales']],mts.map(m=>`<tr class="cl" data-m="${m.id}"><td>${tag(m.id)}</td><td>${esc(m.nombre)}</td><td>${esc(m.area||'')}</td><td class="n">${fm(m.compr)}</td><td class="n">${fm(m.cons)}</td><td>${pb(m.pct)}</td><td class="sm">${m.mats.map(x=>x[0]).join(', ')}</td></tr>`).join(''))}):WK.card({titulo:'Cloud pública',body:WK.empty('Este cliente no tiene métricas de consumo cloud público.')}))+
+  (c.priv.length?WK.card({titulo:'Private cloud · última medición',body:wt([['ID'],['Métrica'],['Unidad'],['Suscrito',1],['Medido',1],['Uso'],['Fecha']],c.priv.map(m=>`<tr><td>${m.id}</td><td>${esc(m.nombre)}</td><td>${esc(m.unidad||'')}</td><td class="n">${fm(m.compr)}</td><td class="n">${fm(m.medido)}</td><td>${pb(m.pct)}</td><td>${esc(m.fecha||'')}</td></tr>`).join(''))}):'');
+  if(mts.length){const sel=$('#ms');let ch;const draw=mid=>{const m=mts.find(x=>x.id===mid);if(ch){ch.destroy();charts=charts.filter(x=>x!==ch)}
+    $('#mi').innerHTML=`<p class="sm"><b>${m.id}</b> · ${esc(m.nombre)}<br>Materiales: ${m.mats.map(x=>x[0]+' '+esc(x[1])).join(' | ')||'—'}${m.tenants.length?`<br>Tenants: ${m.tenants.map(t=>esc(t[0])+': '+fm(t[1])).join(' · ')}`:''}<br>Última medición: ${esc(m.upd||'—')}</p>`;
+    const dk=document.body.classList.contains('wk-dark'),gc=dk?'rgba(255,255,255,.10)':'#E3EAF3',tc=dk?'#A5B4CE':'#5E6B82';
+    ch=new Chart($('#mc'),{type:'line',data:{labels:m.hist.map(h=>h[0]),datasets:[{label:'Suscrito',data:m.hist.map(h=>h[2]),borderColor:dk?'#F2F7FF':'#0E1E3F',borderDash:[6,4],pointRadius:2},{label:'Medido',data:m.hist.map(h=>h[1]),borderColor:'#33B4DD',backgroundColor:'#33B4DD33',fill:true,pointRadius:3}]},options:{maintainAspectRatio:false,color:tc,scales:{y:{beginAtZero:true,grid:{color:gc},ticks:{color:tc}},x:{grid:{color:gc},ticks:{color:tc}}},plugins:{legend:{labels:{color:tc}}}}});charts.push(ch)};
+    sel.onchange=()=>draw(sel.value);draw(metric||mts[0].id);document.querySelectorAll('tr[data-m]').forEach(tr=>{tr.style.cursor='pointer';tr.onclick=()=>{sel.value=tr.dataset.m;draw(tr.dataset.m)}})}
+};
+SV.ren=c=>{
+  $('#sv').innerHTML=WK.card({titulo:'Previsión de renovación cloud',body:c.ren.length?wt([['Oportunidad'],['Orden'],['Áreas'],['ACV',1],['Fecha'],['Prob.'],['Estatus'],['Motivo de riesgo']],c.ren.map(r=>`<tr><td>${r.opp}</td><td>${r.orden}</td><td class="sm">${esc((r.areas||'').split('#').join(' · '))}</td><td class="n">${fm(r.acv,r.mon)}</td><td>${fd(r.fecha)}</td><td>${Math.round(r.prob||0)}%</td><td>${tag(r.estatus,stTono(r.estatus))}</td><td>${esc(r.riesgo||'')}</td></tr>`).join('')):WK.empty('Sin oportunidades de renovación en el forecast.')})+
+  WK.card({titulo:'Vencimientos de contratos cloud',body:(c.cc.length?wt([['Contrato'],['Fin'],['Renovación'],['Cuota anual',1],['Contacto SAP']],c.cc.slice().sort((a,b)=>(a.fin||'')>(b.fin||'')?1:-1).map(x=>`<tr><td>${x.id}</td><td>${fd(x.fin)} ${dtag(dd(x.fin))}</td><td>${esc(x.renov||'—')}</td><td class="n">${fm(x.fee,x.mon)}</td><td>${esc(x.contact||'')}</td></tr>`).join('')):WK.empty('Sin contratos cloud.'))+(c.prox.length?`<p class="sm mu">SAP marca como próximas renovaciones: ${c.prox.map(p=>p.sap+' ('+fd(p.fin)+')').join(', ')}</p>`:'')})+
+  WK.card({titulo:'Mantenimiento on-premise',body:c.mant.length?wt([['Contrato'],['Soporte'],['Fin'],['Cuota',1],['Próx. fin'],['Próx. cuota',1],['Renovación'],['PO']],c.mant.map(m=>`<tr><td>${m.id}-${m.pos}</td><td>${esc(m.soporte||'')}</td><td>${fd(m.fin)}</td><td class="n">${fm(m.fee,m.mon)}</td><td>${fd(m.finProx)}</td><td class="n">${fm(m.feeProx,m.mon)}</td><td>${esc(m.renov||'')}</td><td>${esc(m.po||'')}</td></tr>`).join('')):WK.empty('Sin mantenimiento on-premise.')});
+};
+SV.fac=c=>{$('#sv').innerHTML=WK.card({titulo:'Facturación',body:c.fact.length?wt([['Orden'],['Material'],['Cant.'],['Intervalo'],['Cuota',1],['Inicio'],['Fin'],['Próx. facturación'],['Fin contrato'],['Estado'],['PO']],c.fact.slice().sort((a,b)=>(a.prox||'')>(b.prox||'')?1:-1).map(f=>`<tr><td>${f.orden}</td><td>${esc(f.mat)}</td><td>${f.qty}</td><td>${esc(f.int||'')}</td><td class="n">${fm(f.fee,f.mon)}</td><td>${fd(f.ini)}</td><td>${fd(f.fin)}</td><td>${fd(f.prox)}</td><td>${fd(f.finc)}</td><td>${esc(f.estado||'')}</td><td>${esc(f.po||'')}</td></tr>`).join('')):WK.empty('Sin líneas de facturación.')})};
+SV.lic=c=>{$('#sv').innerHTML=WK.card({titulo:'Licencias on-premise',body:c.lic.length?wt([['Material'],['Descripción'],['Producto'],['Área'],['Cant.',1],['Métrica'],['Pedido']],c.lic.map(l=>`<tr><td>${l[0]}</td><td>${esc(l[1])}</td><td>${esc(l[6]||'')}</td><td>${esc(l[4]||'')}</td><td class="n">${fm(l[2])} ${esc(l[3]||'')}</td><td>${l[5]||''}</td><td>${l[7]||''}</td></tr>`).join('')):WK.empty('Sin licencias on-premise.')})};
+SV.his=c=>{$('#sv').innerHTML=WK.card({titulo:'Histórico de pedidos y contratos',sub:'Pedidos que SAP no cuenta como contrato activo (vencidos o subpedidos). No suman a los contratos del tablero.',body:c.otros.length?c.otros.slice().sort((a,b)=>(b.fin||'')>(a.fin||'')?1:-1).map(x=>`<details class="cd"><summary>${x.id} · ${fd(x.ini)} → ${fd(x.fin)} ${tag(x.estado==='CURRENT'?'Vigente':x.estado==='FUTURE'?'Futuro':'Pasado',x.estado==='CURRENT'?'green':'')} · ${x.fee?fm(x.fee,x.mon):'—'}</summary><div><p class="sm">${[x.modelo,x.renov,x.fact,x.pago,x.sub].filter(Boolean).map(esc).join(' · ')}</p>${x.mats.length?matTbl(x.mats,x.mon):''}</div></details>`).join(''):WK.empty('Sin histórico.')})};
+init();
+</script>
+</body>
+</html>

@@ -55,6 +55,7 @@
       ['/partners.html','Partners'],
       ['/rentabilidad.html','Rentabilidad de Proyectos'],
       ['/ams.html','Seguimiento de AMS'],
+      ['/clientes-sap.html','Clientes SAP (Customer 360)'],
       ['/tarifario.html','Tarifario']
     ]},
     { id:'finanzas', titulo:'Finanzas', icono:'coin', items:[

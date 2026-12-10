@@ -429,6 +429,7 @@ const PAGINAS_REGISTRO = {
   'forecast-semanal-ae': 'Forecast Semanal — AE edita su propio tablero',
   'partners': 'Partners (registro, alta documental y tarifas)',
   'ams': 'Seguimiento de AMS (contratos, renovaciones y semáforos · ver y editar)',
+  'clientes-sap': 'Clientes SAP — Customer 360 (base instalada desde SAP for Me · ver y cargar extracción)',
   'tarifario': 'Tarifario (Operaciones edita · todos ven; alimenta las altas de estimación)',
   'alta-estimacion': 'Alta de Estimación (AMS y Proyecto)',
   'rentabilidad': 'Rentabilidad de Proyectos (Operaciones: ver y capturar)',
@@ -500,6 +501,7 @@ const RUTAS_PERMISO = {
   '/api/partners': { modo:'datos', paginas:['partners'], escritura:['partners'] },
   '/api/ams': { modo:'datos', paginas:['ams'], escritura:['ams'] },
   '/api/altas': { modo:'datos', paginas:['alta-estimacion'], escritura:['alta-estimacion'] },
+  '/api/clientes-sap': { modo:'datos', paginas:['clientes-sap'], escritura:['clientes-sap'] },
   '/api/tarifario': { modo:'datos', paginas:['tarifario','alta-estimacion'], escritura:['tarifario'] }, // las altas leen las tarifas; solo quien edita el tarifario las cambia
   '/api/rentabilidad': { modo:'datos', paginas:['rentabilidad','rentabilidad-finanzas'], escritura:['rentabilidad','rentabilidad-finanzas'] }, // el detalle (qué campos edita Operaciones y cuáles Finanzas) se valida dentro
   '/api/bx-base-instalada': { modo:'datos', paginas:['bx-base-instalada'] },
@@ -1784,6 +1786,25 @@ ${texto && String(texto).trim() ? 'MÉTRICAS A EXPLICAR (una por línea o separa
     }
 
     // ---- Tarifario (Operaciones): tarifas por hora que alimentan los datos maestros de las altas ----
+    if (url.pathname === '/api/clientes-sap' && request.method === 'GET') {
+      const raw = await env.PM_KV.get('clientes_sap');
+      return new Response(raw ? '{"ok":true,"data":' + raw + '}' : '{"ok":true,"data":null}', { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
+    }
+
+    if (url.pathname === '/api/clientes-sap' && request.method === 'POST') {
+      const jh = { 'Content-Type': 'application/json' };
+      let body;
+      try { body = await request.json(); } catch (e) { return new Response(JSON.stringify({ ok:false, error:'JSON inválido' }), { status: 400, headers: jh }); }
+      const d = body && body.data;
+      if (!d || !Array.isArray(d.clientes) || !d.fecha) return new Response(JSON.stringify({ ok:false, error:'El archivo no tiene el formato de la extracción de SAP for Me.' }), { status: 400, headers: jh });
+      const txt = JSON.stringify(d);
+      if (txt.length > 20 * 1024 * 1024) return new Response(JSON.stringify({ ok:false, error:'La extracción es demasiado grande.' }), { status: 413, headers: jh });
+      await env.PM_KV.put('clientes_sap', txt);
+      const email = request.headers.get('Cf-Access-Authenticated-User-Email') || 'desconocido';
+      await env.PM_KV.put('clientes_sap_meta', JSON.stringify({ fecha: d.fecha, por: email, en: new Date().toISOString(), clientes: d.clientes.length }));
+      return new Response(JSON.stringify({ ok:true, clientes: d.clientes.length }), { headers: jh });
+    }
+
     if (url.pathname === '/api/tarifario' && request.method === 'GET') {
       const jh = { 'Content-Type': 'application/json' };
       let raw = await env.PM_KV.get('tarifario');
