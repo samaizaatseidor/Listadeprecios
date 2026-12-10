@@ -23,9 +23,24 @@
   const isFed = (s, ref) => s === 'Datos Maestros' && (ref === 'C11' || /^C(1[7-9]|2\d|3[0-2])$/.test(ref) && FEED[+ref.slice(1)] !== undefined);
   function fedValue(ref) { const m = A.maestros; if (!m) return undefined; if (ref === 'C11') return m.tc; const j = m.jornadas[+ref.slice(1)]; return j == null ? undefined : j; }
 
+  // Celdas que la plantilla deja "bloqueadas" pero que en el sitio sí se capturan, y ajustes para que el panel funcione como app
+  const PRs = 'Prov., Serv. Int. y 3ros';
+  function prepararModelo() {
+    const C = MODEL.cells, mk = (sn, r) => { const c = C[sn][r] || (C[sn][r] = {}); c.in = 1; return c; };
+    ['F6', 'G6', 'H6', 'I6', 'C19', 'C20', 'C22'].forEach(r => mk('Modelo Económico', r));
+    for (let r = 6; r <= 15; r++) { mk(PRs, 'AA' + r); mk(PRs, 'Z' + r); }
+    mk('Modelo Económico', 'C19').v = null; mk('Modelo Económico', 'C20').v = null;
+    mk('Modelo Económico', 'J10').v = null; mk('Modelo Económico', 'K11').v = null;   // precio final: se captura, no viene de ejemplo
+    const E = 'Estimación MX';
+    for (let r = 69; r <= 103; r++) { const a = mk(E, 'A' + r); if (r <= 72) a.v = null; for (let c = 7; c <= 150; c++) { const x = mk(E, X.colName(c) + r); if (x.v !== undefined && x.v !== null) x.v = null; } }
+    [[10, 19], [21, 30], [32, 41], [43, 52], [54, 63]].forEach(([a, b]) => { for (let r = a; r <= b; r++) { mk(E, 'A' + r); mk(E, 'D' + r); mk(E, 'F' + r); } });
+    // % Off Site = ocupación (de la asignación semanal) menos lo que se declara On Site
+    const par = [['H', 'B', 'I'], ['O', 'C', 'P'], ['V', 'D', 'W'], ['AC', 'E', 'AD'], ['AJ', 'F', 'AK']];
+    for (let i = 0; i < 35; i++) par.forEach(([h, o, on]) => { const c = C['Equipo Consultoría'][h + (7 + i)]; if (c && c.f) { c.f = "IF('Estimación MX'!" + o + (69 + i) + "=\"\",\"\",MAX(0,'Estimación MX'!" + o + (69 + i) + '-N(' + on + (7 + i) + ')))'; c.patched = 1; } });
+  }
   async function load() {
     if (MODEL) return;
-    MODEL = await (await fetch('/templates/alta-modelo.json?v=1')).json();
+    MODEL = await (await fetch('/templates/alta-modelo.json?v=2')).json(); prepararModelo();
     const sheets = {}; for (const n in MODEL.cells) { sheets[n] = {}; for (const r in MODEL.cells[n]) { const c = MODEL.cells[n][r]; if (c.f !== undefined) sheets[n][r] = { f: c.f }; else if (c.v !== undefined) sheets[n][r] = { v: c.v }; } }
     M = new X.XlModel(sheets);
   }
@@ -146,6 +161,7 @@
   const SHEETS = () => MODEL.sheets.filter(s => !s.hidden);
   function mount(el, alta, h) {
     A = alta; host = el; hooks = h || {}; prime(A); applyAll();
+    if (root.AltaApp) { M.clear(); return root.AltaApp.mount(el, A, hooks, ctx()); }
     const tabs = SHEETS().map(s => '<button class="' + (s.name === active ? 'on' : '') + '" data-t="' + esc(s.name) + '">' + esc(s.name) + '</button>').join('');
     host.innerHTML = '<div class="pp-head"><div><label class="f">Cliente / Empresa</label><input class="in" id="pp-cli" value="' + esc(A.cliente) + '"' + (hooks.ro && hooks.ro() ? ' disabled' : '') + '></div>' +
       '<div><label class="f">Nombre del proyecto</label><input class="in" id="pp-proy" value="' + esc(inputVal('Datos Proyecto', 'B6') || A.proyecto) + '"' + (hooks.ro && hooks.ro() ? ' disabled' : '') + '></div>' +
@@ -209,7 +225,7 @@
       const path = MODEL.file[S.name]; if (!path) continue; let xml = await z.file(path).async('string'); const cells = MODEL.cells[S.name];
       xml = xml.replace(/<c r="([A-Z]+\d+)"([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g, (all, ref, attrs, inner) => {
         const c = cells[ref]; if (!c) return all;
-        if (c.f !== undefined) { const fm = (inner || '').match(/<f[^>]*\/>|<f[^>]*>[\s\S]*?<\/f>/); if (!fm) return all; return cellXml(ref, attrs, fm[0], M.get(S.name, ref), false); }
+        if (c.f !== undefined) { const fm = (inner || '').match(/<f[^>]*\/>|<f[^>]*>[\s\S]*?<\/f>/); if (!fm) return all; return cellXml(ref, attrs, c.patched ? '<f>' + XM(c.f) + '</f>' : fm[0], M.get(S.name, ref), false); }
         if (c.in) return cellXml(ref, attrs, '', eff(S.name, ref), true);
         return all; });
       z.file(path, xml);
@@ -219,6 +235,7 @@
     z.file('xl/workbook.xml', wbx);
     return z.generateAsync({ type: 'blob', mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
   }
-  root.AltaProyecto = { load, mount, maestrosDesde, diffTarifas, adoptTarifas, readUpload, applyChanges, buildXlsx, prime, refresh,
+  const ctx = () => ({ MODEL, M, A, X, eff, setInput, dvFor, dvItems, numFmt, hooks, FEED, isFed });
+  root.AltaProyecto = { ctx, load, mount, maestrosDesde, diffTarifas, adoptTarifas, readUpload, applyChanges, buildXlsx, prime, refresh,
     model: () => ({ MODEL, M }), setActive: s => { active = s; }, eff, setInput, applyAll, init: a => { A = a; } };
 })(typeof window !== 'undefined' ? window : globalThis);
