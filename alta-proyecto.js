@@ -34,6 +34,7 @@
     const E = 'Estimación MX';
     for (let r = 69; r <= 103; r++) { const a = mk(E, 'A' + r); if (r <= 72) a.v = null; for (let c = 7; c <= 150; c++) { const x = mk(E, X.colName(c) + r); if (x.v !== undefined && x.v !== null) x.v = null; } }
     [[10, 19], [21, 30], [32, 41], [43, 52], [54, 63]].forEach(([a, b]) => { for (let r = a; r <= b; r++) { mk(E, 'A' + r); mk(E, 'D' + r); mk(E, 'F' + r); } });
+    { const e6 = C[PRs].E6; if (e6 && e6.f) { e6.f = '0'; e6.patched = 1; } }   // la garantía de proyecto ya no suma en Terceros
     // % Off Site = ocupación (de la asignación semanal) menos lo que se declara On Site
     const par = [['H', 'B', 'I'], ['O', 'C', 'P'], ['V', 'D', 'W'], ['AC', 'E', 'AD'], ['AJ', 'F', 'AK']];
     for (let i = 0; i < 35; i++) par.forEach(([h, o, on]) => { const c = C['Equipo Consultoría'][h + (7 + i)]; if (c && c.f) { c.f = "IF('Estimación MX'!" + o + (69 + i) + "=\"\",\"\",MAX(0,'Estimación MX'!" + o + (69 + i) + '-N(' + on + (7 + i) + ')))'; c.patched = 1; } });
