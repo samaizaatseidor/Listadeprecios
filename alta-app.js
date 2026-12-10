@@ -61,7 +61,7 @@
   const TABLES = {};
   function defTables() {
     const cu = () => cur();
-    TABLES.pr = { id: 'pr', s: PR, r0: 6, r1: 24, key: ['A', 'B', 'C', 'D', 'E'], min: 4, add: 'Agregar servicio', lock: (r, c) => r === 6 && (c === 'A' || c === 'B'),
+    TABLES.pr = { id: 'pr', s: PR, r0: 7, r1: 24, key: ['A', 'B', 'C', 'D', 'E'], min: 4, add: 'Agregar servicio',
       cols: [{ c: 'A', h: 'Servicio', k: 'in', w: 180 }, { c: 'B', h: 'Empresa', k: 'in', sel: 'dv', w: 150 }, { c: 'C', h: 'Jorn. gestión', k: 'in', t: 'n', w: 80 }, { c: 'D', h: 'Jorn. func./téc.', k: 'in', t: 'n', w: 80 },
         { c: 'E', h: 'Precio recibido', k: 'in', t: 'n', w: 100 }, { c: 'F', h: 'Moneda', k: 'in', sel: ['USD', 'MXN', 'EUR', 'UF'], w: 70 }, { c: 'G', h: 'Tipo', k: 'ro' }, { c: 'H', h: 'Costo ' + cu(), k: 'ro', f: 'n0' }, { c: 'I', h: 'Provisión', k: 'ro', f: 'n0' }, { c: 'J', h: 'Neto', k: 'ro', f: 'n0' }, { c: 'T', h: 'Margen emb.', k: 'ro', f: 'p0' }],
       foot: () => '<td colspan="7">Totales</td><td class="r">' + live(PR, 'H25', 'n0') + '</td><td class="r">' + live(PR, 'I25', 'n0') + '</td><td class="r">' + live(PR, 'J25', 'n0') + '</td><td></td>' };
@@ -201,7 +201,7 @@
   function vTerceros() {
     const cat = '<details><summary>Catálogo de proveedores y margen embebido</summary><div class="tw"><table class="ap-t"><thead><tr><th>Empresa</th><th>Clasificación</th><th>Margen embebido</th><th>Qué trae el precio</th></tr></thead><tbody>' +
       Array.from({ length: 10 }, (_, k) => { const r = 6 + k; return '<tr><td>' + inp(PR, 'Y' + r) + '</td><td>' + inp(PR, 'Z' + r, { sel: ['Provisión', 'Tercero', 'Integrado'] }) + '</td><td>' + inp(PR, 'AA' + r, { t: 'p' }) + '</td><td class="mute">' + live(PR, 'AB' + r) + '</td></tr>'; }).join('') + '</tbody></table></div></details>';
-    return card('Proveedores, servicios internos y terceros', table(TABLES.pr), { sub: 'La primera fila (garantía de proyecto) se calcula sola' }) +
+    return card('Proveedores, servicios internos y terceros', table(TABLES.pr), { sub: 'Solo servicios de terceros e internos; la garantía se define en Proyecto' }) +
       '<div class="kpis sm">' + kpi('Costo terceros', live(PR, 'H25', 'm')) + kpi('Provisiones', live(PR, 'I25', 'm')) + kpi('Costo neto provisiones', live(PR, 'J25', 'm')) + kpi('Margen embebido (VA)', live(PR, 'W25', 'm')) + '</div>' + card(null, cat);
   }
   function vValores() { return card('Valores añadidos (sin cargo al cliente)', table(TABLES.va), { sub: 'Costos que SEIDOR absorbe: esfuerzo en jornadas o costo directo' }); }
