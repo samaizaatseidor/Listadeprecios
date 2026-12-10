@@ -197,7 +197,7 @@
   .dm-kpi{background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.14); border-radius:14px; padding:9px 16px; min-width:96px;}
   .dm-kpi b{display:block; font-size:18px; font-weight:700;} .dm-kpi span{font-size:10.5px; color:#9FB9E3; text-transform:uppercase; letter-spacing:.8px;}
   .dm-steps{display:flex; gap:6px; margin-top:20px; overflow-x:auto; padding-bottom:0; scrollbar-width:none;}
-  .dm-step{flex:1 1 0; min-width:104px; border:0; background:rgba(255,255,255,.07); color:#B8C8E4; font:500 11.5px Poppins,sans-serif; padding:11px 10px 12px; border-radius:12px 12px 0 0; cursor:pointer; position:relative; white-space:nowrap; transition:background .15s,color .15s;}
+  .dm-step{flex:1 1 auto; min-width:0; text-align:center; border:0; background:rgba(255,255,255,.07); color:#B8C8E4; font:500 11.5px Poppins,sans-serif; padding:11px 10px 12px; border-radius:12px 12px 0 0; cursor:pointer; position:relative; white-space:nowrap; transition:background .15s,color .15s;}
   .dm-step:hover{background:rgba(255,255,255,.15); color:#fff;}
   .dm-step.done{color:#fff; background:rgba(255,255,255,.14);}
   .dm-step.now{background:#F4F8FC; color:var(--navy2); font-weight:700;}
@@ -225,6 +225,35 @@
   .dm-toast{position:absolute; left:50%; bottom:74px; transform:translateX(-50%); background:#0E1E3F; color:#fff; padding:9px 16px; border-radius:20px; font-size:12.5px; opacity:0; transition:opacity .2s; pointer-events:none;} .dm-toast.on{opacity:1;}
   @media(max-width:900px){ .dm-main{grid-template-columns:1fr; padding:16px;} .dm-head{padding:18px 16px 0;} .dm-foot{padding:12px 16px;} .dm-titles h2{font-size:21px;} .dm-facts{grid-template-columns:1fr;} }
   @media(prefers-reduced-motion:reduce){ .dm,.dm-in,.dm-back{transition:none;} }
+  /* ===== Hojas (editar / ficha) 2.0 ===== */
+  .overlay{backdrop-filter:blur(4px); background:rgba(5,10,24,.5);}
+  .sheet.modern{padding:0; max-width:880px; width:min(880px,96vw); border-radius:24px; background:#F4F8FC; overflow:hidden; display:flex; flex-direction:column; animation:shIn .28s cubic-bezier(.2,.85,.25,1);}
+  @keyframes shIn{from{transform:translateY(18px) scale(.98); opacity:0}to{transform:none; opacity:1}}
+  .sheet.modern .sh-head{position:relative; flex:none; padding:24px 30px 20px; color:#fff; background:radial-gradient(circle at 90% -30%,#1E5BB8 0%,#0E1E3F 55%,#0A1226 100%);}
+  .sheet.modern .sheet-title{color:#fff; font-size:20px; font-weight:700;} .sheet.modern .sheet-sub{color:#9FB9E3; font-size:12.5px; margin-top:4px;}
+  .sheet.modern .close-x{position:absolute; right:16px; top:14px; float:none; width:34px; height:34px; border-radius:50%; border:1px solid rgba(255,255,255,.25); background:rgba(255,255,255,.1); color:#fff; font-size:20px;}
+  .sheet.modern .sh-body{flex:1; overflow-y:auto; padding:20px 30px 28px; max-height:calc(88vh - 100px);}
+  .sh-card{background:#fff; border:1px solid #E1E9F4; border-radius:18px; padding:18px 20px; margin-bottom:14px; box-shadow:0 2px 8px rgba(120,145,180,.1);}
+  .sh-card h4{margin:0 0 12px; font-size:14px; color:var(--navy2); display:flex; align-items:center; gap:9px;}
+  .sh-card h4::before{content:""; width:4px; height:16px; border-radius:3px; background:linear-gradient(180deg,#33B4DD,#1E5BB8);}
+  .sh-n{margin-left:auto; font-size:11px; font-weight:600; color:var(--greyl); background:#EEF3F9; border-radius:20px; padding:2px 9px;}
+  .sh-grid{display:grid; grid-template-columns:1fr 1fr; gap:2px 16px;} .sh-full{grid-column:1/-1;}
+  .sheet.modern label{margin:10px 0 5px; font-size:11.5px; font-weight:600; letter-spacing:.2px;}
+  .sheet.modern input[type=text],.sheet.modern input[type=url],.sheet.modern select,.sheet.modern textarea{border:1px solid #D4DFEE; border-radius:10px; padding:10px 12px; background:#FAFCFE; transition:border-color .15s, box-shadow .15s;}
+  .sheet.modern input:focus,.sheet.modern select:focus,.sheet.modern textarea:focus{outline:none; border-color:#1E5BB8; box-shadow:0 0 0 3px rgba(30,91,184,.15); background:#fff;}
+  .sheet.modern .checks label{background:#F3F7FC; border:1px solid #E1E9F4; border-radius:20px; padding:5px 12px; font-weight:500;}
+  .sheet.modern .sheet-actions{position:sticky; bottom:-28px; margin:8px -30px -28px; padding:14px 30px; background:#fff; border-top:1px solid #E1E9F4;}
+  .sheet.modern .btn{border-radius:10px;}
+  .fi-list{display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:12px 20px; margin:0;} .fi-list dt{font-size:11.5px; color:var(--grey); margin-bottom:2px;} .fi-list dd{margin:0; font-size:13px; font-weight:500; color:var(--ink); word-break:break-word;}
+  .fi-score{display:flex; align-items:center; gap:18px; background:#fff; border:1px solid #E1E9F4; border-radius:18px; padding:16px 20px; margin-bottom:14px;}
+  .fi-score .ring{width:72px; height:72px; border-radius:50%; display:grid; place-items:center; background:conic-gradient(var(--c) calc(var(--v)*1%), #E6EDF6 0);} .fi-score .ring b{width:56px; height:56px; border-radius:50%; background:#fff; display:grid; place-items:center; font-size:16px;}
+  .fi-score>div:last-child b{display:block; font-size:15px; color:var(--navy2);} .fi-score>div:last-child span{font-size:12.5px; color:var(--grey);}
+  .fi-score.alto{--c:#2E9E5B;} .fi-score.medio{--c:#E0A93A;} .fi-score.bajo{--c:#D2504F;}
+  .fi-medd{display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:14px 20px;} .fi-medd .mh{display:flex; justify-content:space-between; font-size:12.5px; margin-bottom:5px;} .fi-medd .mh span{color:var(--greyl); font-size:11.5px;}
+  .fi-medd>div{position:relative;} .fi-medd i{display:block; height:6px; border-radius:6px; background:#E6EDF6; position:relative; overflow:hidden;} .fi-medd i{background:linear-gradient(90deg,var(--c) var(--w,0),#E6EDF6 0);}
+  .fi-medd .r1{--c:#D2504F} .fi-medd .r2{--c:#E0A93A} .fi-medd .r3{--c:#2E9E5B} .fi-medd .r0{--c:#C9D3E2}
+  .fi-medd p{margin:6px 0 0; font-size:12px; color:var(--grey);}
+  @media(max-width:700px){ .sh-grid{grid-template-columns:1fr;} .sheet.modern{border-radius:20px 20px 0 0;} }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 </head>
@@ -506,58 +535,41 @@ function openSheet(id){
     <label><input type="checkbox" value="${pr}" ${((p.products||[]).includes(pr))?'checked':''} class="prod-check"> ${pr}</label>
   `).join('');
 
+  sheet.classList.add('modern','wide');
   sheet.innerHTML = `
-    <button class="close-x" onclick="closeSheet()">&times;</button>
-    <p class="sheet-title">${id ? 'Editar proyecto' : 'Nuevo proyecto'}</p>
-    <p class="sheet-sub">${id ? 'Actualiza status, riesgo y detalle del negocio' : 'Agrega un cliente u oportunidad al tablero'}</p>
-
-    <label>Cliente / Proyecto</label>
-    <input type="text" id="f-client" value="${esc(p.client)}">
-
-    <label>Descripción</label>
-    <textarea id="f-desc">${esc(p.desc)}</textarea>
-
-    <div class="sheet-row">
-      <div><label>Etapa</label><select id="f-stage">${stageOptions}</select></div>
-      <div><label>Riesgo</label><select id="f-risk">${riskOptions}</select></div>
+    <div class="sh-head">
+      <button class="close-x" onclick="closeSheet()" aria-label="Cerrar">&times;</button>
+      <p class="sheet-title">${id ? 'Editar datos' : 'Nuevo proyecto'}</p>
+      <p class="sheet-sub">${id ? esc(p.client||'') : 'Agrega un cliente u oportunidad al tablero'}</p>
     </div>
-
-    <label>Go / No-Go</label>
-    <select id="f-gonogo" onchange="applyGoNoGo(this.value)">${gonogoOptions}</select>
-
-    <label>Asignado a preventa</label>
-    <select id="f-asignado">${asignadoOptions}</select>
-
-    <label>Handover formal realizado (solo aplica en Implementación)</label>
-    <select id="f-handover">${handoverOptions}</select>
-
-    <label>Producto(s)</label>
-    <div class="checks">${productChecks}</div>
-
-    <div class="sheet-row">
-      <div><label>Modalidad</label><select id="f-modalidad">${modalidadOptions}</select></div>
-      <div><label>Contratación</label><select id="f-contratacion">${contratacionOptions}</select></div>
-    </div>
-
-    <div class="sheet-row">
-      <div><label>Tipo de compromiso</label><select id="f-compromiso">${compromisoOptions}</select></div>
-      <div><label>Valor estimado</label><input type="text" id="f-valor" value="${esc(p.valor)}" placeholder="ej. $150k–250k USD"></div>
-    </div>
-
-    <label>Módulos / alcance</label>
-    <input type="text" id="f-modulos" value="${esc(p.modulos)}" placeholder="ej. FI, CO, MM, SD">
-
-    <label>Liga a SharePoint</label>
-    <input type="url" id="f-sharepoint" value="${esc(p.sharepoint)}" placeholder="https://seidor.sharepoint.com/...">
-
-    <label>Próximo paso</label>
-    <input type="text" id="f-next" value="${esc(p.next)}" placeholder="Ej. Enviar propuesta económica — 15 sep">
-
-    <label>Notas</label>
-    <textarea id="f-notes">${esc(p.notes)}</textarea>
-
+    <div class="sh-body">
+      <div class="sh-card"><h4>Cliente y oportunidad</h4>
+        <div class="sh-grid">
+          <div class="sh-full"><label>Cliente / Proyecto</label><input type="text" id="f-client" value="${esc(p.client)}"></div>
+          <div class="sh-full"><label>Descripción</label><textarea id="f-desc">${esc(p.desc)}</textarea></div>
+          <div><label>Etapa</label><select id="f-stage">${stageOptions}</select></div>
+          <div><label>Riesgo</label><select id="f-risk">${riskOptions}</select></div>
+          <div><label>Go / No-Go</label><select id="f-gonogo" onchange="applyGoNoGo(this.value)">${gonogoOptions}</select></div>
+          <div><label>Asignado a preventa</label><select id="f-asignado">${asignadoOptions}</select></div>
+          <div class="sh-full"><label>Handover formal realizado (solo aplica en Implementación)</label><select id="f-handover">${handoverOptions}</select></div>
+        </div></div>
+      <div class="sh-card"><h4>Solución y modelo comercial</h4>
+        <div class="sh-grid">
+          <div class="sh-full"><label>Producto(s)</label><div class="checks">${productChecks}</div></div>
+          <div><label>Modalidad</label><select id="f-modalidad">${modalidadOptions}</select></div>
+          <div><label>Contratación</label><select id="f-contratacion">${contratacionOptions}</select></div>
+          <div><label>Tipo de compromiso</label><select id="f-compromiso">${compromisoOptions}</select></div>
+          <div><label>Valor estimado</label><input type="text" id="f-valor" value="${esc(p.valor)}" placeholder="ej. $150k–250k USD"></div>
+          <div class="sh-full"><label>Módulos / alcance</label><input type="text" id="f-modulos" value="${esc(p.modulos)}" placeholder="ej. FI, CO, MM, SD"></div>
+        </div></div>
+      <div class="sh-card"><h4>Seguimiento</h4>
+        <div class="sh-grid">
+          <div class="sh-full"><label>Liga a SharePoint</label><input type="url" id="f-sharepoint" value="${esc(p.sharepoint)}" placeholder="https://seidor.sharepoint.com/..."></div>
+          <div class="sh-full"><label>Próximo paso</label><input type="text" id="f-next" value="${esc(p.next)}" placeholder="Ej. Enviar propuesta económica — 15 sep"></div>
+          <div class="sh-full"><label>Notas</label><textarea id="f-notes">${esc(p.notes)}</textarea></div>
+        </div></div>
     <div class="sheet-actions">
-      <button class="btn btn-primary" onclick="saveCard()">Guardar</button>
+      <button class="btn btn-primary" onclick="saveCard()">Guardar cambios</button>
       ${id ? '<button class="btn btn-ghost" onclick="genSummary()">Generar resumen</button>' : ''}
       ${id ? '<button class="btn btn-danger" onclick="deleteCard()">Eliminar</button>' : ''}
     </div>
@@ -568,6 +580,7 @@ function openSheet(id){
         ${p.activityLog.slice(-8).reverse().map(a=>`<div class="activity-item"><b>${esc(a.by)}</b> · ${new Date(a.at).toLocaleString('es-MX')} — ${esc(a.note)}</div>`).join('')}
       </div>
     ` : ''}
+    </div>
   `;
   document.getElementById('overlay').classList.add('open');
 }
@@ -578,7 +591,7 @@ function applyGoNoGo(value){
   if(value === 'No-Go') stageSelect.value = 'no_go';
 }
 
-function closeSheet(){ document.getElementById('overlay').classList.remove('open'); document.getElementById('sheet').classList.remove('wide'); currentId = null; }
+function closeSheet(){ document.getElementById('overlay').classList.remove('open'); document.getElementById('sheet').classList.remove('wide','modern'); currentId = null; }
 
 function buildActivityDiff(existing, newVals){
   if(!existing) return [{ at: new Date().toISOString(), by: currentUser, note: 'Creó la tarjeta' }];
@@ -705,46 +718,36 @@ function viewFicha(id){
   if(!p || !p.ficha) return;
   const f = p.ficha;
   currentId = id;
-  let body = `<p class="sheet-sub">Recibida ${f.fecha ? new Date(f.fecha).toLocaleString('es-MX') : ''}${f.gerenteComercial ? ' · Gerente comercial: '+esc(f.gerenteComercial) : ''}</p>`;
-
+  const ratingLabel = ['Sin info','Débil','Parcial','Fuerte'];
   const meddpiccScore = typeof p.meddpiccScore === 'number' ? p.meddpiccScore : f.meddpiccScore;
   const meddpiccEntries = p.meddpicc || f.meddpicc;
+  const card = (title, entries, extra)=>{
+    if(!entries || !entries.length) return '';
+    return `<div class="sh-card"><h4>${esc(title)} <span class="sh-n">${entries.length}</span></h4>
+      <dl class="fi-list">${entries.map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${esc(v==null||v===''?'—':v)}</dd></div>`).join('')}</dl>${extra||''}</div>`;
+  };
+  let body = '';
   if(typeof meddpiccScore === 'number'){
     const cls = meddpiccScore>=71?'alto':(meddpiccScore>=41?'medio':'bajo');
-    body += `<div class="meddpicc-summary ${cls}">Score MEDDPICC: ${meddpiccScore}%</div>`;
+    body += `<div class="fi-score ${cls}"><div class="ring" style="--v:${meddpiccScore}"><b>${meddpiccScore}%</b></div><div><b>Score MEDDPICC</b><span>${cls==='alto'?'Oportunidad bien calificada':cls==='medio'?'Calificación parcial: hay brechas por cerrar':'Calificación baja: faltan elementos clave'}</span></div></div>`;
   }
   if(meddpiccEntries && meddpiccEntries.length){
-    const ratingLabel = ['Sin info','Débil','Parcial','Fuerte'];
-    body += block('Calificación MEDDPICC', meddpiccEntries.map(m=>[`${esc(m.label)} — ${ratingLabel[m.rating] || m.rating}`, m.notas || '—']));
+    body += `<div class="sh-card"><h4>Calificación MEDDPICC <span class="sh-n">${meddpiccEntries.length}</span></h4><div class="fi-medd">${meddpiccEntries.map(m=>`<div class="r${m.rating||0}"><div class="mh"><b>${esc(m.label)}</b><span>${ratingLabel[m.rating]||m.rating}</span></div><i style="--w:${(m.rating||0)/3*100}%"></i>${m.notas?`<p>${esc(m.notas)}</p>`:''}</div>`).join('')}</div></div>`;
   }
+  if(f.datosGenerales) body += card('Datos generales', Object.entries(f.datosGenerales));
+  if(f.upgrade) body += card('Upgrade', Object.entries(f.upgrade));
+  if(f.rollout) Object.entries(f.rollout).forEach(([sec, qs])=>{ body += card(sec, qs.map(q=>[`${q.id ? q.id+'. ' : ''}${q.pregunta}`, q.respuesta])); });
+  if(f.localizacionMexico && f.localizacionMexico.length) body += card('Localización México', f.localizacionMexico.map(q=>[q.pregunta, q.respuesta]));
 
-  function block(title, entries){
-    if(!entries || !entries.length) return '';
-    return `<details class="accordion" style="border:1px solid var(--line); border-radius:10px; margin-bottom:10px;">
-      <summary style="padding:10px 12px; cursor:pointer; font-weight:600; font-size:13px; color:var(--navy2); background:#F7FAFD;">${esc(title)} <span style="color:var(--greyl); font-weight:400;">(${entries.length})</span></summary>
-      <div style="padding:10px 12px;">
-        ${entries.map(([k,v])=>`<div style="margin-bottom:8px; font-size:12.5px;"><div style="color:var(--grey);">${esc(k)}</div><div style="color:var(--ink); font-weight:500;">${esc(v)}</div></div>`).join('')}
-      </div>
-    </details>`;
-  }
-
-  if(f.datosGenerales) body += block('Datos generales', Object.entries(f.datosGenerales));
-  if(f.upgrade) body += block('Upgrade', Object.entries(f.upgrade));
-  if(f.rollout){
-    Object.entries(f.rollout).forEach(([sec, qs])=>{
-      body += block(sec, qs.map(q=>[`${q.id ? q.id+'. ' : ''}${q.pregunta}`, q.respuesta]));
-    });
-  }
-  if(f.localizacionMexico && f.localizacionMexico.length){
-    body += block('Localización México', f.localizacionMexico.map(q=>[q.pregunta, q.respuesta]));
-  }
-
-  document.getElementById('sheet').innerHTML = `
-    <button class="close-x" onclick="closeSheet()">&times;</button>
-    <p class="sheet-title">Ficha de ${esc(p.client)}</p>
-    ${body}
-  `;
-  document.getElementById('sheet').classList.add('wide');
+  const sheet = document.getElementById('sheet');
+  sheet.innerHTML = `
+    <div class="sh-head">
+      <button class="close-x" onclick="closeSheet()" aria-label="Cerrar">&times;</button>
+      <p class="sheet-title">Ficha de ${esc(p.client)}</p>
+      <p class="sheet-sub">Recibida ${f.fecha ? new Date(f.fecha).toLocaleString('es-MX') : ''}${f.gerenteComercial ? ' · Gerente comercial: '+esc(f.gerenteComercial) : ''}</p>
+    </div>
+    <div class="sh-body">${body || '<p class="empty">La ficha no trae respuestas.</p>'}</div>`;
+  sheet.classList.add('wide','modern');
   document.getElementById('overlay').classList.add('open');
 }
 
@@ -1055,14 +1058,16 @@ function enc(s){ return encodeURIComponent(s||''); }
 function dealActions(p){
   const c = enc(p.client);
   const a = [
-    { ic:'📝', t:'Crear hoja de alta', s:'Formato de alta con el cliente cargado', href:`/alta.html?cliente=${c}`, primary:true },
+    { ic:'📝', t:'Crear hoja de alta', s:'Formato de alta con el cliente cargado', onclick:"dealToast('La nueva pantalla de hoja de alta está en construcción')", primary:true },
     { ic:'🔎', t:'Investigar prospecto', s:'Cliente 360 con inteligencia de la cuenta', href:`/prospecto.html?cliente=${c}` },
     { ic:'📐', t:'Estimar esfuerzo', s:'DDA, Readiness Check o estimación manual', href:'/estimador.html' },
     { ic:'💲', t:'Simular margen', s:'Venta, costo y margen del proyecto', href:'/simulador-margen.html' },
     { ic:'🧾', t:'Revisar SOW', s:'Riesgos y huecos del documento', href:'/sow-review.html' },
     { ic:'🤝', t:'Handover a Operaciones', s:'Todo lo que Operaciones necesita saber', href:'/handover.html' }
   ];
-  let html = a.map(x=>`<a class="dm-act${x.primary?' primary':''}" href="${x.href}" target="_blank" rel="noopener"><span class="ic">${x.ic}</span><span><b>${x.t}</b><span>${x.s}</span></span></a>`).join('');
+  let html = a.map(x=> x.onclick
+    ? `<button class="dm-act${x.primary?' primary':''}" onclick="${x.onclick}"><span class="ic">${x.ic}</span><span><b>${x.t}</b><span>${x.s}</span></span></button>`
+    : `<a class="dm-act${x.primary?' primary':''}" href="${x.href}" target="_blank" rel="noopener"><span class="ic">${x.ic}</span><span><b>${x.t}</b><span>${x.s}</span></span></a>`).join('');
   if(p.ficha) html += `<button class="dm-act" onclick="closeDeal(true); viewFicha('${p.id}')"><span class="ic">📋</span><span><b>Ver ficha del cliente</b><span>Respuestas completas de la ficha recibida</span></span></button>`;
   if(p.sharepoint) html += `<a class="dm-act" href="${esc(p.sharepoint)}" target="_blank" rel="noopener"><span class="ic">📁</span><span><b>Abrir documentos</b><span>Carpeta de SharePoint</span></span></a>`;
   return html;
