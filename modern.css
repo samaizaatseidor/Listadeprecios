@@ -1,0 +1,33 @@
+/* Modernización 2.0 — estilo compartido (Ficha, Alta, Handover, Cartera, Documentos) */
+body{background:#EEF3F9;}
+header{position:relative; overflow:hidden; padding:28px 32px !important;}
+header::after{content:""; position:absolute; right:-60px; top:-80px; width:300px; height:300px; border-radius:50%; background:radial-gradient(circle,rgba(51,180,221,.35),transparent 70%); pointer-events:none;}
+header h1{font-size:24px !important; font-weight:700 !important; letter-spacing:-.2px;}
+main{max-width:none !important; padding:24px 32px 90px !important;}
+.section{border-radius:18px !important; border:1px solid #E1E9F4; box-shadow:0 2px 10px rgba(120,145,180,.12) !important; padding:22px 26px !important; transition:box-shadow .2s;}
+.section:hover{box-shadow:0 8px 24px rgba(30,60,110,.12) !important;}
+.section h2{font-size:15.5px !important; display:flex; align-items:center; gap:10px; font-weight:700 !important;}
+.section h2::before{content:""; width:4px; height:18px; border-radius:3px; background:linear-gradient(180deg,var(--cyan),var(--blue)); flex:none;}
+input[type=text],input[type=email],input[type=number],input[type=date],input[type=search],input:not([type]),select,textarea{border:1px solid #D4DFEE !important; border-radius:10px !important; background:#FAFCFE; transition:border-color .15s, box-shadow .15s, background .15s;}
+input:focus,select:focus,textarea:focus{outline:none !important; border-color:var(--blue) !important; background:#fff; box-shadow:0 0 0 3px rgba(30,91,184,.15);}
+.field label{font-weight:600 !important; font-size:12px !important; letter-spacing:.2px;}
+.btn{border-radius:10px !important; transition:transform .12s, box-shadow .15s, filter .15s;}
+.btn:hover{transform:translateY(-1px);} .btn:active{transform:none;}
+.btn-primary,.btn:not(.btn-ghost):not(.btn-danger){background:linear-gradient(135deg,#1E5BB8,#2F7BE0); color:#fff; box-shadow:0 4px 12px rgba(30,91,184,.28);}
+.btn-ghost{background:#fff;}
+.tabs-bar{background:transparent !important;} .tabs-inner{border-radius:16px !important; border:1px solid #E1E9F4; box-shadow:0 2px 10px rgba(120,145,180,.12) !important;}
+.tab-btn{border-radius:11px !important; transition:background .15s,color .15s;} .tab-btn.active{background:linear-gradient(135deg,#1E5BB8,#2F7BE0) !important; box-shadow:0 4px 12px rgba(30,91,184,.3);}
+.tab-panel.active{animation:mdIn .3s ease;} @keyframes mdIn{from{opacity:0; transform:translateY(8px)}to{opacity:1; transform:none}}
+.accordion{border-radius:14px !important; border:1px solid #E1E9F4 !important; overflow:hidden;}
+.kpi-grid{gap:16px !important;} .kpi-card{border-radius:18px !important; border:1px solid #E1E9F4; box-shadow:0 2px 10px rgba(120,145,180,.12) !important; transition:transform .16s, box-shadow .16s;} .kpi-card:hover{transform:translateY(-3px); box-shadow:0 12px 26px rgba(30,60,110,.15) !important;}
+table{border-collapse:separate !important; border-spacing:0;} th{background:#F3F7FC; font-size:11.5px !important; letter-spacing:.3px;} tbody tr:hover td,tr:hover>td{background:#F7FAFE;}
+.dropzone{border-radius:18px !important; border:2px dashed #B8CCE6 !important; background:linear-gradient(180deg,#F8FBFF,#EEF4FC) !important; transition:border-color .2s, background .2s;} .dropzone:hover,.dropzone.drag{border-color:var(--blue) !important;}
+.doc-row{border-radius:14px !important; transition:transform .14s, box-shadow .14s;} .doc-row:hover{transform:translateY(-2px); box-shadow:0 8px 20px rgba(30,60,110,.12);}
+.warn-box,.success-box{border-radius:14px !important;}
+/* Formularios largos: dos columnas en pantallas anchas */
+@media(min-width:1200px){ body.md-form main{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 20px; align-items:start;} body.md-form main>.section.full,body.md-form main>:not(.section){grid-column:1/-1;} }
+@media(max-width:700px){ main{padding:16px !important;} header{padding:20px 16px !important;} }
+input[type=file]{width:100%; padding:34px 20px; border:2px dashed #B8CCE6; border-radius:18px; background:linear-gradient(180deg,#F8FBFF,#EEF4FC); font:500 13px Poppins,sans-serif; color:var(--grey); cursor:pointer; transition:border-color .2s;}
+input[type=file]:hover{border-color:var(--blue);}
+input[type=file]::file-selector-button{margin-right:14px; border:0; border-radius:10px; padding:9px 16px; font:600 13px Poppins,sans-serif; color:#fff; cursor:pointer; background:linear-gradient(135deg,#1E5BB8,#2F7BE0);}
+.empty{border-radius:18px; border:2px dashed #C9D8EC; background:#F8FBFF; padding:48px 20px; text-align:center; color:var(--greyl);}
