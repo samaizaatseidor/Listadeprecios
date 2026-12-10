@@ -132,6 +132,7 @@
   '.dln-a:hover{background:rgba(255,255,255,.07);color:#fff}'+
   '.dln-a.act{background:rgba(51,180,221,.16);color:#fff;font-weight:600;box-shadow:inset 3px 0 0 #33B4DD}'+
   '.dln-h.act{background:rgba(51,180,221,.16);color:#fff;box-shadow:inset 3px 0 0 #33B4DD}'+
+  '.dln-h,.dln-a{position:relative;transition:background .18s ease,color .18s ease,transform .18s ease,padding .18s ease}'+'.dln-h .dln-i{transition:transform .22s cubic-bezier(.3,1.6,.5,1),color .18s}.dln-h:hover .dln-i{transform:scale(1.18) rotate(-6deg);color:#6FD3F0}'+'.dln-h:hover .dln-t,.dln-a:hover{transform:translateX(4px)}.dln-h .dln-t{transition:transform .18s ease}'+'.dln-a::before{content:"";position:absolute;left:0;top:50%;width:3px;height:0;border-radius:3px;background:#33B4DD;transform:translateY(-50%);transition:height .18s ease}.dln-a:hover::before{height:55%}'+'.dln-sec.open>.dln-sub{animation:dlnSub .24s ease}@keyframes dlnSub{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}'+'.dln-sub .dln-a{animation:dlnItem .28s ease backwards}.dln-sub .dln-a:nth-child(2){animation-delay:.03s}.dln-sub .dln-a:nth-child(3){animation-delay:.06s}.dln-sub .dln-a:nth-child(4){animation-delay:.09s}.dln-sub .dln-a:nth-child(n+5){animation-delay:.12s}@keyframes dlnItem{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}'+
   '.dln-sk{height:34px;margin:6px 4px;border-radius:9px;background:linear-gradient(90deg,rgba(255,255,255,.05),rgba(255,255,255,.11),rgba(255,255,255,.05));background-size:200% 100%;animation:dlnSk 1.3s linear infinite}@keyframes dlnSk{to{background-position:-200% 0}}'+
   '.dln-foot{padding:12px 16px;border-top:1px solid rgba(255,255,255,.08);font-size:11.5px;color:#8FA2C2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'+
   '.dln-foot b{color:#C9D6EA;font-weight:600}'+
@@ -191,8 +192,8 @@
     document.getElementById('dlnNav').addEventListener('click', function(e){
       var h = e.target.closest('[data-sec]'); if(!h) return;
       var id = h.getAttribute('data-sec');
-      if(colapsado && window.innerWidth > 900){ abiertas[id] = true; guardarAbiertas(); fijarColapsado(false); return; }
-      abiertas[id] = !abiertas[id]; guardarAbiertas(); pintar();
+      if(colapsado && window.innerWidth > 900){ abiertas = {}; abiertas[id] = true; guardarAbiertas(); fijarColapsado(false); return; }
+      var abrir = !abiertas[id]; abiertas = {}; if(abrir) abiertas[id] = true; guardarAbiertas(); pintar();
     });
   }
   function guardarAbiertas(){ ls('dln_abiertas', JSON.stringify(abiertas)); }
