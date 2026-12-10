@@ -354,7 +354,14 @@ async function actualizarTarifas(){
   if(!difs.length){ modal('Tarifas al día','<p>'+esc(info)+'</p><p>Ninguna tarifa por hora cambió.</p>',[{t:'Cerrar'}]); return; }
   modal('Actualizar tarifas','<div class="warn">'+esc(info)+'. Cambiarán los costos y el precio de esta alta.</div><div class="df"><b>Rol</b><b>Tarifa/hora actual</b><b>Nueva</b></div>'+difs.map(d=>`<div class="df"><span>${esc(d.rol)}</span><span class="a">${usd(d.a)}</span><span class="b">${usd(d.b)}</span></div>`).join(''),[{t:'Cancelar'},{t:'Aceptar y actualizar',p:1,f:()=>{ A.maestros=nm; pintar(); }}]);
 }
+function precioFinal(){
+  try{
+    if(A.tipo==='proyecto'){ const {M}=AltaProyecto.ctx(); const v=M.get('Modelo Económico','N6'); return {p:typeof v==='number'?v:0,m:String(M.get('Datos Maestros','B5')||'USD')}; }
+    const c=calc(A); return {p:c.err?0:(c.precio||0),m:'USD'};
+  }catch(e){ return {p:0,m:'USD'}; }
+}
 async function guardar(){
+  { const pf=precioFinal(); A.precioFinal=pf.p>0?Math.round(pf.p*100)/100:0; A.precioMoneda=pf.m; }
   const r=await fetch('/api/altas',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:A.id,v:A.v,datos:A})});
   const d=await r.json().catch(()=>({})); if(!d.ok){ toast(d.error||'No se pudo guardar.'); if(d.conflicto) abrir(); return; }
   toast('✓ Alta guardada'); await abrir();

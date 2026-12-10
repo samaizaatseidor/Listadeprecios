@@ -1951,6 +1951,23 @@ ${texto && String(texto).trim() ? 'MÉTRICAS A EXPLICAR (una por línea o separa
       const i = idx.findIndex(x => x.id === id);
       if (i >= 0) idx[i] = resumen(a); else idx.push(resumen(a));
       await env.PM_KV.put('altas_idx', JSON.stringify(idx));
+      // El precio final de la alta alimenta el "Valor estimado" de la ficha (CRM) ligada
+      const pf = Number(a.precioFinal);
+      if (a.deal && pf > 0) {
+        try {
+          const pjRaw = await env.PM_KV.get('projects'); const pj = pjRaw ? JSON.parse(pjRaw) : null;
+          const p = pj && (pj.projects || []).find(x => x.id === a.deal);
+          if (p) {
+            const nuevo = '$' + Math.round(pf).toLocaleString('en-US') + ' ' + String(a.precioMoneda || 'USD').toUpperCase().slice(0, 3);
+            if (p.valor !== nuevo) {
+              p.valor = nuevo; p.activityLog = p.activityLog || [];
+              p.activityLog.push({ at: new Date().toISOString(), by: email, note: 'Actualizó valor estimado a ' + nuevo + ' (precio final de la alta ' + id + ')' });
+              pj.updatedBy = email; pj.updatedAt = new Date().toISOString();
+              await env.PM_KV.put('projects', JSON.stringify(pj));
+            }
+          }
+        } catch (e) {}
+      }
       return new Response(JSON.stringify({ ok:true, id, v: a.v, u: ahora }), { headers: jh });
     }
 
