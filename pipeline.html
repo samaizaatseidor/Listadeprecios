@@ -1079,6 +1079,7 @@ function dealActions(p){
   const c = enc(p.client);
   const a = [
     { ic:'📝', t:'Crear hoja de alta', s:'Alta de estimación (AMS o Proyecto) con el cliente cargado', href:`/alta-estimacion.html?deal=${enc(p.id)}&cliente=${c}`, primary:true },
+    { ic:'🚀', t:'Iniciar DDA', s:'Abre Add Opportunity en SAP S/4HANA Cloud', href:'https://flpnwc-a664064c8.dispatcher.hana.ondemand.com/sites/s4hc#S4HC-SupplyChainOfSelling&/AddOpportunity' },
     { ic:'🔎', t:'Investigar prospecto', s:'Cliente 360 con inteligencia de la cuenta', href:`/prospecto.html?cliente=${c}` },
     { ic:'📐', t:'Estimar esfuerzo', s:'DDA, Readiness Check o estimación manual', href:'/estimador.html' },
     { ic:'💲', t:'Simular margen', s:'Venta, costo y margen del proyecto', href:'/simulador-margen.html' },
