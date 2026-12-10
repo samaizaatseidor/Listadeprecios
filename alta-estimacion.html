@@ -68,6 +68,15 @@
   .pl td:first-child{font-weight:600;} .pl tr.tot td{background:#F3F7FC; font-weight:700; color:var(--navy2);} .actions{display:flex; gap:10px; flex-wrap:wrap; margin:0 0 16px;}
   .modal{position:fixed; inset:0; background:rgba(5,10,24,.6); z-index:90; display:none; align-items:center; justify-content:center; padding:20px;} .modal.on{display:flex;} .mbox{background:#fff; border-radius:20px; width:min(640px,100%); max-height:86vh; display:flex; flex-direction:column; overflow:hidden;} .mbox h3{margin:0; padding:20px 24px; background:var(--navy2); color:#fff; font-size:17px;} .mbody{padding:18px 24px; overflow:auto; font-size:13px;} .mfoot{padding:14px 24px; border-top:1px solid #E1E9F4; display:flex; gap:10px; justify-content:flex-end;}
   .df{display:grid; grid-template-columns:1.2fr 1fr 1fr; gap:8px; padding:7px 0; border-bottom:1px solid #EDF2F8;} .df .a{color:#B23A3A;} .df .b{color:#1D7A44; font-weight:700;} .warn{background:#FBF1DE; color:#8A6414; border-radius:10px; padding:10px 14px; margin-bottom:12px; font-size:12.5px;}
+  .pp-head{display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:14px; background:#fff; border:1px solid #E1E9F4; border-radius:16px; padding:16px 20px; margin-bottom:14px;}
+  .pp-bar{display:flex; justify-content:space-between; align-items:flex-start; gap:10px;} .pp-tabs{flex:1; margin-bottom:8px;} .pp-tabs button{padding:8px 14px; font-size:12.5px;} .pp-zoom{display:flex; gap:6px;} .pp-zoom .btn{padding:7px 12px;}
+  .pp-legend{display:flex; gap:12px; font-size:11.5px; color:var(--grey); margin:0 0 8px;} .pp-legend .lg{padding:2px 10px; border-radius:6px; border:1px solid #D4DFEE;} .lg.inp{background:#FFFBE8; border-color:#E8D98A} .lg.fed{background:#E3F1FF; border-color:#9CC3EE} .lg.calc{background:#fff}
+  .pp-scroll{overflow:auto; max-height:calc(100vh - 330px); background:#fff; border:1px solid #E1E9F4; border-radius:14px;}
+  table.pg{border-collapse:collapse; table-layout:fixed; font-size:12.5px;} table.pg td{border:1px solid #EEF2F7; padding:3px 6px; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; vertical-align:middle; height:22px;} table.pg td.wr{white-space:normal;}
+  table.pg td.inp{background:#FFFBE8; border-color:#EBDD99; padding:0;} table.pg td.fed{background:#E3F1FF; color:#14467F; font-weight:600;}
+  table.pg td.inp input, table.pg td.inp select{width:100%; height:100%; min-height:22px; border:0; background:transparent; padding:3px 6px; font:inherit; color:#14213D;} table.pg td.inp input:focus, table.pg td.inp select:focus{outline:2px solid #2F7BE0; background:#fff;}
+  table.pg td.inp input:disabled, table.pg td.inp select:disabled{color:#8A97AD;} .pc{position:relative; display:block;} .pc::after{content:'%'; position:absolute; right:6px; top:50%; transform:translateY(-50%); color:#8A97AD; font-size:11px; pointer-events:none;}
+  td.st-ok{background:#E3F6EA!important; color:#1D7A44; font-weight:700;} td.st-warn{background:#FBF1DE!important; color:#8A6414; font-weight:700;} td.st-bad{background:#FBE4E4!important; color:#B23A3A; font-weight:700;}
   @media(max-width:1100px){ .hero{grid-template-columns:1fr 1fr;} } @media(max-width:700px){ main{padding:16px;} .hero{grid-template-columns:1fr;} }
 </style>
 </head>
@@ -126,6 +135,8 @@
 <input type="file" id="fup" accept=".xlsx" style="display:none">
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<script src="/xlcalc.js?v=1"></script>
+<script src="/alta-proyecto.js?v=1"></script>
 <script>
 const Q=new URLSearchParams(location.search); const ID=(Q.get('id')||'').toUpperCase();
 let A=null, base='', T=null, TIPO='ams', TAB='res', AES=[];
@@ -201,19 +212,21 @@ async function lista(){
    <div class="panel" style="margin-bottom:20px"><div class="sec">1 · ¿Qué tipo de alta vas a hacer?</div>
     <div class="choose">
       <button class="opt ${TIPO==='ams'?'on':''}" onclick="TIPO='ams'; lista()"><b>Alta de AMS</b><span>Calculadora AMS: recursos por horas, precio de venta y P&L</span></button>
-      <button class="opt" disabled><b>Alta de Proyecto</b><span>Próximamente: se está construyendo por bloques</span></button>
+      <button class="opt ${TIPO==='proyecto'?'on':''}" onclick="TIPO='proyecto'; lista()"><b>Alta de Proyecto</b><span>Réplica completa del Excel de alta: datos, estimación, equipo, terceros, modelo económico, hitos y riesgos</span></button>
     </div>
     <div class="sec">2 · Datos de la oportunidad</div>
     <div class="grid2"><div><label class="f">Cliente / Empresa</label><input class="in" id="ncli" value="${esc(cli)}"></div><div><label class="f">Nombre del proyecto</label><input class="in" id="nproy"></div></div>
-    <div style="padding:0 20px 20px"><button class="btn btn-primary" ${dis} onclick="crear()">Crear alta de AMS</button> <span style="font-size:12px;color:var(--greyl);margin-left:8px">${T&&T.filas?('Usará el Tarifario v'+T.v+' · TC '+T.tc):'No se pudo leer el Tarifario'}</span></div></div>
+    <div style="padding:0 20px 20px"><button class="btn btn-primary" ${dis} onclick="crear()">Crear alta de ${TIPO==='ams'?'AMS':'Proyecto'}</button> <span style="font-size:12px;color:var(--greyl);margin-left:8px">${T&&T.filas?('Usará el Tarifario v'+T.v+' · TC '+T.tc):'No se pudo leer el Tarifario'}</span></div></div>
    <div class="panel"><div class="sec">${deal?'Altas de esta oportunidad':'Altas recientes'}</div>
     ${d.altas.length?d.altas.slice(0,60).map(x=>`<a class="row-a" href="/alta-estimacion.html?id=${esc(x.id)}"><span class="id">${esc(x.id)}</span><span class="tag ${x.tipo==='ams'?'':'p'}">${x.tipo==='ams'?'AMS':'Proyecto'}</span><span style="flex:1"><b>${esc(x.cliente||'(sin cliente)')}</b> <span style="color:var(--greyl)">${esc(x.proyecto||'')}</span></span><span style="font-size:12px;color:var(--greyl)">${esc(x.por||'')} · ${new Date(x.u).toLocaleDateString('es-MX')}</span></a>`).join(''):'<p class="empty">Aún no hay altas.</p>'}
     ${deal?'<div style="padding:12px 20px"><a href="/alta-estimacion.html" style="font-size:12.5px">Ver todas las altas</a></div>':''}</div>`;
 }
 async function crear(){
   if(!T||!T.filas||!T.filas.length){ toast('No se pudo leer el Tarifario.'); return; }
-  const datos=nuevoAMS(document.getElementById('ncli').value,Q.get('deal')||''); datos.proyecto=document.getElementById('nproy').value; datos.maestros=maestrosDesde(T);
-  const r=await fetch('/api/altas',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({accion:'crear',tipo:'ams',datos})});
+  let datos; if(TIPO==='ams'){ datos=nuevoAMS(document.getElementById('ncli').value,Q.get('deal')||''); datos.maestros=maestrosDesde(T); }
+  else { await AltaProyecto.load(); datos={cliente:document.getElementById('ncli').value,proyecto:'',responsable:'',deal:Q.get('deal')||'',inputs:{},maestros:AltaProyecto.maestrosDesde(T)}; }
+  datos.proyecto=document.getElementById('nproy').value||datos.proyecto;
+  const r=await fetch('/api/altas',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({accion:'crear',tipo:TIPO,datos})});
   const d=await r.json().catch(()=>({})); if(!d.ok){ toast(d.error||'No se pudo crear.'); return; }
   location.href='/alta-estimacion.html?id='+d.id;
 }
@@ -221,15 +234,31 @@ async function crear(){
 async function abrir(){
   const d=await jget('/api/altas?id='+encodeURIComponent(ID));
   if(d.ok===false){ document.getElementById('app').innerHTML='<p class="empty">'+esc(d.error||'No se encontró el alta.')+' <a href="/alta-estimacion.html">Volver</a></p>'; return; }
-  A=d; base=JSON.stringify(A);
+  A=d; if(A.tipo==='proyecto'){ await AltaProyecto.load(); AltaProyecto.prime(A); }
+  base=JSON.stringify(A);
   document.getElementById('h1').textContent=(A.cliente||'Alta')+(A.proyecto?(' · '+A.proyecto):'');
-  document.getElementById('hsub').textContent='Alta de AMS · versión de datos '+A.v+' · última edición de '+(A.por||'')+' el '+new Date(A.u).toLocaleString('es-MX',{dateStyle:'medium',timeStyle:'short'});
+  document.getElementById('hsub').textContent='Alta de '+(A.tipo==='proyecto'?'Proyecto':'AMS')+' · versión de datos '+A.v+' · última edición de '+(A.por||'')+' el '+new Date(A.u).toLocaleString('es-MX',{dateStyle:'medium',timeStyle:'short'});
   document.getElementById('hid').innerHTML='<span class="idchip" onclick="copiarLink()" title="Copiar enlace directo">'+esc(A.id)+' · copiar enlace ⧉</span>';
   pintar();
+}
+function pintarProy(){
+  document.getElementById('app').innerHTML=`
+   <div class="actions"><button class="btn btn-ghost" onclick="location.href='/alta-estimacion.html'">← Altas</button><span style="flex:1"></span>
+     ${ro()?'':'<button class="btn btn-ghost" onclick="actualizarTarifasProy()">↻ Actualizar tarifas</button><button class="btn btn-ghost" onclick="document.getElementById(\'fup\').click()">⬆ Cargar Excel lleno</button>'}
+     <button class="btn btn-primary" onclick="descargar()">⬇ Descargar Excel (formato oficial)</button></div><div id="ppbox"></div>`;
+  AltaProyecto.mount(document.getElementById('ppbox'),A,{dirty:marcar,ro,aes:()=>AES});
+  marcar();
+}
+async function actualizarTarifasProy(){
+  const NT=await jget('/api/tarifario'); const {nm,out}=AltaProyecto.diffTarifas(NT);
+  const info='Tarifario v'+NT.v+' · TC '+NT.tc+' (esta alta: v'+A.maestros.tarifarioV+' · TC '+A.maestros.tc+')';
+  if(!out.length){ modal('Tarifas al día','<p>'+esc(info)+'</p><p>Nada cambió desde que se hizo esta alta.</p>',[{t:'Cerrar'}]); return; }
+  modal('Actualizar tarifas','<div class="warn">'+esc(info)+'. Cambiarán costos y márgenes de esta alta.</div><div class="df"><b>Concepto</b><b>Actual</b><b>Nueva</b></div>'+out.map(d=>`<div class="df"><span>${esc(d.lbl)}</span><span class="a">${esc(d.a)}</span><span class="b">${esc(d.b)}</span></div>`).join(''),[{t:'Cancelar'},{t:'Aceptar y actualizar',p:1,f:()=>{ AltaProyecto.adoptTarifas(nm); marcar(); toast('Tarifas actualizadas. Recuerda guardar.'); }}]);
 }
 function copiarLink(){ navigator.clipboard&&navigator.clipboard.writeText(location.origin+'/alta-estimacion.html?id='+A.id); toast('Enlace copiado: '+A.id); }
 async function recargar(){ await abrir(); }
 function pintar(){
+  if(A.tipo==='proyecto') return pintarProy();
   const c=calc(A);
   const tabs=[['res','Resumen'],['rec','Recursos'],['dm','Datos maestros']];
   document.getElementById('app').innerHTML=`
@@ -319,6 +348,14 @@ async function guardar(){
 document.getElementById('fup').addEventListener('change',async e=>{
   const f=e.target.files[0]; e.target.value=''; if(!f) return;
   try{
+    if(A.tipo==='proyecto'){
+      const wbp=XLSX.read(await f.arrayBuffer(),{type:'array'}); if(!wbp.Sheets['Datos Proyecto']||!wbp.Sheets['Equipo Consultoría']){ modal('Archivo no válido','<p>No parece el Excel de Alta de proyecto (faltan hojas como "Datos Proyecto" o "Equipo Consultoría").</p>',[{t:'Cerrar'}]); return; }
+      const {changes,avisos}=AltaProyecto.readUpload(wbp); const av=avisos.slice(0,12).map(a=>'<div class="warn">'+esc(a)+'</div>').join('');
+      if(!changes.length){ modal('Sin cambios','<p>El Excel trae los mismos datos que el panel.</p>'+av,[{t:'Cerrar'}]); return; }
+      const sh=v=>v===null||v===undefined||v===''?'—':String(v); const bySheet={}; changes.forEach(c=>(bySheet[c.s]=bySheet[c.s]||[]).push(c));
+      modal('Esto sobrescribirá '+changes.length+' dato(s) del panel','<div class="warn">Revisa antes de aceptar. Si cancelas, el panel queda como está.</div>'+av+'<div class="df"><b>Hoja · celda</b><b>Panel (actual)</b><b>Excel (nuevo)</b></div>'+changes.slice(0,250).map(c=>`<div class="df"><span>${esc(c.s)} · ${c.ref}</span><span class="a">${esc(sh(c.a))}</span><span class="b">${esc(sh(c.b))}</span></div>`).join('')+(changes.length>250?'<p>…y '+(changes.length-250)+' más.</p>':'')+'<p style="color:#8A97AD;font-size:12px;margin-top:10px">Por hoja: '+Object.entries(bySheet).map(([k,v])=>k+' ('+v.length+')').join(' · ')+'</p>',[{t:'Cancelar'},{t:'Aceptar y sobrescribir',p:1,f:()=>{ AltaProyecto.applyChanges(changes); marcar(); toast('Datos cargados del Excel. Recuerda guardar.'); }}]);
+      return;
+    }
     const wb=XLSX.read(await f.arrayBuffer(),{type:'array',cellDates:true});
     const sr=wb.Sheets['1. Recursos'], ss=wb.Sheets['3. Resumen'], sm=wb.Sheets['0. Datos maestros'];
     if(!sr||!ss){ modal('Archivo no válido','<p>No parece el formato AMS_Calc (faltan las hojas "1. Recursos" o "3. Resumen").</p>',[{t:'Cerrar'}]); return; }
@@ -352,6 +389,7 @@ function setCell(xml,ref,val,quitarF){
 }
 async function descargar(){
   try{
+    if(A.tipo==='proyecto'){ const blob=await AltaProyecto.buildXlsx(); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=A.id+' Alta '+(A.cliente||'').replace(/[^A-Za-z0-9 ._-]/g,'').trim()+'.xlsx'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),4000); return; }
     if(sucio()) toast('Descargando con los cambios actuales (aún sin guardar)');
     const buf=await (await fetch('/templates/AMS_Calc_Diciembre.xlsx?v=1')).arrayBuffer();
     const z=await JSZip.loadAsync(buf); const c=calc(A);
