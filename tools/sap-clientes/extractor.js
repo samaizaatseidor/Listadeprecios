@@ -61,5 +61,5 @@ await pool(mets,async x=>{
  const h=await get(`licensecompliancegevcentraldata/LicensesCompHistoryCloud?$orderby=reportDate&$filter=${f}`);
  S.history[x.cid+'|'+x.m]=(h||[]).map(r=>[r.reportDate,r.measured,r.licensed]);
 });
-P.phase='listo';
+S.fecha=new Date().toISOString();P.phase='listo';
 })();

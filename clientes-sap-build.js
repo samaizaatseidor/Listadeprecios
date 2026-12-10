@@ -59,7 +59,7 @@ function construir(d){
       fact.push({orden:b.OrderID,mat:b.MaterialName,qty:b.OrderQuantity,fee:b.MaterialFee,mon:b.Currency,ini:b.BillingStartDate,fin:b.BillingEndDate,prox:b.EstimatedBillingDate,int:b.BillingInterval,estado:b.ActiveInactiveStatus,po:b.PONumber,finc:b.ContractEndDate,tipo:p[1]})})});
     cust.push({id:id,nombre:h.name,tipo:tipo,ciudad:h.city,pais:h.country,seg:seg[id],modelo:model[id],areas:areas[id],contratos:cts,otros:otros,lic:lic,mant:mantCust[id]||[],cons:cons,priv:priv,fact:fact,ren:renBy[id]||[],prox:proxBy[id]||[],aud:audBy[id],ai:aiBy[id],cpea:cpBy[id]})});
   var sinc=[];Object.keys(renBy).forEach(function(k){if(String(k).indexOf('n:')===0)renBy[k].forEach(function(r){sinc.push(r)})});
-  return {fecha:d.fecha,clientes:cust,renSinCliente:sinc};
+  return {fecha:d.fecha||new Date().toISOString(),clientes:cust,renSinCliente:sinc};
 }
 root.construirClientesSap=construir;
 if(typeof module!=='undefined')module.exports=construir;
