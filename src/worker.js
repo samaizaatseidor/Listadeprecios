@@ -1787,7 +1787,7 @@ ${texto && String(texto).trim() ? 'MÉTRICAS A EXPLICAR (una por línea o separa
 
     // ---- Tarifario (Operaciones): tarifas por hora que alimentan los datos maestros de las altas ----
     if (url.pathname === '/api/clientes-sap' && request.method === 'GET') {
-      const raw = await env.PM_KV.get('clientes_sap');
+      const raw = await env.PM_KV.get(url.searchParams.get('prev') ? 'clientes_sap_prev' : 'clientes_sap');
       return new Response(raw ? '{"ok":true,"data":' + raw + '}' : '{"ok":true,"data":null}', { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
     }
 
@@ -1799,6 +1799,14 @@ ${texto && String(texto).trim() ? 'MÉTRICAS A EXPLICAR (una por línea o separa
       if (!d || !Array.isArray(d.clientes) || !d.fecha) return new Response(JSON.stringify({ ok:false, error:'El archivo no tiene el formato de la extracción de SAP for Me.' }), { status: 400, headers: jh });
       const txt = JSON.stringify(d);
       if (txt.length > 20 * 1024 * 1024) return new Response(JSON.stringify({ ok:false, error:'La extracción es demasiado grande.' }), { status: 413, headers: jh });
+      // Respaldo del corte anterior: solo se rota cuando el nuevo corte es de otro día (las cargas repetidas del mismo día no lo pisan).
+      try {
+        const metaPrev = JSON.parse(await env.PM_KV.get('clientes_sap_meta') || 'null');
+        if (metaPrev && metaPrev.fecha && String(metaPrev.fecha).slice(0, 10) !== String(d.fecha).slice(0, 10)) {
+          const viejo = await env.PM_KV.get('clientes_sap');
+          if (viejo) await env.PM_KV.put('clientes_sap_prev', viejo);
+        }
+      } catch (e) { /* el respaldo es opcional */ }
       await env.PM_KV.put('clientes_sap', txt);
       const email = request.headers.get('Cf-Access-Authenticated-User-Email') || 'desconocido';
       await env.PM_KV.put('clientes_sap_meta', JSON.stringify({ fecha: d.fecha, por: email, en: new Date().toISOString(), clientes: d.clientes.length }));

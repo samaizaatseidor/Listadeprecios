@@ -133,6 +133,14 @@ details.cd>div{padding:0 18px 16px}
 .ag .sd{width:12px;height:12px;border-radius:50%;flex:none}.ag .sd.r{background:#C94A4A}.ag .sd.a{background:#E0A22F}.ag .sd.g{background:#2E9E5E}.ag .sd.n{background:#1E5BB8}
 .ag .df{font-size:12.5px;color:var(--mu);min-width:92px}.ag .tt{flex:1;min-width:0;font-size:13.5px}.ag .tt small{display:block;color:var(--mu);font-size:12px}
 @media(max-width:760px){.cal-chip{display:none}.cal .dy{min-height:58px}}
+
+.sdot{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-right:6px;background:#9AA7BA}.sdot.r{background:#C94A4A}.sdot.a{background:#E0A22F}.sdot.g{background:#2E9E5E}
+.hm-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:18px;margin-top:18px}
+.hm-l{display:flex;flex-direction:column}.hm-l a{display:flex;gap:10px;align-items:center;padding:8px 6px;border-bottom:1px solid var(--line2);cursor:pointer;border-radius:8px;font-size:13.5px}.hm-l a:hover{background:var(--ac-l)}
+.hm-l a>span:nth-child(2){flex:1;min-width:0}.hm-l small{display:block;color:var(--mu);font-size:12px}.hm-l em{font-style:normal;color:var(--mu);font-size:12px;white-space:nowrap}
+.dl{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid var(--line2);font-size:13.5px}.dl b{font-weight:600}.up2{color:var(--green)}.dn2{color:var(--red)}
+.fc-b{height:8px;border-radius:6px;background:var(--line2);position:relative;min-width:90px}.fc-b i{position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:#9FC0EE}.fc-b u{position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:var(--ac);text-decoration:none}
+.sh{display:flex;align-items:center;gap:10px;margin:0 0 10px;font-size:13.5px;color:var(--ink2)}
 </style>
 
 </head>
@@ -198,7 +206,7 @@ async function init(){
   let r;try{r=await (await fetch('/api/clientes-sap')).json()}catch(e){r={}}
   $('#upLbl').style.display='';
   if(!r||!r.data||!r.data.clientes){$('#fechaBadge').textContent='Sin datos todavía';$('#content').innerHTML=WK.card({titulo:'Aún no hay datos',body:'<p class="mu">Carga el archivo de la extracción con el botón “Cargar extracción”. La tarea diaria lo actualiza sola.</p>'});return}
-  D=r.data;CL=D.clientes;today=new Date(String(D.fecha).slice(0,10));
+  D=r.data;CL=D.clientes;{const t0=new Date(D.fecha);today=new Date(t0.getFullYear(),t0.getMonth(),t0.getDate())}
   const dt=new Date(D.fecha);$('#fechaBadge').textContent='Base instalada desde SAP for Me · corte del '+dt.toLocaleDateString('es-MX',{day:'numeric',month:'long',year:'numeric'})+', '+dt.toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'});
   CL.forEach(c=>{
     c.cc=c.contratos.filter(x=>x.k==='Cloud');c.co=c.contratos.filter(x=>x.k==='On-Premise');
@@ -210,13 +218,14 @@ async function init(){
     c.nb=c.cc.length?(/private|rise/.test(s)?'Privada':'Pública'):'';
     c.renAcv=c.ren.reduce((a,r)=>a+(r.acv||0),0);
   });
+  _EV=null;PREVD=undefined;calcSalud();
   route();
 }
 window.addEventListener('hashchange',()=>route());
 function route(){
   const h=location.hash.slice(1);
   if(h.startsWith('c/')){const p=h.split('/');C360(p[1],p.slice(2).join('/')||'edo')}
-  else show(TABS.some(t=>t[0]===h)?h:'res',true);
+  else show(TABS.some(t=>t[0]===h)?h:'home',true);
 }
 async function guardar(t){
   const d=t.customers?construirClientesSap(t):t;
@@ -234,7 +243,7 @@ async function importarHash(){
     const bin=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));
     const txt=await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
     const r=await guardar(JSON.parse(txt));
-    history.replaceState(null,'',location.pathname+'#res');
+    history.replaceState(null,'',location.pathname+'#home');
     document.title='IMPORTADO '+r.clientes;
   }catch(e){history.replaceState(null,'',location.pathname);document.title='ERROR IMPORTAR';$('#content').innerHTML=WK.card({titulo:'No se pudo importar',ico:'⚠️',body:'<p class="mu">'+esc(e.message)+'</p>'});return true}
   return false}
@@ -247,7 +256,7 @@ function panel(titulo,sub,items){
 function cerrarPanel(){const p=$('#pnl');if(p){p.classList.remove('open')}}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')cerrarPanel()});
 function irLista(t,f){Object.assign(PRE,f||{});show(t)}
-const TABS=[['res','Panorama'],['cli','Clientes'],['con','Contratos'],['ren','Renovaciones'],['cal','Calendario'],['cns','Consumo'],['onp','On-premise'],['fac','Facturación'],['ia','IA y créditos']];
+const TABS=[['home','Inicio'],['res','Panorama'],['cli','Clientes'],['con','Contratos'],['ren','Renovaciones'],['cal','Calendario'],['opo','Oportunidades'],['cns','Consumo'],['onp','On-premise'],['fac','Facturación'],['ia','IA y créditos']];
 let charts=[];const kill=()=>{charts.forEach(c=>c.destroy());charts=[]};
 function tabsHtml(t){return '<nav class="tabs">'+TABS.map(x=>`<a class="tab ${x[0]===t?'on':''}" role="button" onclick="show('${x[0]}')">${x[1]}</a>`).join('')+'</nav>'}
 function show(t,noHash){kill();$('#content').innerHTML=tabsHtml(t)+'<div id="main"></div>';V[t]();if(!noHash)history.replaceState(null,'','#'+t);else history.replaceState(null,'','#'+t);window.scrollTo(0,0)}
@@ -274,6 +283,72 @@ function tbl(el,cols,rows,o={}){
       el.querySelector('.ea').onclick=()=>{rows.forEach(x=>{const c=o.group(x);open.add(c.id||c.nombre)});draw()};el.querySelector('.ec').onclick=()=>{open.clear();draw()}}
   };draw();
 }
+
+/* Motor de eventos y semáforo (lo comparten Inicio, Calendario, Clientes y el Customer 360) */
+const days=d=>Math.round((new Date(d.slice(0,10)+'T00:00:00')-new Date(today.getFullYear(),today.getMonth(),today.getDate()))/864e5);
+const sevBase=n=>n<=30?'r':n<=90?'a':'g';
+const PESO={r:3,a:2,g:1,n:0},SEVN={r:'Rojo',a:'Ámbar',g:'Verde'};
+let _EV=null;
+function eventos(){
+  if(_EV)return _EV;const EV=[];
+  const add=(d,tipo,c,t,s,sev,sub,extra)=>{if(!d)return;d=String(d).slice(0,10);if(d<'2000')return;const n=days(d);EV.push(Object.assign({d,n,tipo,c,t,s,sev:sev||sevBase(n),sub:sub||'ren'},extra||{}))};
+  CL.forEach(c=>{
+    c.cc.forEach(x=>add(x.fin,'cv',c,'Vence contrato '+x.id,(x.renov||'')+(x.fee?' · '+fm(x.fee,x.mon)+'/año':'')));
+    const mg=new Map();c.mant.forEach(m=>{if(!m.fin)return;const k=String(m.fin).slice(0,10);const g=mg.get(k)||{n:0,ids:new Set(),fee:{},auto:true};g.n++;g.ids.add(m.id);g.fee[m.mon]=(g.fee[m.mon]||0)+(m.fee||0);if(!/auto/i.test(m.renov||''))g.auto=false;mg.set(k,g)});
+    mg.forEach((g,k)=>{const n=days(k);add(k,'mt',c,'Fin de mantenimiento on-prem ('+g.n+(g.n===1?' línea':' líneas')+')',[...g.ids].join(', ')+' · '+Object.entries(g.fee).map(([mo,v])=>fm(v,mo)).join(' + ')+(g.auto?' · renovación automática':''),g.auto?(n<=90?'a':'g'):null,'ren',{auto:g.auto})});
+    c.ren.forEach(r=>{const lost=/lost|churn/i.test(r.estatus||'');const n=days(String(r.fecha||'2000').slice(0,10));
+      add(r.fecha,'rn',c,'Renovación opp '+r.opp,'ACV '+fm(r.acv,r.mon)+' · '+Math.round(r.prob||0)+'% · '+(r.estatus||'')+(r.riesgo?' · '+r.riesgo:''),lost?'r':(r.riesgo&&sevBase(n)==='g')?'a':null)});
+    if(c.aud&&c.aud.vence)add(c.aud.vence,'au',c,'Auditoría de licencia',(c.aud.estatus||'')+(c.aud.lista?' · '+c.aud.lista:''),/complet/i.test(c.aud.estatus||'')?'n':null);
+    c.fact.forEach(f=>add(f.prox,'fa',c,'Facturación '+f.orden,(f.mat||'')+' · '+fm(f.fee,f.mon),'n','fac'))});
+  return _EV=EV;
+}
+function calcSalud(){
+  const by={};eventos().forEach(e=>{if(e.tipo==='fa'||e.auto||e.n<-30||e.n>90||(e.sev!=='r'&&e.sev!=='a'))return;(by[e.c.id]=by[e.c.id]||[]).push(e)});
+  CL.forEach(c=>{const ev=(by[c.id]||[]).slice().sort((a,b)=>PESO[b.sev]-PESO[a.sev]||(a.d>b.d?1:-1));
+    const razones=ev.map(e=>({sev:e.sev,t:e.t+' · '+fd(e.d)+(e.n<0?' (hace '+(-e.n)+' d)':e.n===0?' (hoy)':' (en '+e.n+' d)')}));
+    if(c.sob)razones.push({sev:c.sob>=3?'r':'a',t:c.sob+(c.sob===1?' métrica':' métricas')+' en sobreuso'});
+    razones.sort((a,b)=>PESO[b.sev]-PESO[a.sev]);
+    c.salud={sev:razones.length?razones[0].sev:'g',razones}})}
+const saludDot=c=>`<span class="sdot ${c.salud.sev}" title="${esc(c.salud.razones.map(r=>r.t).join('\n')||'Sin alertas')}"></span>`;
+const saludPill=c=>tag(SEVN[c.salud.sev]+(c.salud.razones.length?' · '+c.salud.razones.length+(c.salud.razones.length===1?' alerta':' alertas'):' · sin alertas'),c.salud.sev==='r'?'red':c.salud.sev==='a'?'amber':'green');
+
+/* Forecast de renovación ponderado por probabilidad (solo USD; otras monedas se avisan aparte) */
+function fcCard(){
+  const R=CL.flatMap(c=>c.ren.map(r=>({c,r}))).filter(o=>o.r.fecha&&!/lost|churn/i.test(o.r.estatus||''));
+  const usd=R.filter(o=>!o.r.mon||o.r.mon==='USD'),otras=R.length-usd.length;
+  const Q=new Map();usd.forEach(o=>{const d=String(o.r.fecha).slice(0,10),q=d.slice(0,4)+' T'+(Math.floor((+d.slice(5,7)-1)/3)+1);const g=Q.get(q)||{n:0,acv:0,pond:0,ganado:0};g.n++;g.acv+=o.r.acv||0;
+    const bk=/booked|won/i.test(o.r.estatus||'');g.pond+=bk?(o.r.acv||0):(o.r.acv||0)*(o.r.prob||0)/100;if(bk)g.ganado+=o.r.acv||0;Q.set(q,g)});
+  const rows=[...Q.entries()].sort((a,b)=>a[0]>b[0]?1:-1);const mx=Math.max(1,...rows.map(r=>r[1].acv));
+  const tot=rows.reduce((a,r)=>({n:a.n+r[1].n,acv:a.acv+r[1].acv,pond:a.pond+r[1].pond}),{n:0,acv:0,pond:0});
+  const body=rows.length?`<div class="tw"><table class="tb"><thead><tr><th>Trimestre</th><th class="n">Oportunidades</th><th class="n">ACV a renovar</th><th class="n">Ponderado</th><th>Ponderado vs. bruto</th></tr></thead><tbody>${rows.map(([q,g])=>`<tr><td><b>${q}</b></td><td class="n">${g.n}</td><td class="n">US$ ${fm(g.acv)}</td><td class="n"><b>US$ ${fm(g.pond)}</b></td><td><div class="fc-b" title="Ponderado ${Math.round(g.pond/(g.acv||1)*100)}% del bruto"><i style="width:${g.acv/mx*100}%"></i><u style="width:${g.pond/mx*100}%"></u></div></td></tr>`).join('')}<tr><td><b>Total</b></td><td class="n">${tot.n}</td><td class="n">US$ ${fm(tot.acv)}</td><td class="n"><b>US$ ${fm(tot.pond)}</b></td><td></td></tr></tbody></table></div><p class="sm mu" style="margin-top:8px">Ponderado = ACV × probabilidad de SAP (lo ya ganado cuenta al 100 %). Excluye renovaciones perdidas.${otras?' '+otras+' oportunidades en otra moneda no están incluidas.':''}</p>`:WK.empty('Sin oportunidades de renovación en el forecast.');
+  return WK.card({titulo:'Forecast de renovación ponderado',sub:'ACV esperado por trimestre, según la probabilidad que SAP asigna',body})}
+
+/* Oportunidades de venta y riesgo de baja */
+function oportunidades(){
+  const sobre=[],bajo=[];
+  CL.forEach(c=>{
+    c.cons.forEach(m=>{if(m.sobre||m.pct>100)sobre.push({c,n:m.nombre,a:m.area,compr:m.compr,cons:m.cons,pct:m.pct||0})});
+    c.priv.forEach(m=>{if(m.sobre)sobre.push({c,n:m.nombre,a:m.tipo||m.unidad,compr:m.compr,cons:m.medido,pct:m.pct||0})});
+    const ms=c.cons.filter(m=>m.compr>0&&m.pct!=null),fin=c.cc.map(x=>x.fin).filter(f=>f&&days(f)>=0&&days(f)<=180).sort()[0];
+    const low=ms.filter(m=>m.pct<30);
+    if(fin&&ms.length&&low.length)bajo.push({c,fin,low:low.length,tot:ms.length,prom:ms.reduce((a,m)=>a+m.pct,0)/ms.length,usd:c.usd})});
+  sobre.sort((a,b)=>b.pct-a.pct);bajo.sort((a,b)=>b.usd-a.usd);return {sobre,bajo}}
+
+/* Cambios contra el corte anterior */
+let PREVD;
+async function cargarPrev(){if(PREVD!==undefined)return PREVD;try{const r=await (await fetch('/api/clientes-sap?prev=1')).json();PREVD=r&&r.data&&r.data.clientes?r.data:null}catch(e){PREVD=null}return PREVD}
+function diffCortes(P){
+  const sobN=c=>(c.cons||[]).filter(m=>m.sobre||m.pct>100).length+(c.priv||[]).filter(m=>m.sobre).length;
+  const ids=c=>new Set((c.contratos||[]).map(x=>x.k+'|'+x.id));
+  const pm=new Map(P.clientes.map(c=>[c.id,c])),cm=new Map(CL.map(c=>[c.id,c]));
+  const out={nuevos:[],bajas:[],ctNuevos:[],ctFuera:[],sobreNuevo:[],opp:[],usdP:0,usdC:0};
+  CL.forEach(c=>{const p=pm.get(c.id);out.usdC+=c.usd;if(!p){out.nuevos.push(c);return}
+    const a=ids(p),b=ids(c);b.forEach(k=>{if(!a.has(k))out.ctNuevos.push({c,k:k.split('|')[1]})});a.forEach(k=>{if(!b.has(k))out.ctFuera.push({c,k:k.split('|')[1]})});
+    const d=c.sob-sobN(p);if(d>0)out.sobreNuevo.push({c,d});
+    const po=new Map((p.ren||[]).map(r=>[r.opp,r.estatus]));(c.ren||[]).forEach(r=>{if(po.has(r.opp)&&po.get(r.opp)!==r.estatus)out.opp.push({c,r,de:po.get(r.opp)})})});
+  P.clientes.forEach(p=>{if(!cm.has(p.id))out.bajas.push(p);out.usdP+=(p.contratos||[]).filter(x=>x.k==='Cloud'&&x.mon==='USD').reduce((a,x)=>a+(x.fee||0),0)});
+  return out}
+
 const V={};
 V.res=()=>{
   const cc=CL.flatMap(c=>c.cc.map(x=>({c,x}))),co=CL.flatMap(c=>c.co);
@@ -324,20 +399,49 @@ V.res=()=>{
    scales:{x:{grid:{display:false},border:{display:false}},y:{beginAtZero:true,border:{display:false},grid:{color:'#EAF0F7',borderDash:[3,4]},ticks:{precision:0,padding:8}}}}});charts.push(cm);
   window.v90=()=>panel('Vencen en 90 días',venc90.length+' contratos cloud',venc90.sort((a,b)=>a.x.fin>b.x.fin?1:-1).map(o=>({id:o.c.id,sub:'ren',t:o.c.nombre,s:'Contrato '+o.x.id+' · vence '+fd(o.x.fin)+' ('+dd(o.x.fin)+' d)',r:o.x.fee?fm(o.x.fee,o.x.mon):''})));
 };
+V.home=()=>{
+  const cnt={r:0,a:0,g:0};CL.forEach(c=>cnt[c.salud.sev]++);
+  const crit=eventos().filter(e=>e.tipo!=='fa'&&!e.auto&&e.n>=-7&&e.n<=30&&(e.sev==='r'||e.sev==='a')).sort((a,b)=>PESO[b.sev]-PESO[a.sev]||(a.d>b.d?1:-1));
+  const op=oportunidades();
+  $('#main').innerHTML=`<div class="cal-top">${['r','a','g'].map(k=>`<button class="sem ${k}" data-s="${k}"><span class="dot">${cnt[k]}</span><span><b>Clientes en ${SEVN[k].toLowerCase()}</b><small>${k==='r'?'Alertas críticas: vencen en 30 d, renovación perdida o sobreuso fuerte':k==='a'?'Vencen en 31–90 d, riesgo registrado o sobreuso':'Sin alertas en los próximos 90 días'}</small></span></button>`).join('')}</div>
+   <div class="hm-g">
+    <section class="card"><div class="card-h"><h3>Qué cambió desde el último corte</h3><p id="dfs">Comparando…</p></div><div id="dfb"></div></section>
+    <section class="card"><div class="card-h"><h3>Atención en los próximos 30 días</h3><p>Rojo y ámbar · el mantenimiento on-prem con renovación automática no se incluye</p></div><div class="hm-l" id="hc"></div></section>
+   </div>
+   <div style="height:18px"></div>${fcCard()}
+   <div class="hm-g">
+    <section class="card"><div class="card-h"><h3>Oportunidad: sobreuso</h3><p>Métricas medidas arriba de lo suscrito · ofrece más paquete</p></div><div class="hm-l" id="ho1"></div></section>
+    <section class="card"><div class="card-h"><h3>Riesgo de baja: bajo consumo y renovación cerca</h3><p>Contratos cloud que vencen en 180 d con métricas bajo 30 % de uso</p></div><div class="hm-l" id="ho2"></div></section>
+   </div>`;
+  document.querySelectorAll('.sem').forEach(b=>b.onclick=()=>irLista('cli',{salud:b.dataset.s}));
+  const li=(h,sub,t,s,r)=>`<a data-h="${h}" data-sub="${sub}"><span class="sdot ${r.k||'n'}"></span><span><b>${esc(t)}</b><small>${esc(s)}</small></span><em>${esc(r.t||'')}</em></a>`;
+  $('#hc').innerHTML=crit.length?crit.slice(0,12).map(e=>li(e.c.id,e.sub,e.c.nombre,e.t+' · '+fd(e.d),{k:e.sev,t:e.n<0?'hace '+(-e.n)+' d':e.n===0?'hoy':e.n+' d'})).join('')+(crit.length>12?`<a onclick="show('cal')"><span></span><span><small>+${crit.length-12} más · abrir el calendario →</small></span></a>`:''):'<div class="empty">Nada crítico en los próximos 30 días.</div>';
+  $('#ho1').innerHTML=op.sobre.length?op.sobre.slice(0,6).map(o=>li(o.c.id,'cns',o.c.nombre,o.n+(o.a?' · '+o.a:''),{k:'a',t:Math.round(o.pct)+'%'})).join('')+`<a onclick="show('opo')"><span></span><span><small>Ver las ${op.sobre.length} métricas →</small></span></a>`:'<div class="empty">Sin sobreuso.</div>';
+  $('#ho2').innerHTML=op.bajo.length?op.bajo.slice(0,6).map(o=>li(o.c.id,'cns',o.c.nombre,o.low+' de '+o.tot+' métricas bajo 30 % · vence '+fd(o.fin),{k:'r',t:o.usd?'US$ '+fm(o.usd):''})).join('')+`<a onclick="show('opo')"><span></span><span><small>Ver los ${op.bajo.length} clientes →</small></span></a>`:'<div class="empty">Ninguno por ahora.</div>';
+  document.querySelectorAll('#hc a[data-h],#ho1 a[data-h],#ho2 a[data-h]').forEach(a=>a.onclick=()=>go360(a.dataset.h,a.dataset.sub));
+  cargarPrev().then(P=>{
+    if(!$('#dfb'))return;
+    if(!P){$('#dfs').textContent='Aún no hay un corte anterior para comparar.';$('#dfb').innerHTML=WK.empty('La comparación aparece desde la próxima importación de un día distinto.');return}
+    const d=diffCortes(P),pf=new Date(P.fecha);
+    $('#dfs').textContent='Contra el corte del '+pf.toLocaleDateString('es-MX',{day:'numeric',month:'long',year:'numeric'});
+    const dUsd=d.usdC-d.usdP,row=(l,n,fn)=>`<div class="dl"${n&&fn?' style="cursor:pointer" data-f="'+fn+'"':''}><span>${l}</span><b>${n}</b></div>`;
+    const lst={nuevos:()=>d.nuevos.map(c=>({id:c.id,t:c.nombre,s:c.tipo,r:''})),bajas:()=>d.bajas.map(c=>({id:'',t:c.nombre,s:'Ya no aparece en SAP for Me',r:''})),
+      ctn:()=>d.ctNuevos.map(o=>({id:o.c.id,sub:'con',t:o.c.nombre,s:'Contrato '+o.k,r:''})),ctf:()=>d.ctFuera.map(o=>({id:o.c.id,sub:'ren',t:o.c.nombre,s:'Contrato '+o.k+' ya no está activo',r:''})),
+      sob:()=>d.sobreNuevo.map(o=>({id:o.c.id,sub:'cns',t:o.c.nombre,s:'+'+o.d+' métricas en sobreuso',r:''})),opp:()=>d.opp.map(o=>({id:o.c.id,sub:'ren',t:o.c.nombre,s:'Opp '+o.r.opp+': '+o.de+' → '+o.r.estatus,r:fm(o.r.acv,o.r.mon)}))};
+    $('#dfb').innerHTML=row('Clientes nuevos',d.nuevos.length,'nuevos')+row('Clientes que ya no aparecen',d.bajas.length,'bajas')+row('Contratos nuevos',d.ctNuevos.length,'ctn')+row('Contratos que salieron de activos',d.ctFuera.length,'ctf')+row('Clientes con más sobreuso',d.sobreNuevo.length,'sob')+row('Renovaciones que cambiaron de estatus',d.opp.length,'opp')+
+      `<div class="dl"><span>Cuota anual cloud (USD)</span><b class="${dUsd>=0?'up2':'dn2'}">${dUsd>=0?'+':'−'}US$ ${fm(Math.abs(dUsd))}</b></div>`;
+    $('#dfb').querySelectorAll('[data-f]').forEach(r=>r.onclick=()=>{const k=r.dataset.f,m={nuevos:'Clientes nuevos',bajas:'Clientes que ya no aparecen',ctn:'Contratos nuevos',ctf:'Contratos fuera de activos',sob:'Más sobreuso',opp:'Cambios de estatus'};const a=lst[k]();panel(m[k],a.length+' registros',a)})})
+};
+V.opo=()=>{
+  const op=oportunidades();
+  $('#main').innerHTML=WK.card({titulo:'Sobreuso: oportunidad de más paquete',sub:'Métricas medidas arriba de lo suscrito, de mayor a menor exceso',body:'<div id="o1"></div>'})+'<div style="height:18px"></div>'+WK.card({titulo:'Riesgo de baja: bajo consumo y renovación cerca',sub:'Contratos cloud que vencen en 180 días con métricas por debajo de 30 % de uso. Conviene hablar de adopción antes de renovar',body:'<div id="o2"></div>'});
+  tbl($('#o1'),[{t:'Cliente',k:o=>o.c.nombre,h:o=>lk(o.c)},{t:'Métrica',k:o=>o.n},{t:'Área',k:o=>o.a||''},{t:'Suscrito',k:o=>o.compr,n:1,h:o=>o.compr==null?'—':fm(o.compr)},{t:'Medido',k:o=>o.cons,n:1,h:o=>o.cons==null?'—':fm(o.cons)},{t:'Uso',k:o=>o.pct,n:1,h:o=>tag(Math.round(o.pct)+'%',o.pct>=150?'red':'amber')}],op.sobre,{click:o=>go360(o.c.id,'cns'),sort:5,asc:false,max:400});
+  tbl($('#o2'),[{t:'Cliente',k:o=>o.c.nombre,h:o=>lk(o.c)},{t:'Vence',k:o=>o.fin,h:o=>fd(o.fin)+' '+dtag(dd(o.fin))},{t:'Métricas bajo 30 %',k:o=>o.low,n:1,h:o=>o.low+' de '+o.tot},{t:'Uso promedio',k:o=>o.prom,n:1,h:o=>Math.round(o.prom)+'%'},{t:'Cuota anual cloud',k:o=>o.usd,n:1,h:o=>o.usd?'US$ '+fm(o.usd):'—'}],op.bajo,{click:o=>go360(o.c.id,'cns'),sort:4,asc:false,max:300})
+};
 V.cal=()=>{
   const TIPOS={cv:['Vence contrato cloud',1],mt:['Fin mantenimiento on-prem',1],rn:['Renovación en forecast',1],au:['Auditoría de licencia',1],fa:['Próxima facturación',0]};
-  const days=d=>Math.round((new Date(d.slice(0,10)+'T00:00:00')-new Date(today.getFullYear(),today.getMonth(),today.getDate()))/864e5);
-  const base=n=>n<=30?'r':n<=90?'a':'g';
-  const EV=[];const add=(d,tipo,c,t,s,sev,sub)=>{if(!d)return;d=String(d).slice(0,10);if(d<'2000')return;EV.push({d,n:days(d),tipo,c,t,s,sev:sev||base(days(d)),sub:sub||'ren'})};
-  CL.forEach(c=>{
-    c.cc.forEach(x=>add(x.fin,'cv',c,'Vence contrato '+x.id,(x.renov||'')+(x.fee?' · '+fm(x.fee,x.mon)+'/año':'')));
-    const mg=new Map();c.mant.forEach(m=>{if(!m.fin)return;const k=String(m.fin).slice(0,10);const g=mg.get(k)||{n:0,ids:new Set(),fee:{},auto:true};g.n++;g.ids.add(m.id);g.fee[m.mon]=(g.fee[m.mon]||0)+(m.fee||0);if(!/auto/i.test(m.renov||''))g.auto=false;mg.set(k,g)});
-    mg.forEach((g,k)=>{const n=days(k);add(k,'mt',c,'Fin de mantenimiento on-prem ('+g.n+(g.n===1?' línea':' líneas')+')',[...g.ids].join(', ')+' · '+Object.entries(g.fee).map(([mo,v])=>fm(v,mo)).join(' + ')+(g.auto?' · renovación automática':''),g.auto?(n<=90?'a':'g'):null)});
-    c.ren.forEach(r=>{const lost=/lost|churn/i.test(r.estatus||'');const n=days(String(r.fecha||'2000').slice(0,10));
-      add(r.fecha,'rn',c,'Renovación opp '+r.opp,'ACV '+fm(r.acv,r.mon)+' · '+Math.round(r.prob||0)+'% · '+(r.estatus||'')+(r.riesgo?' · '+r.riesgo:''),lost?'r':(r.riesgo&&base(n)==='g')?'a':null)});
-    if(c.aud&&c.aud.vence)add(c.aud.vence,'au',c,'Auditoría de licencia',(c.aud.estatus||'')+(c.aud.lista?' · '+c.aud.lista:''),/complet/i.test(c.aud.estatus||'')?'n':null);
-    c.fact.forEach(f=>add(f.prox,'fa',c,'Facturación '+f.orden,(f.mat||'')+' · '+fm(f.fee,f.mon),'n','fac'))});
-  const peso={r:3,a:2,g:1,n:0};
+  const EV=eventos(),base=sevBase;
+  const peso=PESO;
   const st=window.__calSt||(window.__calSt={y:today.getFullYear(),m:today.getMonth(),on:{cv:1,mt:1,rn:1,au:1,fa:0}});
   const vis=()=>EV.filter(e=>st.on[e.tipo]);
   const win=EV.filter(e=>e.tipo!=='fa'&&e.n>=-30&&e.n<=365);
@@ -368,7 +472,7 @@ V.cal=()=>{
     <button class="sem r" data-s="r"><span class="dot">${cnt('r')}</span><span><b>Rojo</b><small>Vencidos (30 d), a 30 días o renovación perdida</small></span></button>
     <button class="sem a" data-s="a"><span class="dot">${cnt('a')}</span><span><b>Ámbar</b><small>De 31 a 90 días, o con riesgo registrado</small></span></button>
     <button class="sem g" data-s="g"><span class="dot">${cnt('g')}</span><span><b>Verde</b><small>Más de 90 días (hasta 12 meses)</small></span></button></div>
-   <section class="card"><div class="cal-bar"><button id="cp">◀</button><h3 id="calt"></h3><button id="cn">▶</button><button id="ch">Hoy</button><span style="flex:1"></span>
+   <section class="card"><div class="cal-bar"><button id="cp">◀</button><h3 id="calt"></h3><button id="cn">▶</button><button id="ch">Hoy</button><button id="ics" title="Descarga los vencimientos para abrirlos en Outlook o Google Calendar">⬇ Calendario (.ics)</button><span style="flex:1"></span>
     ${Object.entries(TIPOS).map(([k,v])=>`<label><input type="checkbox" data-t="${k}" ${st.on[k]?'checked':''}> ${v[0]}</label>`).join('')}</div>
     <div class="cal-lg"><span><i style="background:#C94A4A"></i>Rojo: ≤30 d, vencido o perdida</span><span><i style="background:#E0A22F"></i>Ámbar: 31–90 d o con riesgo</span><span><i style="background:#2E9E5E"></i>Verde: &gt;90 d</span><span><i style="background:#1E5BB8"></i>Informativo</span><span>El color del día es el del evento más urgente. Clic en un día para ver los clientes.</span></div>
     <div class="cal" id="calg"></div></section>
@@ -378,20 +482,28 @@ V.cal=()=>{
   $('#ch').onclick=()=>{st.y=today.getFullYear();st.m=today.getMonth();draw()};
   document.querySelectorAll('.cal-bar input').forEach(i=>i.onchange=()=>{st.on[i.dataset.t]=i.checked?1:0;redo()});
   document.querySelectorAll('.sem').forEach(b=>b.onclick=()=>{const k=b.dataset.s;abrir({r:'Rojo',a:'Ámbar',g:'Verde'}[k]+' · calendario',win.filter(e=>e.sev===k).sort((a,b)=>a.d>b.d?1:-1))});
+  $('#ics').onclick=()=>{
+    const e2=t=>String(t).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\n/g,'\\n'),st0=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';
+    const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//SEIDOR//Clientes SAP//ES','CALSCALE:GREGORIAN','X-WR-CALNAME:Clientes SAP · vencimientos'];
+    EV.filter(e=>e.tipo!=='fa'&&e.n>=-30).forEach((e,i)=>{const nx=new Date(e.d+'T00:00:00');nx.setDate(nx.getDate()+1);const d2=k2(nx.getFullYear(),nx.getMonth(),nx.getDate()).replace(/-/g,'');
+      L.push('BEGIN:VEVENT','UID:clientes-sap-'+e.c.id+'-'+e.tipo+'-'+e.d+'-'+i+'@crmpresalesmx.com','DTSTAMP:'+st0,'DTSTART;VALUE=DATE:'+e.d.replace(/-/g,''),'DTEND;VALUE=DATE:'+d2,
+       'SUMMARY:'+e2(({r:'🔴 ',a:'🟡 ',g:'🟢 ',n:'🔵 '})[e.sev]+e.c.nombre+' · '+e.t),'DESCRIPTION:'+e2(e.t+(e.s?'\n'+e.s:'')+'\nhttps://crmpresalesmx.com/clientes-sap#c/'+e.c.id+'/ren'),'URL:https://crmpresalesmx.com/clientes-sap#c/'+e.c.id+'/ren');
+      if(e.sev==='r'||e.sev==='a')L.push('BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+e2(e.c.nombre),'TRIGGER:-P7D','END:VALARM');L.push('END:VEVENT')});
+    L.push('END:VCALENDAR');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([L.join('\r\n')],{type:'text/calendar;charset=utf-8'}));a.download='clientes-sap-vencimientos.ics';document.body.appendChild(a);a.click();a.remove()};
   redo();
 };
 V.cli=()=>{
-  $('#main').innerHTML=`<div class="cs-bar"><input type="text" id="q" placeholder="Buscar cliente o ID…"><select id="ft"><option value="">Tipo: todos</option><option>Cloud</option><option>On-Premise</option><option>Mixto</option></select><select id="fs"><option value="">Segmento: todos</option>${[...new Set(CL.map(c=>c.seg).filter(Boolean))].map(s=>`<option>${esc(s)}</option>`).join('')}</select><label><input type="checkbox" id="fo"> Solo con sobreuso</label></div><div id="t"></div>`;
-  const cols=[{t:'Cliente',k:c=>c.nombre,h:c=>`<b>${esc(c.nombre)}</b><br><span class="mu sm">${c.id} · ${esc(c.ciudad||'')}</span>`},
+  $('#main').innerHTML=`<div class="cs-bar"><input type="text" id="q" placeholder="Buscar cliente o ID…"><select id="ft"><option value="">Tipo: todos</option><option>Cloud</option><option>On-Premise</option><option>Mixto</option></select><select id="fh"><option value="">Salud: todos</option><option value="r">🔴 Rojo</option><option value="a">🟡 Ámbar</option><option value="g">🟢 Verde</option></select><select id="fs"><option value="">Segmento: todos</option>${[...new Set(CL.map(c=>c.seg).filter(Boolean))].map(s=>`<option>${esc(s)}</option>`).join('')}</select><label><input type="checkbox" id="fo"> Solo con sobreuso</label></div><div id="t"></div>`;
+  const cols=[{t:'Salud',k:c=>3-PESO[c.salud.sev]+String(99-c.salud.razones.length).padStart(2,'0'),h:c=>saludDot(c)+(c.salud.razones.length?`<span class="mu sm">${c.salud.razones.length}</span>`:'')},{t:'Cliente',k:c=>c.nombre,h:c=>`<b>${esc(c.nombre)}</b><br><span class="mu sm">${c.id} · ${esc(c.ciudad||'')}</span>`},
    {t:'Tipo',k:c=>c.tipo,h:c=>tag(c.tipo,c.tipo==='Cloud'?'green':c.tipo==='Mixto'?'amber':'')+(c.nb?' '+tag('Nube '+c.nb):'')},
    {t:'Segmento',k:c=>c.seg||''},{t:'Modelo',k:c=>c.modelo||''},
    {t:'Cloud',k:c=>c.cc.length,n:1},{t:'On-prem',k:c=>c.co.length,n:1},{t:'Cuota anual cloud',k:c=>c.usd,n:1,h:c=>c.usd?'US$ '+fm(c.usd):'—'},
    {t:'Mant. on-prem',k:c=>c.mantUSD,n:1,h:c=>c.mantUSD?'US$ '+fm(c.mantUSD):'—'},{t:'Próx. vencimiento',k:c=>c.nx||'',h:c=>c.nx?fd(c.nx)+' '+dtag(dd(c.nx)):'—'},
    {t:'Renov. forecast',k:c=>c.renAcv,n:1,h:c=>c.renAcv?fm(c.renAcv):'—'},{t:'Sobreuso',k:c=>c.sob,n:1,h:c=>c.sob?tag(c.sob,'red'):'—'}];
-  if(PRE.tipo){$('#ft').value=PRE.tipo}if(PRE.seg){$('#fs').value=PRE.seg}PRE.tipo=PRE.seg=null;
+  if(PRE.tipo){$('#ft').value=PRE.tipo}if(PRE.seg){$('#fs').value=PRE.seg}if(PRE.salud){$('#fh').value=PRE.salud}PRE.tipo=PRE.seg=PRE.salud=null;
   const g=()=>{const q=$('#q').value.toLowerCase(),t=$('#ft').value,s=$('#fs').value;
-   tbl($('#t'),cols,CL.filter(c=>(!q||(c.nombre+c.id).toLowerCase().includes(q))&&(!t||c.tipo===t)&&(!s||c.seg===s)&&(!$('#fo').checked||c.sob)),{click:c=>go360(c.id),sort:0,max:300})};
-  ['q','ft','fs','fo'].forEach(i=>$('#'+i).oninput=g);g();
+   tbl($('#t'),cols,CL.filter(c=>(!q||(c.nombre+c.id).toLowerCase().includes(q))&&(!t||c.tipo===t)&&(!s||c.seg===s)&&(!$('#fh').value||c.salud.sev===$('#fh').value)&&(!$('#fo').checked||c.sob)),{click:c=>go360(c.id),sort:0,max:300})};
+  ['q','ft','fs','fh','fo'].forEach(i=>$('#'+i).oninput=g);g();
 };
 V.con=()=>{
   const R=CL.flatMap(c=>c.contratos.map(x=>({c,x})));
@@ -406,7 +518,7 @@ V.con=()=>{
 };
 V.ren=()=>{
   const R=CL.flatMap(c=>c.ren.map(r=>({c,r}))).concat((D.renSinCliente||[]).map(r=>({c:{id:'',nombre:r.cliente},r})));
-  $('#main').innerHTML=WK.card({titulo:'Previsión de renovación cloud',sub:'Forecast de SAP',body:'<div id="t1"></div>'})+WK.card({titulo:'Contratos cloud por vencer (12 meses)',body:'<div id="t2"></div>'})+WK.card({titulo:'Mantenimiento on-premise',body:'<div id="t3"></div>'});
+  $('#main').innerHTML=fcCard()+'<div style="height:18px"></div>'+WK.card({titulo:'Previsión de renovación cloud',sub:'Forecast de SAP',body:'<div id="t1"></div>'})+WK.card({titulo:'Contratos cloud por vencer (12 meses)',body:'<div id="t2"></div>'})+WK.card({titulo:'Mantenimiento on-premise',body:'<div id="t3"></div>'});
   tbl($('#t1'),[{t:'Cliente',k:o=>o.c.nombre,h:o=>o.c.id?lk(o.c):esc(o.c.nombre)},{t:'Oportunidad',k:o=>o.r.opp},{t:'Orden SAP',k:o=>o.r.orden},{t:'Áreas',k:o=>o.r.areas,h:o=>`<span class="sm">${esc((o.r.areas||'').split('#').join(' · '))}</span>`},{t:'ACV a renovar',k:o=>o.r.acv,n:1,h:o=>fm(o.r.acv,o.r.mon)},{t:'Tipo',k:o=>o.r.tipo},{t:'Fecha',k:o=>o.r.fecha},{t:'Trim.',k:o=>o.r.q},
    {t:'Prob.',k:o=>o.r.prob,n:1,h:o=>Math.round(o.r.prob||0)+'%'},{t:'Fuga',k:o=>o.r.churn,n:1,h:o=>fm(o.r.churn,o.r.mon)},{t:'Estatus',k:o=>o.r.estatus,h:o=>tag(o.r.estatus,stTono(o.r.estatus))},{t:'Motivo de riesgo',k:o=>o.r.riesgo||''}],R,{click:o=>o.c.id&&go360(o.c.id,'ren'),sort:6,group:o=>o.c,unit:'oportunidades',sum:rs=>'ACV '+fm(rs.reduce((a,o)=>a+(o.r.acv||0),0))});
   const v=CL.flatMap(c=>c.cc.filter(x=>x.fin&&dd(x.fin)>=0&&dd(x.fin)<=365).map(x=>({c,x})));
@@ -453,7 +565,7 @@ function C360(id,sub){
   $('#content').innerHTML=`<a class="back" onclick="show('cli')">← Clientes SAP</a>
    <div class="c3-head"><div><h2>${esc(c.nombre)}</h2><div class="mu">ID ${c.id} · ${esc(c.ciudad||'')} · ${esc(c.pais||'')}</div></div>
    <select class="cs-sel" id="jmp">${CL.slice().sort((a,b)=>a.nombre.localeCompare(b.nombre)).map(x=>`<option value="${x.id}" ${x.id===id?'selected':''}>${esc(x.nombre)}</option>`).join('')}</select></div>
-   <div class="c3-meta">${tag(c.tipo,c.tipo==='Cloud'?'green':'')}${c.nb?tag('Nube '+c.nb):''}${c.seg?tag('Segmento '+c.seg):''}${c.modelo?tag(c.modelo):''}${c.aud?tag('Auditoría: '+c.aud.estatus,/complet/i.test(c.aud.estatus)?'green':'amber'):''}${c.ai?tag('IA: '+fm(c.ai.unidades)+' unidades'):''}${c.cpea?tag('Créditos CPEA restantes: '+fm(c.cpea.restante,c.cpea.mon)):''}</div>
+   <div class="c3-meta">${saludPill(c)}${tag(c.tipo,c.tipo==='Cloud'?'green':'')}${c.nb?tag('Nube '+c.nb):''}${c.seg?tag('Segmento '+c.seg):''}${c.modelo?tag(c.modelo):''}${c.aud?tag('Auditoría: '+c.aud.estatus,/complet/i.test(c.aud.estatus)?'green':'amber'):''}${c.ai?tag('IA: '+fm(c.ai.unidades)+' unidades'):''}${c.cpea?tag('Créditos CPEA restantes: '+fm(c.cpea.restante,c.cpea.mon)):''}</div>${c.salud.razones.length?`<div class="sm" style="margin:-12px 0 20px;color:var(--ink2)">${c.salud.razones.map(r=>`<span class="sdot ${r.sev}"></span>${esc(r.t)}`).join(' &nbsp; ')}</div>`:''}
    ${c.areas?`<p class="mu sm" style="margin:-6px 0 14px">Áreas de solución: ${esc(c.areas.split(',').join(' · '))}</p>`:''}
    <div class="kpis">
     ${WK.kpi({label:'Contratos',value:c.cc.length+c.co.length,sub:`${c.cc.length} cloud · ${c.co.length} on-premise`})}
