@@ -128,7 +128,7 @@
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <script>
 const Q=new URLSearchParams(location.search); const ID=(Q.get('id')||'').toUpperCase();
-let A=null, base='', T=null, TIPO='ams', TAB='res';
+let A=null, base='', T=null, TIPO='ams', TAB='res', AES=[];
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fm=(n,d=2)=>Number(n).toLocaleString('es-MX',{minimumFractionDigits:d,maximumFractionDigits:d});
 const usd=n=>'US$ '+fm(n); const pct=n=>fm(n*100,1)+'%';
@@ -140,19 +140,18 @@ const AMS_ROLES=[
  {grupo:'',rol:'Funcional Consultor I ',t:['AMS','D20','Consultor I']},
  {grupo:'',rol:'Funcional Consultor II',t:['AMS','D20','Consultor II']},
  {grupo:'',rol:'Funcional Consultor III',t:['AMS','D20','Consultor III']},
- {grupo:'',rol:'SFSF I',t:['Especialidades','—','EWM, TRM, RE, TM y PP']},
+ {grupo:'',rol:'SFSF I',t:['AMS','D31','Consultor I SFSF']},
  {grupo:'',rol:'SFSF II',t:['AMS','D31','Consultor II SFSF']},
  {grupo:'',rol:'SFSF III',t:['AMS','D31','Consultor III SFSF']},
  {grupo:'',rol:'PMO AMS',t:['AMS','D20','PMO I']},
- {grupo:'FÁBRICA CHILE',rol:'Fábrica Basis',fija:384},
- {grupo:'',rol:'Fábrica Roles y Perfiles',fija:320},
- {grupo:'',rol:'Fábrica Desarrollo',fija:336}];
+ {grupo:'FÁBRICA CHILE',rol:'Fábrica Basis',t:['Fábrica Chile','—','Fábrica Basis']},
+ {grupo:'',rol:'Fábrica Roles y Perfiles',t:['Fábrica Chile','—','Fábrica Roles y Perfiles']},
+ {grupo:'',rol:'Fábrica Desarrollo',t:['Fábrica Chile','—','Fábrica Desarrollo']}];
 function maestrosDesde(T){
   const hm=T.horasMes, tc=T.tc;
   const roles=AMS_ROLES.map(r=>{
-    if(r.fija) return {grupo:r.grupo,rol:r.rol,jornada:r.fija,fuente:'Fija (no está en el Tarifario)'};
     const f=T.filas.find(x=>x.unidad===r.t[0]&&x.division===r.t[1]&&x.clasificacion===r.t[2]);
-    return {grupo:r.grupo,rol:r.rol,jornada:f?(f.promedioMensual/hm/tc*8):0,fuente:f?('Tarifario · '+f.unidad+' '+f.division+' '+f.clasificacion):'No se encontró en el Tarifario'};
+    return {grupo:r.grupo,rol:r.rol,jornada:f?((Number(f.fijaUSD)>0?Number(f.fijaUSD):f.promedioMensual/hm/tc)*8):0,fuente:f?('Tarifario · '+f.unidad+' '+f.division+' '+f.clasificacion):'No se encontró en el Tarifario'};
   });
   return {tarifarioV:T.v,tc:T.tc,horasMes:hm,fecha:Date.now(),roles};
 }
@@ -189,6 +188,7 @@ function modal(t,b,btns){ document.getElementById('mt').textContent=t; document.
 async function jget(u){ const r=await fetch(u); return r.json(); }
 async function iniciar(){
   try{ T=await jget('/api/tarifario'); }catch(e){ T=null; }
+  try{ AES=(await jget('/api/altas?aes=1')).aes||[]; }catch(e){ AES=[]; }
   if(ID) return abrir(); return lista();
 }
 // ---------- Lista / alta nueva ----------
@@ -231,7 +231,7 @@ function copiarLink(){ navigator.clipboard&&navigator.clipboard.writeText(locati
 async function recargar(){ await abrir(); }
 function pintar(){
   const c=calc(A);
-  const tabs=[['res','3 · Resumen'],['rec','1 · Recursos'],['dm','0 · Datos maestros']];
+  const tabs=[['res','Resumen'],['rec','Recursos'],['dm','Datos maestros']];
   document.getElementById('app').innerHTML=`
    <div class="actions"><button class="btn btn-ghost" onclick="location.href='/alta-estimacion.html'">← Altas</button><span style="flex:1"></span>
      ${ro()?'':'<button class="btn btn-ghost" onclick="document.getElementById(\'fup\').click()">⬆ Cargar Excel lleno</button>'}
@@ -242,6 +242,8 @@ function pintar(){
   marcar();
 }
 function fld(lbl,cell,val,type,extra){ return `<div><label class="f">${lbl}</label><input class="in" data-cell="${cell}" type="${type||'text'}" ${extra||''} value="${esc(val)}" ${ro()?'disabled':''} oninput="setF('${cell}',this.value,this)"></div>`; }
+function fro(l,cell,v){ return `<div><label class="f">${l}</label><div class="ro" data-cell="${cell}">${v}</div></div>`; }
+function frespons(v){ const l=AES.slice(); if(v&&!l.includes(v)) l.unshift(v); return `<div><label class="f">Responsable de la propuesta (AE)</label><select class="in" data-cell="3. Resumen!D8" ${ro()?'disabled':''} onchange="setF('3. Resumen!D8',this.value)"><option value="">Selecciona al AE…</option>${l.map(a=>`<option ${a===v?'selected':''}>${esc(a)}</option>`).join('')}</select></div>`; }
 function setF(cell,v,el){
   const S=A.supuestos;
   const m={'3. Resumen!D6':()=>A.cliente=v,'3. Resumen!D7':()=>A.proyecto=v,'3. Resumen!D8':()=>A.responsable=v,'3. Resumen!D9':()=>A.fecha=v,'3. Resumen!D10':()=>A.vigencia=Number(v)||0,'3. Resumen!D11':()=>A.moneda=v,
@@ -252,11 +254,11 @@ function htmlRes(c){
   const S=A.supuestos, P=(n)=>fm(n*100,1);
   const sc=c.sem.startsWith('⚠')?'s-bad':c.sem.startsWith('✓')?'s-warn':c.sem.startsWith('✔')?'s-ok':'s-na';
   return `<div class="panel" id="rv">
-   <div class="sec">A · Datos del proyecto</div>
-   <div class="grid2">${fld('Cliente / Empresa','3. Resumen!D6',A.cliente)}${fld('Nombre del proyecto AMS','3. Resumen!D7',A.proyecto)}${fld('Responsable de la propuesta','3. Resumen!D8',A.responsable)}${fld('Fecha de propuesta','3. Resumen!D9',A.fecha,'date')}${fld('Vigencia de la propuesta (meses)','3. Resumen!D10',A.vigencia,'number')}${fld('Moneda','3. Resumen!D11',A.moneda)}<div><label class="f">Duración del contrato (meses, auto)</label><div class="ro" id="r-dur">${c.dur}</div></div></div>
-   <div class="sec">B · Supuestos (% del valor añadido)</div>
-   <div class="grid2">${fld('Margen directo objetivo (%)','3. Resumen!D15',P(S.margen),'number','step="0.1"')}${fld('Indirectos (%)','3. Resumen!D16',P(S.indirectos),'number','step="0.1"')}${fld('Bad debt (%)','3. Resumen!D17',P(S.baddebt),'number','step="0.1"')}${fld('SG&A (%)','3. Resumen!D18',P(S.sga),'number','step="0.1"')}${fld('EBITDA objetivo (%)','3. Resumen!D19',P(S.ebitda),'number','step="0.1"')}
-   <div><label class="f">Piso margen directo (EBITDA = 0)</label><div class="ro" id="r-piso">${pct(c.pisoM)}</div></div><div><label class="f">Objetivo margen directo</label><div class="ro" id="r-obj">${pct(c.objM)}</div></div></div>
+   <div class="sec">Datos del proyecto</div>
+   <div class="grid2">${fld('Cliente / Empresa','3. Resumen!D6',A.cliente)}${fld('Nombre del proyecto AMS','3. Resumen!D7',A.proyecto)}${frespons(A.responsable)}${fld('Fecha de propuesta','3. Resumen!D9',A.fecha,'date')}${fld('Vigencia de la propuesta (meses)','3. Resumen!D10',A.vigencia,'number')}${fld('Moneda','3. Resumen!D11',A.moneda)}<div><label class="f">Duración del contrato (meses, auto)</label><div class="ro" id="r-dur">${c.dur}</div></div></div>
+   <div class="sec">Supuestos (% del valor añadido)</div>
+   <div class="grid2">${fld('Margen directo (%)','3. Resumen!D15',P(S.margen),'number','step="0.1"')}${fro('Indirectos','3. Resumen!D16',pct(S.indirectos))}${fro('Bad debt','3. Resumen!D17',pct(S.baddebt))}${fro('SG&A','3. Resumen!D18',pct(S.sga))}${fro('EBITDA objetivo','3. Resumen!D19',pct(S.ebitda))}
+   <div><label class="f">Piso margen directo (EBITDA = 0)</label><div class="ro" id="r-piso">${pct(c.pisoM)}</div></div><div><label class="f">Objetivo de margen directo</label><div class="ro" id="r-obj">${pct(c.objM)}</div></div></div>
    <div id="calcbox">${htmlCalc(c)}</div></div>`;
 }
 function htmlCalc(c){
@@ -267,7 +269,7 @@ function htmlCalc(c){
     <div class="tcard"><div class="k">Precio mensual</div><div class="v" style="font-size:22px">${usd(c.mens.precio)}</div><div class="s">Costo mensual ${usd(c.mens.costo)}</div></div>
     <div class="tcard"><div class="k">EBITDA</div><div class="v" style="font-size:22px">${usd(c.ebit)}</div><div class="s">${pct(c.f(c.ebit))} del VA</div></div></div>
    <div class="semaf ${c.sem.startsWith('⚠')?'s-bad':c.sem.startsWith('✓')?'s-warn':c.sem.startsWith('✔')?'s-ok':'s-na'}" data-cell="3. Resumen!E55">Semáforo de margen directo: ${esc(c.sem)}</div>
-   <div class="sec">E · P&L del proyecto</div>
+   <div class="sec">P&L del proyecto</div>
    <table class="pl"><thead><tr><th>Concepto</th><th class="r">Monto</th><th class="r">% del VA</th></tr></thead><tbody>
     ${row('Revenue = Valor Añadido',usd(c.rev),c.f(c.rev))}${row('(–) Costos directos: personal',usd(c.totalRec),c.f(c.totalRec))}${row('(–) Costos directos: otros (terceros)',usd(0),c.f(0))}
     ${row('MARGEN DIRECTO',usd(c.mDir),c.f(c.mDir),'tot')}${row('(–) Costos indirectos',usd(c.ind),c.f(c.ind))}${row('MARGEN BRUTO',usd(c.mBru),c.f(c.mBru),'tot')}
@@ -327,7 +329,7 @@ document.getElementById('fup').addEventListener('change',async e=>{
     const dt=v=>v instanceof Date?v.toISOString().slice(0,10):txt(v);
     const campos=[['Cliente','3. Resumen!D6','cliente',txt(g(ss,'D6'))],['Proyecto','3. Resumen!D7','proyecto',txt(g(ss,'D7'))],['Responsable','3. Resumen!D8','responsable',txt(g(ss,'D8'))],['Fecha','3. Resumen!D9','fecha',dt(g(ss,'D9'))],['Vigencia (meses)','3. Resumen!D10','vigencia',g(ss,'D10')===undefined?undefined:Number(g(ss,'D10'))],['Moneda','3. Resumen!D11','moneda',txt(g(ss,'D11'))]];
     campos.forEach(([l,ref,k,nv])=>{ if(nv===undefined||nv==='') return; set(l,ref,A[k],nv); nuevo[k]=nv; });
-    [['Margen directo objetivo','D15','margen'],['Indirectos','D16','indirectos'],['Bad debt','D17','baddebt'],['SG&A','D18','sga'],['EBITDA objetivo','D19','ebitda']].forEach(([l,c,k])=>{ const v=g(ss,c); if(typeof v!=='number') return; set(l,'3. Resumen!'+c,pct(N[k]),pct(v)); nuevo.supuestos[k]=v; });
+    [['Margen directo','D15','margen']].forEach(([l,c,k])=>{ const v=g(ss,c); if(typeof v!=='number') return; set(l,'3. Resumen!'+c,pct(N[k]),pct(v)); nuevo.supuestos[k]=v; });
     for(let i=0;i<15;i++){ const r=8+i; const o=A.recursos[i], n={modulo:txt(g(sr,'B'+r)),rol:txt(g(sr,'C'+r)),horas:g(sr,'E'+r)===undefined?'':g(sr,'E'+r),meses:g(sr,'F'+r)===undefined?'':g(sr,'F'+r)};
       [['Módulo','B','modulo'],['Rol','C','rol'],['Horas/mes','E','horas'],['Meses','F','meses']].forEach(([l,col,k])=>set('Recurso '+(i+1)+' · '+l,'1. Recursos!'+col+r,o[k],n[k]));
       nuevo.recursos[i]=n; if(n.rol&&!A.maestros.roles.some(x=>x.rol===n.rol)) avisos.push('El rol "'+n.rol+'" (fila '+r+') no existe en los datos maestros de esta alta: no tendrá tarifa.'); }

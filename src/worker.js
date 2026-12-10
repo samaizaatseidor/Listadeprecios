@@ -1783,6 +1783,23 @@ ${texto && String(texto).trim() ? 'MÉTRICAS A EXPLICAR (una por línea o separa
           if (r.ok) { raw = await r.text(); await env.PM_KV.put('tarifario', raw); }
         } catch (e) {}
       }
+      // Migración: agrega las tarifas fijas en USD de Fábrica Chile si el tarifario guardado aún no las tiene
+      if (raw) {
+        try {
+          const tj = JSON.parse(raw);
+          if (!tj.filas.some(f => f.fijaUSD)) {
+            const ini = await env.ASSETS.fetch(new Request(new URL('/data/tarifario-inicial.json', url.origin)));
+            const nuevas = ini.ok ? (await ini.json()).filas.filter(f => f.fijaUSD) : [];
+            if (nuevas.length) {
+              tj.filas = tj.filas.concat(nuevas); tj.v = (tj.v || 0) + 1; tj.u = Date.now(); tj.por = 'Migración: Fábrica Chile';
+              await env.PM_KV.put('tarifario', JSON.stringify(tj));
+              const h0 = await env.PM_KV.get('tarifario_hist');
+              await env.PM_KV.put('tarifario_hist', JSON.stringify((h0 ? JSON.parse(h0) : []).concat(nuevas.map(f => ({ t: Date.now(), por: 'Migración', fila: 'Fábrica Chile · ' + f.clasificacion, campo: '(renglón)', de: '', a: 'Alta' })))));
+              raw = JSON.stringify(tj);
+            }
+          }
+        } catch (e) {}
+      }
       if (url.searchParams.get('historial')) {
         const h = await env.PM_KV.get('tarifario_hist');
         return new Response(JSON.stringify({ historial: h ? JSON.parse(h) : [] }), { headers: jh });
@@ -1807,6 +1824,7 @@ ${texto && String(texto).trim() ? 'MÉTRICAS A EXPLICAR (una por línea o separa
         unidad: String(f.unidad || '').trim().slice(0, 60), division: String(f.division || '').trim().slice(0, 60),
         clasificacion: String(f.clasificacion || '').trim().slice(0, 120),
         promedioMensual: Math.round((Number(f.promedioMensual) || 0) * 10000) / 10000,
+        ...(Number(f.fijaUSD) > 0 ? { fijaUSD: Math.round(Number(f.fijaUSD) * 10000) / 10000 } : {}),
         nota: String(f.nota || '').trim().slice(0, 300)
       })).filter(f => f.unidad || f.clasificacion);
       const cfgRoles = await getRolesConfig(env);
@@ -1822,7 +1840,7 @@ ${texto && String(texto).trim() ? 'MÉTRICAS A EXPLICAR (una por línea o separa
       for (const f of entrantes) {
         const ex = previos.get(f.id);
         if (!ex) { hist.push({ t: ahora, por: email, fila: etiqueta(f), campo: '(renglón)', de: '', a: 'Alta' }); continue; }
-        for (const k of ['unidad','division','clasificacion','promedioMensual','nota']) if (String(ex[k] ?? '') !== String(f[k] ?? '')) hist.push({ t: ahora, por: email, fila: etiqueta(f), campo: k === 'promedioMensual' ? 'Promedio mensual' : k, de: ex[k] ?? '', a: f[k] ?? '' });
+        for (const k of ['unidad','division','clasificacion','promedioMensual','fijaUSD','nota']) if (String(ex[k] ?? '') !== String(f[k] ?? '')) hist.push({ t: ahora, por: email, fila: etiqueta(f), campo: k === 'promedioMensual' ? 'Promedio mensual' : k, de: ex[k] ?? '', a: f[k] ?? '' });
       }
       quitadas.forEach(f => hist.push({ t: ahora, por: email, fila: etiqueta(f), campo: '(renglón)', de: 'Existía', a: 'Eliminado' }));
       if (!hist.length) return new Response(JSON.stringify({ ok:true, v: actual.v || 0, sinCambios:true }), { headers: jh });
@@ -1843,6 +1861,7 @@ ${texto && String(texto).trim() ? 'MÉTRICAS A EXPLICAR (una por línea o separa
         if (!raw) return new Response(JSON.stringify({ ok:false, error:'No existe una alta con ese ID.' }), { status:404, headers: jh });
         return new Response(raw, { headers: jh });
       }
+      if (url.searchParams.get('aes')) { const fc = await fcsConfig(env); return new Response(JSON.stringify({ aes: fc.aes.map(a => a.nombre) }), { headers: jh }); }
       const idx = await env.PM_KV.get('altas_idx');
       let lista = idx ? JSON.parse(idx) : [];
       const deal = url.searchParams.get('deal');
@@ -1872,7 +1891,26 @@ ${texto && String(texto).trim() ? 'MÉTRICAS A EXPLICAR (una por línea o separa
         const n = (parseInt(await env.PM_KV.get(kseq) || '0', 10) || 0) + 1;
         await env.PM_KV.put(kseq, String(n));
         const id = pref + '-' + anio + '-' + String(n).padStart(4, '0');
-        const a = limpia(Object.assign({}, body.datos || {}, { id, tipo, v: 1, u: ahora, por: email, creado: ahora, creadoPor: email, estado: 'borrador' }));
+        // Datos heredados de la ficha del CRM: nombre del proyecto y AE responsable
+        const datos0 = Object.assign({}, body.datos || {});
+        if (datos0.deal) {
+          try {
+            const pj = JSON.parse(await env.PM_KV.get('projects') || '{}');
+            const p = (pj.projects || []).find(x => x.id === datos0.deal);
+            if (p) {
+              const cl = String(p.client || '').trim();
+              datos0.cliente = cl || datos0.cliente;
+              const prods = p.products || [];
+              const sol = prods.includes('S/4HANA') ? ('S4 ' + (['Public','Private'].includes(p.modalidad) ? p.modalidad : '')).trim() : (prods[0] || '');
+              datos0.proyecto = tipo === 'ams' ? (cl.toUpperCase() + ' AMS') : (cl + (sol ? ' ' + sol : ''));
+              const fc = await fcsConfig(env);
+              const quien = ((p.activityLog || [])[0] || {}).by || '';
+              const ae = fc.aes.find(x => x.email && String(quien).toLowerCase() === x.email);
+              if (ae) datos0.responsable = ae.nombre;
+            }
+          } catch (e) {}
+        }
+        const a = limpia(Object.assign({}, datos0, { id, tipo, v: 1, u: ahora, por: email, creado: ahora, creadoPor: email, estado: 'borrador' }));
         await env.PM_KV.put('alta:' + id, JSON.stringify(a));
         idx.push(resumen(a));
         await env.PM_KV.put('altas_idx', JSON.stringify(idx));

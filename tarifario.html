@@ -40,7 +40,7 @@
   th{background:#F3F7FC; color:var(--grey); text-align:left; font-size:11.5px; letter-spacing:.4px; padding:12px 16px; position:sticky; top:0;} th.r,td.r{text-align:right;}
   td{padding:10px 16px; border-top:1px solid #EDF2F8;} tbody tr:hover td{background:#F7FAFE;}
   .ub{display:inline-block; padding:3px 11px; border-radius:20px; font-size:11.5px; font-weight:700; color:#fff; background:var(--c,#1E5BB8);}
-  .u-Rise{--c:#1E5BB8}.u-Public{--c:#2E9E5B}.u-SFSF{--c:#7A4FD0}.u-AMS{--c:#E0802F}.u-Especialidades{--c:#C2386B}
+  .u-Rise{--c:#1E5BB8}.u-Public{--c:#2E9E5B}.u-SFSF{--c:#7A4FD0}.u-AMS{--c:#E0802F}.u-Especialidades{--c:#C2386B}.u-Fábrica{--c:#0E8C8C}
   td input{width:100%; padding:7px 10px; border:1px solid #D4DFEE; border-radius:9px; font:13.5px Poppins,sans-serif; background:#FAFCFE;} td input.num{text-align:right; max-width:170px;}
   td input:focus{outline:none; border-color:var(--blue); box-shadow:0 0 0 3px rgba(30,91,184,.15); background:#fff;}
   .usd{font-weight:700; color:var(--navy2);} .mx{color:var(--ink);} .nota{display:block; font-size:11px; color:var(--greyl); margin-top:2px; max-width:520px;}
@@ -114,8 +114,10 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;',
 const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const fm=(n,d=2)=>Number(n).toLocaleString('es-MX',{minimumFractionDigits:d,maximumFractionDigits:d});
 const ro=()=>!!window.SOLO_LECTURA;
-const horaMXN=f=>(Number(f.promedioMensual)||0)/D.horasMes;
-const horaUSD=f=>horaMXN(f)/(Number(D.tc)||1);
+const fija=f=>Number(f.fijaUSD)>0;
+const horaMXN=f=>fija(f)?Number(f.fijaUSD)*(Number(D.tc)||1):(Number(f.promedioMensual)||0)/D.horasMes;
+const horaUSD=f=>fija(f)?Number(f.fijaUSD):horaMXN(f)/(Number(D.tc)||1);
+const mensual=f=>fija(f)?horaMXN(f)*D.horasMes:Number(f.promedioMensual)||0;
 async function cargar(){
   try{ const r=await fetch('/api/tarifario'); D=await r.json(); base=JSON.stringify({tc:D.tc,filas:D.filas}); pintar(); }
   catch(e){ document.getElementById('app').innerHTML='<p class="empty">No se pudo cargar el tarifario.</p>'; }
@@ -150,16 +152,16 @@ function pintarTabla(){
   const edit=!ro();
   const lista=D.filas.filter(f=>(!filtroU||f.unidad===filtroU)&&(!q||norm(f.unidad+' '+f.division+' '+f.clasificacion).includes(norm(q))));
   document.getElementById('tb').innerHTML=lista.map(f=>{ const i=D.filas.indexOf(f); return `<tr>
-    <td>${edit?`<input value="${esc(f.unidad)}" oninput="D.filas[${i}].unidad=this.value; marcar();" style="max-width:130px">`:`<span class="ub u-${esc(f.unidad)}">${esc(f.unidad)}</span>`}</td>
+    <td>${edit?`<input value="${esc(f.unidad)}" oninput="D.filas[${i}].unidad=this.value; marcar();" style="max-width:130px">`:`<span class="ub u-${esc(f.unidad.split(' ')[0])}">${esc(f.unidad)}</span>`}</td>
     <td>${edit?`<input value="${esc(f.division)}" oninput="D.filas[${i}].division=this.value; marcar();" style="max-width:110px">`:esc(f.division)}</td>
     <td>${edit?`<input value="${esc(f.clasificacion)}" oninput="D.filas[${i}].clasificacion=this.value; marcar();">`:`<b>${esc(f.clasificacion)}</b>`}${f.nota?`<span class="nota">* ${esc(f.nota)}</span>`:''}</td>
-    <td class="r">${edit?`<input class="num" type="number" step="0.01" value="${esc(f.promedioMensual)}" oninput="D.filas[${i}].promedioMensual=parseFloat(this.value)||0; refrescarFila(${i}); marcar();">`:'$'+fm(f.promedioMensual)}</td>
-    <td class="r mx" id="hm${i}">$${fm(horaMXN(f))}</td><td class="r usd" id="hu${i}">US$ ${fm(horaUSD(f))}</td>
+    <td class="r" id="mm${i}">${edit&&!fija(f)?`<input class="num" type="number" step="0.01" value="${esc(f.promedioMensual)}" oninput="D.filas[${i}].promedioMensual=parseFloat(this.value)||0; refrescarFila(${i}); marcar();">`:'$'+fm(mensual(f))}</td>
+    <td class="r mx" id="hm${i}">$${fm(horaMXN(f))}</td><td class="r usd">${edit&&fija(f)?`<input class="num" type="number" step="0.01" value="${esc(f.fijaUSD)}" oninput="D.filas[${i}].fijaUSD=parseFloat(this.value)||0; refrescarFila(${i}); marcar();">`:`<span id="hu${i}">US$ ${fm(horaUSD(f))}</span>`}</td>
     ${edit?`<td><button class="del" title="Eliminar renglón" onclick="quitar(${i})">×</button></td>`:''}</tr>`; }).join('')||'<tr><td colspan="7" class="empty">Sin resultados.</td></tr>';
   marcar();
 }
-function refrescarFila(i){ const f=D.filas[i]; document.getElementById('hm'+i).textContent='$'+fm(horaMXN(f)); document.getElementById('hu'+i).textContent='US$ '+fm(horaUSD(f)); }
-function refrescar(){ D.filas.forEach((f,i)=>{ if(document.getElementById('hm'+i)) refrescarFila(i); }); marcar(); }
+function refrescarFila(i){ const f=D.filas[i]; const a=document.getElementById('hm'+i); if(!a) return; a.textContent='$'+fm(horaMXN(f)); const u=document.getElementById('hu'+i); if(u) u.textContent='US$ '+fm(horaUSD(f)); if(fija(f)){ const m=document.getElementById('mm'+i); if(m&&!m.querySelector('input')) m.textContent='$'+fm(mensual(f)); } }
+function refrescar(){ D.filas.forEach((f,i)=>refrescarFila(i)); marcar(); }
 function agregar(){ D.filas.push({id:'t'+Date.now().toString(36),unidad:filtroU||'',division:'',clasificacion:'',promedioMensual:0,nota:''}); q=''; pintar(); document.querySelector('#tb tr:last-child input')?.focus(); marcar(); }
 function quitar(i){ const f=D.filas[i]; if(!confirm('¿Eliminar "'+[f.unidad,f.clasificacion].join(' · ')+'" del tarifario? Solo un Administrador puede guardar esta eliminación.')) return; D.filas.splice(i,1); pintar(); }
 function descartar(){ const b=JSON.parse(base); D.tc=b.tc; D.filas=b.filas; pintar(); }

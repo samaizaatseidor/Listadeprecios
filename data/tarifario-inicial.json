@@ -210,6 +210,33 @@
    "clasificacion": "EWM, TRM, RE, TM y PP",
    "promedioMensual": 192201.6212,
    "nota": "Verificar cada caso, considerando su mayor especialización y disponibilidad limitada en el mercado."
+  },
+  {
+   "id": "t26",
+   "unidad": "Fábrica Chile",
+   "division": "—",
+   "clasificacion": "Fábrica Basis",
+   "promedioMensual": 0,
+   "fijaUSD": 48,
+   "nota": "Tarifa fija en USD por hora (no depende del tipo de cambio)"
+  },
+  {
+   "id": "t27",
+   "unidad": "Fábrica Chile",
+   "division": "—",
+   "clasificacion": "Fábrica Roles y Perfiles",
+   "promedioMensual": 0,
+   "fijaUSD": 40,
+   "nota": "Tarifa fija en USD por hora (no depende del tipo de cambio)"
+  },
+  {
+   "id": "t28",
+   "unidad": "Fábrica Chile",
+   "division": "—",
+   "clasificacion": "Fábrica Desarrollo",
+   "promedioMensual": 0,
+   "fijaUSD": 42,
+   "nota": "Tarifa fija en USD por hora (no depende del tipo de cambio)"
   }
  ],
  "v": 1,
