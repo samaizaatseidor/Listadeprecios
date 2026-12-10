@@ -91,6 +91,46 @@
   .chip{display:inline-block; font-size:11px; font-weight:700; padding:2px 9px; border-radius:20px; margin:2px 4px 2px 0; border:1px solid transparent;}
   .chip.completo{background:#E7F7EE; color:#1F8A4C; border-color:#B9E1C9;} .chip.lectura{background:#FBF1DE; color:#8A6414; border-color:#E9D9AE;}
   .chip.seccion{background:#E8EEFB; color:#2B4C9B; border-color:#C5D3F0;} .chip.fuera{background:#FDE9E9; color:#B42323; border-color:#F2C2C2;}
+
+  /* ===== Roles y Permisos 2.0: personas como golden record ===== */
+  header{padding:26px 32px; position:relative; overflow:hidden;} header h1{font-size:24px; font-weight:700;}
+  main{max-width:none; padding:24px 32px 70px;}
+  body{background:#EEF3F9;}
+  .vtabs{display:flex; gap:6px; margin-bottom:16px; border-bottom:1px solid var(--line);}
+  .vtabs button{background:none; border:0; border-bottom:3px solid transparent; padding:11px 18px; font:600 13.5px Poppins,sans-serif; color:var(--grey); cursor:pointer; margin-bottom:-1px;}
+  .vtabs button:hover{color:var(--navy2);} .vtabs button.active{color:var(--blue); border-bottom-color:var(--blue);}
+  .vtabs .n,.fchips .n{display:inline-block; min-width:20px; text-align:center; font-size:11px; padding:1px 7px; border-radius:20px; background:#E4ECF6; color:var(--grey); margin-left:4px;}
+  .fchips{display:flex; gap:6px; flex-wrap:wrap; margin-bottom:4px;}
+  .fchips button{border:1px solid var(--line); background:#fff; border-radius:20px; padding:6px 14px; font:600 12.5px Poppins,sans-serif; color:var(--grey); cursor:pointer;}
+  .fchips button.on{background:var(--navy2); color:#fff; border-color:var(--navy2);} .fchips button.on .n{background:rgba(255,255,255,.2); color:#fff;}
+  .agregar{display:none; margin-top:14px; padding-top:14px; border-top:1px dashed var(--line);} .agregar.open{display:block;}
+  .pgrid{display:grid; grid-template-columns:repeat(auto-fill,minmax(310px,1fr)); gap:16px;}
+  .pc{background:#fff; border-radius:18px; padding:18px; border:1px solid #E1E9F4; box-shadow:0 2px 8px rgba(120,145,180,.12); cursor:pointer; transition:transform .16s ease, box-shadow .16s ease, border-color .16s; display:flex; flex-direction:column; gap:12px;}
+  .pc:hover{transform:translateY(-3px); box-shadow:0 14px 30px rgba(30,60,110,.16); border-color:var(--cyan);} .pc.sel{border-color:var(--blue); box-shadow:0 0 0 3px rgba(30,91,184,.18);}
+  .pc:focus-visible{outline:2px solid var(--blue); outline-offset:2px;}
+  .pc-top{display:flex; align-items:center; gap:12px;} .pc-id{flex:1; min-width:0;}
+  .pc-av,.dr-av{width:46px; height:46px; border-radius:50%; background:linear-gradient(135deg,#1E5BB8,#33B4DD); color:#fff; font:700 15px Poppins,sans-serif; display:inline-flex; align-items:center; justify-content:center; position:relative; overflow:hidden; flex:none;}
+  .pc-av img,.dr-av img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:50% 12%;}
+  .pc-name{font-weight:700; font-size:14.5px; color:var(--navy2); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;} .pc-mail{font-size:11.5px; color:var(--greyl); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .badge-admin{display:inline-block; background:#0E1E3F; color:#6FD3F0; font:700 10.5px Poppins,sans-serif; letter-spacing:.6px; text-transform:uppercase; padding:3px 9px; border-radius:20px; margin-right:6px;}
+  .pc-roles{min-height:24px;}
+  .pc-bar{display:flex; height:7px; border-radius:7px; background:#E9EFF7; overflow:hidden;} .pc-bar i{display:block; height:100%;} .pc-bar .c{background:#2E9E5B;} .pc-bar .l{background:#E0A93A;}
+  .pc-meta{font-size:12px; color:var(--grey);} .pc-meta b{color:var(--ink);}
+  .pc-secs{display:flex; flex-wrap:wrap; gap:5px;} .pc-sec{font-size:11px; background:#EEF4FB; color:#2B4C9B; border-radius:8px; padding:3px 8px;} .pc-sec b{color:var(--navy2);}
+  .chip.sinacc{background:#F3F5F9; color:#8A97AC; border-color:#E3E8F0; font-weight:500;}
+  .dr-back{position:fixed; inset:0; z-index:305; background:rgba(5,10,24,.45); backdrop-filter:blur(3px); animation:drFade .25s ease;}
+  .dr{position:fixed; top:0; right:0; bottom:0; width:min(540px,100vw); z-index:306; background:#F4F8FC; display:flex; flex-direction:column; box-shadow:-24px 0 70px rgba(5,10,24,.35); animation:drIn .32s cubic-bezier(.2,.85,.25,1);}
+  @keyframes drIn{from{transform:translateX(40px); opacity:0}to{transform:none; opacity:1}} @keyframes drFade{from{opacity:0}to{opacity:1}}
+  .dr-head{position:relative; display:flex; gap:16px; align-items:center; padding:26px 28px 22px; color:#fff; background:radial-gradient(circle at 90% -20%, #1E5BB8 0%, #0E1E3F 55%, #0A1226 100%); flex:none;}
+  .dr-av{width:72px; height:72px; font-size:24px; box-shadow:0 0 0 3px rgba(111,211,240,.55);}
+  .dr-name{font-size:20px; font-weight:700;} .dr-mail{font-size:12.5px; color:#9FB9E3;}
+  .dr-x{position:absolute; right:14px; top:12px; width:34px; height:34px; border-radius:50%; border:1px solid rgba(255,255,255,.25); background:rgba(255,255,255,.1); color:#fff; font-size:20px; cursor:pointer;}
+  .dr-body{flex:1; overflow:auto; padding:20px 28px 28px;} .dr-body h4{margin:22px 0 10px; font-size:11.5px; letter-spacing:1.2px; text-transform:uppercase; color:var(--grey); font-weight:600;}
+  .dr-kpis{display:grid; grid-template-columns:repeat(3,1fr); gap:10px;} .dr-kpis div{background:#fff; border-radius:14px; padding:12px; text-align:center; border:1px solid #E1E9F4;} .dr-kpis b{display:block; font-size:22px; color:var(--navy2);} .dr-kpis span{font-size:11px; color:var(--greyl);}
+  .dr-grp{background:#fff; border:1px solid #E1E9F4; border-radius:14px; padding:12px 14px; margin-bottom:10px;} .dr-gh{display:flex; justify-content:space-between; font-size:13px; margin-bottom:6px;} .dr-gh span{color:var(--greyl); font-size:12px;}
+  .dr-sin summary{cursor:pointer; font-size:11.5px; color:var(--greyl); margin-top:4px;}
+  .dr-foot{flex:none; display:flex; gap:8px; padding:14px 28px; background:#fff; border-top:1px solid #E1E9F4;}
+  @media(max-width:700px){ main{padding:16px;} header{padding:18px 16px;} }
 </style>
 </head>
 <body>
@@ -155,6 +195,7 @@ let filtroPaginas = '';
 let filtroPersonas = '';
 let seleccion = new Set();
 let consultaCorreo = '';
+let vista = 'personas', personaAbierta = null, filtroRol = '', mostrarAgregar = false;
 let saveTimer = null;
 
 const NIVELES = [
@@ -234,7 +275,7 @@ function guardar(mensaje){
     }catch(e){ aviso('Error de conexión: no se guardó.', '#B23A3A'); }
   }, 350);
 }
-function rerender(){ const y = window.scrollY; render(); window.scrollTo(0, y); }
+function rerender(){ const y = window.scrollY, d = document.querySelector('.dr-body'), dy = d ? d.scrollTop : 0; render(); window.scrollTo(0, y); const d2 = document.querySelector('.dr-body'); if(d2) d2.scrollTop = dy; }
 
 /* ---- Roles ---- */
 function crearRol(){
@@ -293,7 +334,7 @@ function asignarVarios(){
   if(!validos.length){ alert('No encontré correos válidos. Pégalos separados por salto de línea, coma o espacio.'); return; }
   let cambiados = 0;
   validos.forEach(e=>{ const ya = rolesDe(e); if(ya.length && !ya.includes(rol)) cambiados++; if(!ya.includes(rol)) cfg.asignaciones[e] = ya.concat(rol); });
-  document.getElementById('nuevosCorreos').value = '';
+  document.getElementById('nuevosCorreos').value = ''; mostrarAgregar = false;
   rerender();
   guardar(`${validos.length} correo(s) asignados a "${rol}"`+(cambiados?` (${cambiados} ya tenían otros roles; se les sumó este)`:'')+(invalidos.length?` — ignorados por inválidos: ${invalidos.join(', ')}`:'')+'.');
 }
@@ -349,7 +390,7 @@ function render(){
   const q = norm(filtroPersonas.trim());
   const personas = Object.keys(cfg.asignaciones).map(e=>[e, rolesDe(e)]).filter(([e,r])=>!q || norm(e).includes(q) || norm(r.join(' ')).includes(q)).sort((a,b)=>a[0].localeCompare(b[0]));
 
-  main.innerHTML = `
+  const adminSec = `
     <div class="section">
       <h2>Administradores</h2>
       <p class="sub">Siempre tienen acceso completo a todo, incluida esta página. ${esc(bootstrapAdmin)} siempre lo es, sin importar esta lista (así nunca se puede perder el acceso por accidente).</p>
@@ -363,7 +404,8 @@ function render(){
         <button class="btn btn-ghost" data-act="add-admin">+ Agregar Admin</button>
       </div>
     </div>
-
+  `;
+  const rolesSec = `
     <div class="section">
       <h2>Roles</h2>
       <p class="sub">Cada rol define a qué páginas entra. <b>Todo empieza en "Sin acceso"</b>: solo enciende lo que ese rol necesita. Cualquier página nueva que se cree también queda sin acceso hasta que la actives aquí.</p>
@@ -398,39 +440,111 @@ function render(){
         </table>
       ` : '<p class="sub">Crea un rol para empezar.</p>'}
     </div>
+  `;
+  const cuerpo = vista==='roles' ? rolesSec : vista==='admins' ? adminSec : personasHtml();
+  main.innerHTML = tabsHtml() + cuerpo + drawerHtml();
+}
 
+const SECCION_ORDEN = ['Tableros del Management Team','Comercial','Presales','Operaciones','Finanzas','Business Experience','Administración','Fuera del menú'];
+function nombreDe(email){ return (email.split('@')[0]||'').split(/[._-]+/).filter(Boolean).map(w=>w.charAt(0).toUpperCase()+w.slice(1)).join(' ') || email; }
+function inicialesDe(email){ return nombreDe(email).split(' ').slice(0,2).map(w=>w[0]).join('').toUpperCase() || '·'; }
+function avatarPersona(email, cls){
+  const slug = (email.split('@')[0]||'').split(/[._-]+/)[0].toLowerCase().replace(/[^a-z0-9]/g,'');
+  return `<span class="${cls}"><span>${esc(inicialesDe(email))}</span>${slug ? `<img src="/assets/owners/${esc(slug)}.png" alt="" onerror="this.remove()">` : ''}</span>`;
+}
+function todasLasPersonas(){
+  const set = new Set(Object.keys(cfg.asignaciones));
+  cfg.admins.forEach(e=>set.add(e.toLowerCase())); if(bootstrapAdmin) set.add(bootstrapAdmin.toLowerCase());
+  return Array.from(set);
+}
+function accesoDe(email){
+  const admin = esAdminCorreo(email);
+  const res = { completo:0, lectura:0, ninguno:0, porSeccion:{}, paginas:[] };
+  Object.entries(paginas).forEach(([id,nombre])=>{
+    const n = admin ? 'completo' : mejorNivel(email, id), sec = seccionDe(id);
+    res[n]++; res.paginas.push({ id, nombre, sec, n });
+    const o = res.porSeccion[sec] || (res.porSeccion[sec] = { total:0, con:0 }); o.total++; if(n!=='ninguno') o.con++;
+  });
+  return res;
+}
+function tabsHtml(){
+  const t = (id, txt, n)=>`<button role="tab" aria-selected="${vista===id}" class="${vista===id?'active':''}" data-act="vista" data-vista="${id}">${txt}${n!=null?` <span class="n">${n}</span>`:''}</button>`;
+  return `<div class="vtabs" role="tablist">${t('personas','Personas',todasLasPersonas().length)}${t('roles','Roles',Object.keys(cfg.roles).length)}${t('admins','Administradores',cfg.admins.length+1)}</div>`;
+}
+function personasHtml(){
+  const nombresRoles = Object.keys(cfg.roles);
+  const q = norm(filtroPersonas.trim());
+  let lista = todasLasPersonas().filter(e=>{
+    if(filtroRol==='__admin' && !esAdminCorreo(e)) return false;
+    if(filtroRol && filtroRol!=='__admin' && !rolesDe(e).includes(filtroRol)) return false;
+    return !q || norm(e+' '+nombreDe(e)+' '+rolesDe(e).join(' ')).includes(q);
+  }).sort((a,b)=>nombreDe(a).localeCompare(nombreDe(b)));
+  const total = Object.keys(paginas).length || 1;
+  const cards = lista.map(email=>{
+    const ac = accesoDe(email), admin = esAdminCorreo(email), roles = rolesDe(email);
+    const secs = SECCION_ORDEN.filter(s=>ac.porSeccion[s] && ac.porSeccion[s].con>0).map(s=>`<span class="pc-sec">${esc(s==='Tableros del Management Team'?'Tableros':s)} <b>${ac.porSeccion[s].con}/${ac.porSeccion[s].total}</b></span>`).join('');
+    return `<div class="pc${personaAbierta===email?' sel':''}" tabindex="0" data-act="abrir-persona" data-email="${esc(email)}">
+      <div class="pc-top">${avatarPersona(email,'pc-av')}<div class="pc-id"><div class="pc-name">${esc(nombreDe(email))}</div><div class="pc-mail">${esc(email)}</div></div>${admin?'<span class="badge-admin">Admin</span>':''}</div>
+      <div class="pc-roles">${roles.map(r=>`<span class="chip completo">${esc(r)}</span>`).join('') || (admin ? '<span class="sub" style="margin:0">Acceso total por ser Administrador</span>' : '<span class="chip fuera">Sin rol</span>')}</div>
+      <div class="pc-bar" title="${ac.completo} completo · ${ac.lectura} lectura · ${ac.ninguno} sin acceso"><i class="c" style="width:${ac.completo/total*100}%"></i><i class="l" style="width:${ac.lectura/total*100}%"></i></div>
+      <div class="pc-meta"><b>${ac.completo}</b> completo · <b>${ac.lectura}</b> lectura · ${ac.ninguno} sin acceso</div>
+      <div class="pc-secs">${secs || '<span class="sub" style="margin:0">Sin acceso a ninguna página</span>'}</div>
+    </div>`;
+  }).join('');
+  return `
     <div class="section">
-      <h2>Asignar personas a un rol</h2>
-      <p class="sub">Pega uno o varios correos (separados por salto de línea, coma o espacio) y elige el rol. Una persona puede tener varios roles: asignar otro rol se suma al que ya tiene, y el acceso final es el más alto entre sus roles. Quien no aparezca aquí no puede abrir ninguna página.</p>
-      <textarea id="nuevosCorreos" placeholder="ana@seidor.com&#10;luis@seidor.com" aria-label="Correos a asignar"></textarea>
+      <div class="toolbar" style="margin-bottom:10px;">
+        <input type="search" id="filtroPersonas" value="${esc(filtroPersonas)}" placeholder="Buscar persona, correo o rol…" aria-label="Buscar persona o rol">
+        <span style="flex:1"></span>
+        <span class="resumen" style="margin:0;">${lista.length} de ${todasLasPersonas().length} persona(s)</span>
+        <button class="btn btn-primary" data-act="toggle-agregar">＋ Agregar personas</button>
+      </div>
+      <div class="fchips">
+        <button class="${!filtroRol?'on':''}" data-act="filtro-rol" data-rol="">Todos</button>
+        <button class="${filtroRol==='__admin'?'on':''}" data-act="filtro-rol" data-rol="__admin">Administradores</button>
+        ${nombresRoles.map(r=>`<button class="${filtroRol===r?'on':''}" data-act="filtro-rol" data-rol="${esc(r)}">${esc(r)} <span class="n">${miembros(r)}</span></button>`).join('')}
+      </div>
+      <div class="agregar ${mostrarAgregar?'open':''}">
+        <p class="sub" style="margin-bottom:8px;">Pega uno o varios correos (salto de línea, coma o espacio) y elige el rol. Si ya tienen otros roles, este se suma.</p>
+        <textarea id="nuevosCorreos" placeholder="ana@seidor.com&#10;luis@seidor.com" aria-label="Correos a asignar"></textarea>
       <div class="asig-row" style="margin-top:8px;">
         <select id="nuevoRolSelect" aria-label="Rol a asignar">${nombresRoles.map(r=>`<option value="${esc(r)}" ${r===rolSeleccionado?'selected':''}>${esc(r)}</option>`).join('')}</select>
         <button class="btn btn-primary" data-act="asignar">Asignar</button>
       </div>
-      <div class="toolbar" style="margin-top:16px;">
-        <input type="search" id="filtroPersonas" value="${esc(filtroPersonas)}" placeholder="Buscar persona o rol…" aria-label="Buscar persona o rol">
-        <span class="resumen" style="margin:0;">${Object.keys(cfg.asignaciones).length} persona(s) con rol</span>
       </div>
-      <table>
-        <tr><th>Correo</th><th>Roles asignados</th><th></th></tr>
-        ${personas.map(([email, roles]) => `
-          <tr>
-            <td>${esc(email)}</td>
-            <td>${roles.map(r=>`<span class="chip completo" style="display:inline-flex; align-items:center; gap:6px;">${esc(r)}<button class="del-row" data-act="quitar-rol" data-email="${esc(email)}" data-rol="${esc(r)}" title="Quitar este rol" aria-label="Quitar ${esc(r)} a ${esc(email)}" style="padding:0 2px;">×</button></span>`).join('')}
-              <select data-act="rol-persona" data-email="${esc(email)}" aria-label="Agregar otro rol a ${esc(email)}"><option value="">+ rol…</option>${nombresRoles.filter(r=>!roles.includes(r)).map(r=>`<option value="${esc(r)}">${esc(r)}</option>`).join('')}</select></td>
-            <td><button class="del-row" data-act="quitar-persona" data-email="${esc(email)}" title="Quitar todos los roles" aria-label="Quitar todos los roles a ${esc(email)}">×</button></td>
-          </tr>`).join('') || '<tr><td colspan="3" class="sub">Sin personas asignadas.</td></tr>'}
-      </table>
     </div>
-
-    <div class="section">
-      <h2>¿Qué puede ver esta persona?</h2>
-      <div class="toolbar">
-        <input type="search" id="consultaCorreo" value="${esc(consultaCorreo)}" placeholder="correo@seidor.com" aria-label="Correo a consultar">
-      </div>
-      <div id="consultaOut">${consultaHtml()}</div>
+    <div class="pgrid">${cards || '<p class="sub">Ninguna persona coincide con el filtro.</p>'}</div>`;
+}
+function drawerHtml(){
+  if(!personaAbierta) return '';
+  const email = personaAbierta, ac = accesoDe(email), admin = esAdminCorreo(email), roles = rolesDe(email), nombresRoles = Object.keys(cfg.roles);
+  const grupos = SECCION_ORDEN.map(sec=>{
+    const pgs = ac.paginas.filter(x=>x.sec===sec); if(!pgs.length) return '';
+    const con = pgs.filter(x=>x.n!=='ninguno'), sin = pgs.filter(x=>x.n==='ninguno');
+    return `<div class="dr-grp"><div class="dr-gh"><b>${esc(sec)}</b><span>${con.length}/${pgs.length}</span></div>
+      <div>${con.map(x=>`<span class="chip ${x.n}">${esc(x.nombre)}</span>`).join('')}${sin.length ? `<details class="dr-sin"><summary>${sin.length} sin acceso</summary>${sin.map(x=>`<span class="chip sinacc">${esc(x.nombre)}</span>`).join('')}</details>` : ''}</div></div>`;
+  }).join('');
+  return `<div class="dr-back" data-act="cerrar-drawer"></div>
+  <aside class="dr" role="dialog" aria-modal="true" aria-label="Ficha de ${esc(nombreDe(email))}">
+    <div class="dr-head">
+      <button class="dr-x" data-act="cerrar-drawer" aria-label="Cerrar">&times;</button>
+      ${avatarPersona(email,'dr-av')}
+      <div><div class="dr-name">${esc(nombreDe(email))}</div><div class="dr-mail">${esc(email)}</div>
+        <div style="margin-top:8px;">${admin?'<span class="badge-admin">Administrador</span>':''}${roles.map(r=>`<span class="chip completo">${esc(r)}</span>`).join('')}</div></div>
     </div>
-  `;
+    <div class="dr-body">
+      <div class="dr-kpis"><div><b>${ac.completo}</b><span>Acceso completo</span></div><div><b>${ac.lectura}</b><span>Solo lectura</span></div><div><b>${ac.ninguno}</b><span>Sin acceso</span></div></div>
+      <h4>Roles</h4>
+      <div class="dr-roles">${roles.map(r=>`<span class="chip completo" style="display:inline-flex;align-items:center;gap:6px;">${esc(r)}<button class="del-row" data-act="quitar-rol" data-email="${esc(email)}" data-rol="${esc(r)}" title="Quitar este rol" aria-label="Quitar ${esc(r)}">×</button></span>`).join('') || '<span class="sub" style="margin:0">Sin roles asignados.</span>'}
+        <select data-act="rol-persona" data-email="${esc(email)}" aria-label="Agregar rol"><option value="">+ agregar rol…</option>${nombresRoles.filter(r=>!roles.includes(r)).map(r=>`<option value="${esc(r)}">${esc(r)}</option>`).join('')}</select></div>
+      <h4>Administrador</h4>
+      <div class="asig-row">${email.toLowerCase()===(bootstrapAdmin||'').toLowerCase() ? '<span class="sub" style="margin:0">Administrador principal: no se puede quitar.</span>' : (cfg.admins.map(x=>x.toLowerCase()).includes(email.toLowerCase()) ? `<button class="btn btn-ghost" data-act="quitar-admin" data-email="${esc(email)}">Quitar como Administrador</button>` : `<button class="btn btn-ghost" data-act="hacer-admin" data-email="${esc(email)}">Hacer Administrador</button>`)}</div>
+      <h4>Acceso por sección</h4>
+      ${admin ? '<p class="sub">Administrador: acceso completo a todo.</p>' : ''}
+      ${grupos}
+    </div>
+    <div class="dr-foot">${roles.length ? `<button class="btn btn-danger" data-act="quitar-persona" data-email="${esc(email)}">Quitar todos los roles</button>` : ''}<span style="flex:1"></span><button class="btn btn-ghost" data-act="cerrar-drawer">Cerrar</button></div>
+  </aside>`;
 }
 
 document.addEventListener('click', function(e){
@@ -443,10 +557,20 @@ document.addEventListener('click', function(e){
   else if(act==='nivel'){ setNivel(el.dataset.page, el.dataset.nivel); rerender(); guardar('Permiso actualizado.'); }
   else if(act==='aplicar') aplicarSeleccion(el.dataset.nivel);
   else if(act==='asignar') asignarVarios();
-  else if(act==='quitar-persona') quitarPersona(el.dataset.email);
+  else if(act==='quitar-persona'){ quitarPersona(el.dataset.email); personaAbierta = null; rerender(); }
+  else if(act==='vista'){ vista = el.dataset.vista; personaAbierta = null; rerender(); }
+  else if(act==='abrir-persona'){ personaAbierta = el.dataset.email; rerender(); }
+  else if(act==='cerrar-drawer'){ personaAbierta = null; rerender(); }
+  else if(act==='filtro-rol'){ filtroRol = el.dataset.rol; rerender(); }
+  else if(act==='toggle-agregar'){ mostrarAgregar = !mostrarAgregar; rerender(); }
+  else if(act==='hacer-admin'){ const e = el.dataset.email.toLowerCase(); if(!cfg.admins.map(x=>x.toLowerCase()).includes(e)) cfg.admins.push(e); rerender(); guardar('Lista de Administradores actualizada.'); }
   else if(act==='quitar-rol') quitarRolPersona(el.dataset.email, el.dataset.rol);
   else if(act==='add-admin') addAdmin();
   else if(act==='quitar-admin') toggleAdmin(el.dataset.email);
+});
+document.addEventListener('keydown', function(e){
+  if(e.key==='Escape' && personaAbierta){ personaAbierta = null; rerender(); }
+  if((e.key==='Enter'||e.key===' ') && e.target.classList && e.target.classList.contains('pc')){ e.preventDefault(); personaAbierta = e.target.dataset.email; rerender(); }
 });
 document.addEventListener('change', function(e){
   const el = e.target.closest('[data-act]'); if(!el || !cfg) return;
@@ -459,7 +583,6 @@ document.addEventListener('input', function(e){
   const id = e.target.id;
   if(id==='filtroPaginas'){ filtroPaginas = e.target.value; const p=e.target.selectionStart; rerender(); const n=document.getElementById('filtroPaginas'); n.focus(); n.setSelectionRange(p,p); }
   else if(id==='filtroPersonas'){ filtroPersonas = e.target.value; const p=e.target.selectionStart; rerender(); const n=document.getElementById('filtroPersonas'); n.focus(); n.setSelectionRange(p,p); }
-  else if(id==='consultaCorreo'){ consultaCorreo = e.target.value; document.getElementById('consultaOut').innerHTML = consultaHtml(); }
 });
 
 init();
