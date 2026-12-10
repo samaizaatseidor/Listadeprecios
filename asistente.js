@@ -8,6 +8,8 @@
 
   var CSS = '.dl-fab{position:fixed;left:20px;bottom:20px;z-index:95;display:inline-flex;align-items:center;gap:9px;border:0;border-radius:999px;padding:11px 18px 11px 14px;background:linear-gradient(135deg,#1E5BB8,#3DD6FF);color:#fff;font:700 13px Poppins,"Segoe UI",sans-serif;cursor:pointer;box-shadow:0 10px 28px rgba(10,18,38,.45),0 0 0 1px rgba(255,255,255,.18) inset;transition:transform .15s ease,box-shadow .15s ease}.dl-fab:hover{transform:translateY(-2px);box-shadow:0 14px 34px rgba(10,18,38,.55),0 0 22px rgba(61,214,255,.45)}.dl-fab svg{width:20px;height:20px;flex:none}'+
   '.dl-fab.dl-on{display:none}'+
+  '@media(min-width:901px){body.dln-on .dl-fab,body.dln-on .dl-panel{left:calc(var(--dln-w,0px) + 20px);transition:left .22s ease}}'+
+
   '.dl-fab{gap:0;padding:12px}.dl-fab span{max-width:0;opacity:0;overflow:hidden;white-space:nowrap;transition:max-width .25s ease,opacity .2s ease,margin .25s ease}.dl-fab:hover span,.dl-fab:focus-visible span,.dl-fab.dl-intro span{max-width:190px;opacity:1;margin-left:9px}'+
   'body::after{content:"";display:block;height:84px;pointer-events:none}@media print{body::after{display:none}}'+
   '.dl-panel{position:fixed;left:20px;bottom:20px;z-index:96;width:min(410px,calc(100vw - 24px));height:min(620px,calc(100vh - 40px));display:none;flex-direction:column;border-radius:20px;overflow:hidden;background:linear-gradient(170deg,#0E1E3F,#060C1B 70%);color:#E3ECFA;font:400 13.5px/1.5 Poppins,"Segoe UI",sans-serif;box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 0 1px rgba(143,230,255,.28)}.dl-panel.dl-on{display:flex;animation:dlIn .22s ease}.dl-panel *{box-sizing:border-box}@keyframes dlIn{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}'+
