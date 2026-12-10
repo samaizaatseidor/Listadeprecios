@@ -349,6 +349,7 @@ function renderForm(){
   el.innerHTML = html;
 }
 renderForm();
+(function(){ try{ var c = new URLSearchParams(location.search).get('cliente'); if(c){ var el = document.getElementById('f-nombreComercial'); if(el) el.value = c; var pr = document.getElementById('f-nombreProyecto'); if(pr && !pr.value) pr.value = c; } }catch(e){} })();
 
 function handleFile(file){
   selectedFile = file;

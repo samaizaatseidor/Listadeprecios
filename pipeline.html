@@ -145,6 +145,86 @@
   .nav-dropdown-menu a:hover{background:var(--card); color:var(--blue);}
   .nav-dropdown-menu a.active{color:var(--blue); font-weight:600; background:var(--card);}
   .nav-dropdown-sep{height:1px; background:var(--line); margin:6px 4px;}
+  /* ===== Modernización 2.0 ===== */
+  :root{ --st-prospeccion:#8A97AC; --st-asignada_preventa:#33B4DD; --st-propuesta:#D9A441; --st-scoping:#8B7CFF; --st-implementacion:#2E9E5B; --st-pausado:#B9A98A; --st-entregado:#1FA89A; --st-no_go:#C24545; }
+  body{background:#EEF3F9;}
+  header{padding:26px 32px 24px; position:relative; overflow:hidden;}
+  header h1{font-size:24px; font-weight:700; letter-spacing:-.2px;}
+  header::after{content:""; position:absolute; right:-80px; top:-120px; width:340px; height:340px; border-radius:50%; background:radial-gradient(circle,rgba(51,180,221,.35),transparent 65%); pointer-events:none;}
+  .metric{backdrop-filter:blur(6px); border-radius:14px; padding:10px 18px; min-width:100px;}
+  .metric .n{font-size:26px; font-weight:700;}
+  .toolbar{padding:14px 24px; background:rgba(255,255,255,.92); backdrop-filter:blur(10px); box-shadow:0 1px 0 var(--line);}
+  .toolbar input[type=text]{border-radius:10px; padding:10px 14px; background:#F4F8FC; border-color:transparent;}
+  .toolbar input[type=text]:focus,.toolbar select:focus{outline:2px solid rgba(51,180,221,.5); background:#fff;}
+  .btn{border-radius:10px; transition:transform .12s ease, box-shadow .12s ease, background .12s;}
+  .btn:hover{transform:translateY(-1px);} .btn-primary{box-shadow:0 4px 12px rgba(30,91,184,.3);}
+  .board{padding:20px 24px 32px; gap:16px; align-items:flex-start;}
+  .col{flex:1 1 0; min-width:272px; max-width:none; background:rgba(255,255,255,.55); border:1px solid rgba(216,226,238,.9); border-radius:16px; padding:12px; max-height:calc(100vh - 210px);}
+  .col h2{font-size:12px; text-transform:uppercase; letter-spacing:.6px; color:var(--navy2); margin:2px 4px 12px; align-items:center;}
+  .col h2::before{content:""; width:9px; height:9px; border-radius:50%; background:var(--stc,#8A97AC); margin-right:8px; flex:none; box-shadow:0 0 0 3px rgba(255,255,255,.9);}
+  .col h2 .lbl{flex:1;}
+  .card{border-radius:14px; padding:14px; margin-bottom:10px; border:1px solid rgba(216,226,238,.8); border-left:4px solid var(--stc,var(--line)); box-shadow:0 2px 6px rgba(120,145,180,.14); transition:transform .18s ease, box-shadow .18s ease;}
+  .card:hover{transform:translateY(-3px); box-shadow:0 12px 26px rgba(30,60,110,.18);}
+  .card h3{font-size:14px; letter-spacing:-.1px;}
+  .card .valor{font-size:13px; color:var(--blue);} .card .next{color:var(--cyan); }
+  .chip{border-radius:8px; font-weight:500;}
+  .av{width:26px; height:26px; border-radius:50%; background:linear-gradient(135deg,#1E5BB8,#33B4DD); color:#fff; font:600 10.5px Poppins,sans-serif; display:inline-flex; align-items:center; justify-content:center; position:relative; overflow:hidden; flex:none; vertical-align:middle; margin-right:6px;}
+  .av img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:50% 12%;}
+  .card .foot{flex-wrap:wrap; gap:6px 8px;} .card .foot>span{display:inline-flex; align-items:center; flex-wrap:wrap; gap:4px;} .card .sp-link{white-space:nowrap;}
+  .sheet{border-radius:18px; padding:26px;} .sheet input:focus,.sheet select:focus,.sheet textarea:focus{outline:2px solid rgba(51,180,221,.45);}
+  .sheet input[type=text],.sheet input[type=url],.sheet select,.sheet textarea{border-radius:10px; background:#F8FAFD;}
+
+  /* Ficha expandida (se agranda desde la tarjeta) */
+  .dm-back{position:fixed; inset:0; z-index:310; background:rgba(5,10,24,.58); backdrop-filter:blur(5px); opacity:0; transition:opacity .3s ease;}
+  .dm-back.on{opacity:1;}
+  .dm{position:fixed; z-index:311; background:#F4F8FC; border-radius:12px; overflow:hidden; box-shadow:0 34px 100px rgba(5,10,24,.55); display:flex; flex-direction:column; font-family:Poppins,"Segoe UI",sans-serif;
+      transition:left .42s cubic-bezier(.2,.85,.25,1), top .42s cubic-bezier(.2,.85,.25,1), width .42s cubic-bezier(.2,.85,.25,1), height .42s cubic-bezier(.2,.85,.25,1), border-radius .42s ease;}
+  .dm.open{border-radius:20px;}
+  .dm-in{display:flex; flex-direction:column; height:100%; opacity:0; transition:opacity .25s ease .12s;}
+  .dm.ready .dm-in{opacity:1;}
+  .dm-head{position:relative; color:#fff; padding:24px 30px 0; background:radial-gradient(circle at 90% -20%, var(--stc,#1E5BB8) 0%, #0E1E3F 52%, #0A1226 100%); flex:none;}
+  .dm-x{position:absolute; right:16px; top:14px; width:34px; height:34px; border-radius:50%; border:1px solid rgba(255,255,255,.25); background:rgba(255,255,255,.1); color:#fff; font-size:20px; line-height:1; cursor:pointer;}
+  .dm-x:hover{background:rgba(255,255,255,.22);}
+  .dm-top{display:flex; align-items:center; gap:20px; flex-wrap:wrap; padding-right:40px;}
+  .dm-av{width:76px; height:76px; border-radius:50%; padding:3px; background:conic-gradient(from 0deg,#3DD6FF,#8B7CFF,#2FE29B,#3DD6FF); flex:none;}
+  .dm-av>div{width:100%; height:100%; border-radius:50%; background:#16305f; display:flex; align-items:center; justify-content:center; font:700 24px Poppins,sans-serif; position:relative; overflow:hidden;}
+  .dm-av img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:50% 12%;}
+  .dm-titles{flex:1; min-width:220px;}
+  .dm-titles small{display:inline-block; font:600 10.5px Poppins,sans-serif; letter-spacing:1.4px; text-transform:uppercase; color:#6FD3F0;}
+  .dm-titles h2{margin:2px 0 4px; font-size:26px; font-weight:700; letter-spacing:-.3px; line-height:1.15;}
+  .dm-titles p{margin:0; color:#B8C8E4; font-size:13px; line-height:1.45; max-width:620px;}
+  .dm-kpis{display:flex; gap:10px; flex-wrap:wrap;}
+  .dm-kpi{background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.14); border-radius:14px; padding:9px 16px; min-width:96px;}
+  .dm-kpi b{display:block; font-size:18px; font-weight:700;} .dm-kpi span{font-size:10.5px; color:#9FB9E3; text-transform:uppercase; letter-spacing:.8px;}
+  .dm-steps{display:flex; gap:6px; margin-top:20px; overflow-x:auto; padding-bottom:0; scrollbar-width:none;}
+  .dm-step{flex:1 1 0; min-width:104px; border:0; background:rgba(255,255,255,.07); color:#B8C8E4; font:500 11.5px Poppins,sans-serif; padding:11px 10px 12px; border-radius:12px 12px 0 0; cursor:pointer; position:relative; white-space:nowrap; transition:background .15s,color .15s;}
+  .dm-step:hover{background:rgba(255,255,255,.15); color:#fff;}
+  .dm-step.done{color:#fff; background:rgba(255,255,255,.14);}
+  .dm-step.now{background:#F4F8FC; color:var(--navy2); font-weight:700;}
+  .dm-step.now::before{content:""; position:absolute; left:0; right:0; top:0; height:3px; background:var(--stc,#33B4DD); border-radius:12px 12px 0 0;}
+  .dm-main{flex:1; min-height:0; display:grid; grid-template-columns:minmax(0,1.55fr) minmax(280px,1fr); gap:20px; padding:22px 30px; overflow:auto;}
+  .dm-sec{background:#fff; border-radius:16px; padding:18px 20px; margin-bottom:16px; box-shadow:0 2px 8px rgba(120,145,180,.12); border:1px solid #E6EDF6;}
+  .dm-sec h4{margin:0 0 12px; font-size:11.5px; letter-spacing:1.2px; text-transform:uppercase; color:var(--grey); font-weight:600;}
+  .dm-facts{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px 18px;}
+  .dm-fact small{display:block; font-size:11px; color:var(--greyl); margin-bottom:3px;} .dm-fact div{font-size:13.5px; font-weight:500; color:var(--ink); overflow-wrap:anywhere;}
+  .dm-fact.full{grid-column:1/-1;}
+  .dm-fact select{width:100%; padding:8px 10px; border:1px solid var(--line); border-radius:10px; font:500 13px Poppins,sans-serif; background:#F8FAFD; color:var(--ink);}
+  .dm-chips{display:flex; flex-wrap:wrap; gap:6px;} .dm-chips .chip{font-size:12px; padding:4px 10px;}
+  .dm-tl{position:relative; margin-left:6px; padding-left:18px; border-left:2px solid #E1E9F4;}
+  .dm-tl div{position:relative; margin-bottom:12px; font-size:12.5px; color:var(--grey); line-height:1.45;}
+  .dm-tl div::before{content:""; position:absolute; left:-25px; top:5px; width:10px; height:10px; border-radius:50%; background:#fff; border:2px solid var(--cyan);}
+  .dm-tl b{color:var(--ink);} .dm-tl small{display:block; color:var(--greyl); font-size:11px;}
+  .dm-acts{display:grid; grid-template-columns:1fr; gap:9px;}
+  .dm-act{display:flex; align-items:center; gap:13px; text-decoration:none; text-align:left; border:1px solid #E1E9F4; background:#fff; border-radius:14px; padding:11px 14px; cursor:pointer; color:var(--ink); font-family:inherit; transition:transform .15s ease, box-shadow .15s ease, border-color .15s;}
+  .dm-act:hover{transform:translateX(4px); box-shadow:0 8px 20px rgba(30,60,110,.14); border-color:var(--cyan);}
+  .dm-act .ic{width:38px; height:38px; border-radius:11px; background:linear-gradient(135deg,#E8F3FB,#D5E8F8); display:flex; align-items:center; justify-content:center; font-size:18px; flex:none;}
+  .dm-act b{display:block; font-size:13.5px; font-weight:600; color:var(--navy2);} .dm-act span{display:block; font-size:11.5px; color:var(--greyl); margin-top:1px;}
+  .dm-act.primary{background:linear-gradient(135deg,#1E5BB8,#2A7BD6); border-color:transparent;} .dm-act.primary b{color:#fff;} .dm-act.primary span{color:#CFE3FA;} .dm-act.primary .ic{background:rgba(255,255,255,.18);}
+  .dm-files{border:2px dashed #CFDBEA; border-radius:14px; padding:18px; text-align:center; color:var(--greyl); font-size:12.5px; background:#FAFCFE;}
+  .dm-foot{flex:none; display:flex; gap:8px; align-items:center; padding:14px 30px; background:#fff; border-top:1px solid #E6EDF6;} .dm-foot .sp{flex:1;}
+  .dm-toast{position:absolute; left:50%; bottom:74px; transform:translateX(-50%); background:#0E1E3F; color:#fff; padding:9px 16px; border-radius:20px; font-size:12.5px; opacity:0; transition:opacity .2s; pointer-events:none;} .dm-toast.on{opacity:1;}
+  @media(max-width:900px){ .dm-main{grid-template-columns:1fr; padding:16px;} .dm-head{padding:18px 16px 0;} .dm-foot{padding:12px 16px;} .dm-titles h2{font-size:21px;} .dm-facts{grid-template-columns:1fr;} }
+  @media(prefers-reduced-motion:reduce){ .dm,.dm-in,.dm-back{transition:none;} }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 </head>
@@ -218,6 +298,8 @@
 </div>
 
 <div class="board" id="board"><div class="loading" style="color:var(--grey)">Cargando…</div></div>
+
+<div id="dealRoot"></div>
 
 <div class="overlay" id="revOverlay" onclick="if(event.target===this) closeReview()">
   <div class="sheet" id="revSheet"></div>
@@ -343,7 +425,8 @@ function render(){
       const id = e.dataTransfer.getData('text/plain');
       await moveCardToStage(id, st.id);
     });
-    col.innerHTML = `<h2>${st.label} <span class="count">${items.length}</span></h2>`;
+    col.style.setProperty('--stc','var(--st-'+st.id+')');
+    col.innerHTML = `<h2><span class="lbl">${st.label}</span> <span class="count">${items.length}</span></h2>`;
     if(items.length===0) col.innerHTML += `<div class="empty">Sin proyectos</div>`;
     items.forEach(p=>{
       const riskClass = p.risk==='Alto' ? 'risk-alto' : (p.risk==='Medio' ? 'risk-medio' : '');
@@ -358,7 +441,7 @@ function render(){
       const card = document.createElement('div');
       card.className = 'card stage-'+st.id+' '+riskClass+(isStale?' stale':'');
       card.draggable = true;
-      card.dataset.dragId = p.id;
+      card.dataset.dragId = p.id; card.style.setProperty('--stc','var(--st-'+st.id+')');
       card.addEventListener('dragstart', (e)=>{
         e.dataTransfer.setData('text/plain', p.id);
         e.dataTransfer.effectAllowed = 'move';
@@ -366,7 +449,7 @@ function render(){
       });
       card.addEventListener('dragend', ()=> card.classList.remove('dragging'));
       card.innerHTML = `
-        <div onclick="openSheet('${p.id}')">
+        <div onclick="openDeal('${p.id}')">
           <h3>${esc(p.client)}</h3>
           <p>${esc(p.desc)}</p>
           <div class="chips">${productChips}${modalidadChip}${compromisoChip}${asignadoChip}${gonogoTag}</div>
@@ -376,7 +459,7 @@ function render(){
         </div>
         <div class="foot">
           <span>
-            ${p.risk ? `<span class="risktag ${p.risk.toLowerCase()}">Riesgo ${esc(p.risk)}</span>` : ''}
+            ${avatarHtml(p.asignadoA)}${p.risk ? `<span class="risktag ${p.risk.toLowerCase()}">Riesgo ${esc(p.risk)}</span>` : ''}
             ${typeof p.meddpiccScore === 'number' ? `<span class="scoretag ${p.meddpiccScore>=71?'alto':(p.meddpiccScore>=41?'medio':'bajo')}">MEDDPICC ${p.meddpiccScore}%</span>` : ''}
           </span>
           <span>
@@ -949,6 +1032,154 @@ async function reviewSave(sameAsBefore){
     console.error(e);
     alert('No se pudo guardar. Revisa tu conexión e intenta de nuevo.');
   }
+}
+
+
+/* ===== Ficha expandida de la oportunidad ===== */
+const FOTOS = { 'Gustavo Najar':'gustavo', 'Rocío Anaya':'rocio', 'Samuel Aiza':'sam', 'Verónica Pang':'veronica' };
+function iniciales(n){ return (n||'').split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0].toUpperCase()).join('') || '·'; }
+function avatarHtml(nombre, cls){
+  if(!nombre) return '';
+  const slug = FOTOS[nombre];
+  return `<span class="${cls||'av'}"><span>${esc(iniciales(nombre))}</span>${slug ? `<img src="/assets/owners/${slug}.png" alt="" onerror="this.remove()">` : ''}</span>`;
+}
+let dealOpenId = null;
+function cardRectOf(id){ const el = document.querySelector('.card[data-drag-id="'+id+'"]'); return el ? el.getBoundingClientRect() : null; }
+function dealFinalRect(){
+  if(innerWidth < 700) return { l:0, t:0, w:innerWidth, h:innerHeight };
+  const w = Math.min(1140, innerWidth - 32), h = Math.min(innerHeight - 32, 880);
+  return { l:(innerWidth-w)/2, t:(innerHeight-h)/2, w, h };
+}
+function stageLabelOf(id){ return (STAGES.find(s=>s.id===id)||{}).label || id; }
+function enc(s){ return encodeURIComponent(s||''); }
+function dealActions(p){
+  const c = enc(p.client);
+  const a = [
+    { ic:'📝', t:'Crear hoja de alta', s:'Formato de alta con el cliente cargado', href:`/alta.html?cliente=${c}`, primary:true },
+    { ic:'🔎', t:'Investigar prospecto', s:'Cliente 360 con inteligencia de la cuenta', href:`/prospecto.html?cliente=${c}` },
+    { ic:'📐', t:'Estimar esfuerzo', s:'DDA, Readiness Check o estimación manual', href:'/estimador.html' },
+    { ic:'💲', t:'Simular margen', s:'Venta, costo y margen del proyecto', href:'/simulador-margen.html' },
+    { ic:'🧾', t:'Revisar SOW', s:'Riesgos y huecos del documento', href:'/sow-review.html' },
+    { ic:'🤝', t:'Handover a Operaciones', s:'Todo lo que Operaciones necesita saber', href:'/handover.html' }
+  ];
+  let html = a.map(x=>`<a class="dm-act${x.primary?' primary':''}" href="${x.href}" target="_blank" rel="noopener"><span class="ic">${x.ic}</span><span><b>${x.t}</b><span>${x.s}</span></span></a>`).join('');
+  if(p.ficha) html += `<button class="dm-act" onclick="closeDeal(true); viewFicha('${p.id}')"><span class="ic">📋</span><span><b>Ver ficha del cliente</b><span>Respuestas completas de la ficha recibida</span></span></button>`;
+  if(p.sharepoint) html += `<a class="dm-act" href="${esc(p.sharepoint)}" target="_blank" rel="noopener"><span class="ic">📁</span><span><b>Abrir documentos</b><span>Carpeta de SharePoint</span></span></a>`;
+  return html;
+}
+function dealHTML(p){
+  const ro = !!window.SOLO_LECTURA;
+  const idx = STAGES.findIndex(s=>s.id===p.stage);
+  const days = daysInCurrentStage(p);
+  const steps = STAGES.map((s,i)=>`<button class="dm-step${i===idx?' now':(i<idx?' done':'')}" ${ro?'disabled':''} onclick="dealMove('${s.id}')" style="--stc:var(--st-${s.id})">${esc(s.label)}</button>`).join('');
+  const chips = (list)=> list.filter(Boolean).map(x=>`<span class="chip">${esc(x)}</span>`).join('') || '<span style="color:var(--greyl)">—</span>';
+  const asignOpts = ['',...ASIGNADOS].map(a=>`<option value="${a}" ${p.asignadoA===a?'selected':''}>${a||'Sin asignar'}</option>`).join('');
+  const tl = (p.activityLog||[]).slice(-8).reverse().map(a=>`<div><b>${esc(a.by)}</b> — ${esc(a.note)}<small>${new Date(a.at).toLocaleString('es-MX')}</small></div>`).join('');
+  const meddpicc = typeof p.meddpiccScore === 'number' ? `<div class="dm-kpi"><b>${p.meddpiccScore}%</b><span>MEDDPICC</span></div>` : '';
+  return `
+    <div class="dm-head" style="--stc:var(--st-${p.stage})">
+      <button class="dm-x" onclick="closeDeal()" aria-label="Cerrar">&times;</button>
+      <div class="dm-top">
+        <div class="dm-av"><div><span>${esc(iniciales(p.asignadoA||p.client))}</span>${FOTOS[p.asignadoA] ? `<img src="/assets/owners/${FOTOS[p.asignadoA]}.png" alt="" onerror="this.remove()">` : ''}</div></div>
+        <div class="dm-titles"><small>${esc(stageLabelOf(p.stage))}${p.asignadoA ? ' · '+esc(p.asignadoA) : ''}</small><h2>${esc(p.client)}</h2><p>${esc(p.desc)}</p></div>
+        <div class="dm-kpis">
+          ${p.valor ? `<div class="dm-kpi"><b>${esc(p.valor)}</b><span>Valor estimado</span></div>` : ''}
+          ${p.risk ? `<div class="dm-kpi"><b>${esc(p.risk)}</b><span>Riesgo</span></div>` : ''}
+          ${p.goNoGo ? `<div class="dm-kpi"><b>${esc(p.goNoGo)}</b><span>Go / No-Go</span></div>` : ''}
+          ${meddpicc}
+          ${days !== null ? `<div class="dm-kpi"><b>${Math.floor(days)} d</b><span>En esta etapa</span></div>` : ''}
+        </div>
+      </div>
+      <div class="dm-steps">${steps}</div>
+    </div>
+    <div class="dm-main">
+      <div>
+        <div class="dm-sec"><h4>Resumen</h4>
+          <div class="dm-facts">
+            <div class="dm-fact full"><small>Productos</small><div class="dm-chips">${chips((p.products||[]).concat(p.modalidad && p.modalidad!=='N/A' ? [p.modalidad] : []))}</div></div>
+            <div class="dm-fact"><small>Tipo de compromiso</small><div>${esc(p.tipoCompromiso)||'—'}</div></div>
+            <div class="dm-fact"><small>Contratación</small><div>${esc(p.contratacion)||'—'}</div></div>
+            <div class="dm-fact"><small>Módulos / alcance</small><div>${esc(p.modulos)||'—'}</div></div>
+            <div class="dm-fact"><small>Responsable de preventa</small>${ro ? `<div>${esc(p.asignadoA)||'Sin asignar'}</div>` : `<select onchange="dealReassign(this.value)">${asignOpts}</select>`}</div>
+            <div class="dm-fact full"><small>Próximo paso</small><div>${p.next ? '→ '+esc(p.next) : 'Sin definir'}</div></div>
+            ${p.notes ? `<div class="dm-fact full"><small>Notas</small><div style="font-weight:400; white-space:pre-wrap;">${esc(p.notes)}</div></div>` : ''}
+          </div>
+        </div>
+        <div class="dm-sec"><h4>Actividad reciente</h4>${tl ? `<div class="dm-tl">${tl}</div>` : '<div style="color:var(--greyl); font-size:12.5px;">Sin actividad registrada todavía.</div>'}</div>
+      </div>
+      <aside>
+        <div class="dm-sec"><h4>Acciones</h4><div class="dm-acts">${dealActions(p)}</div></div>
+        <div class="dm-sec"><h4>Archivos de la oportunidad</h4><div class="dm-files">📎 Aquí vivirán los documentos de esta oportunidad.<br><span style="font-size:11.5px;">Próximamente</span></div></div>
+      </aside>
+    </div>
+    <div class="dm-foot">
+      ${ro ? '' : `<button class="btn btn-primary" onclick="dealEdit()">Editar datos</button>`}
+      <button class="btn btn-ghost" onclick="dealCopy()">Copiar resumen</button>
+      <span class="sp"></span>
+      ${ro ? '' : `<button class="btn btn-danger" onclick="dealDelete()">Eliminar</button>`}
+    </div>
+    <div class="dm-toast" id="dmToast"></div>`;
+}
+function openDeal(id){
+  const p = projects.find(x=>x.id===id); if(!p) return;
+  closeDeal(true);
+  dealOpenId = id;
+  const root = document.getElementById('dealRoot');
+  const from = cardRectOf(id) || { left:innerWidth/2-130, top:innerHeight/2-60, width:260, height:120 };
+  root.innerHTML = '<div class="dm-back" id="dmBack" onclick="closeDeal()"></div><div class="dm" id="dm" role="dialog" aria-modal="true" aria-label="Ficha de la oportunidad"><div class="dm-in" id="dmIn"></div></div>';
+  const dm = document.getElementById('dm'), back = document.getElementById('dmBack');
+  document.getElementById('dmIn').innerHTML = dealHTML(p);
+  dm.style.left = from.left+'px'; dm.style.top = from.top+'px'; dm.style.width = from.width+'px'; dm.style.height = from.height+'px';
+  const el = document.querySelector('.card[data-drag-id="'+id+'"]'); if(el) el.style.visibility = 'hidden';
+  document.body.style.overflow = 'hidden';
+  const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    const f = dealFinalRect();
+    back.classList.add('on'); dm.classList.add('open');
+    dm.style.left = f.l+'px'; dm.style.top = f.t+'px'; dm.style.width = f.w+'px'; dm.style.height = f.h+'px';
+    setTimeout(()=>dm.classList.add('ready'), reduce ? 0 : 230);
+  }));
+}
+function closeDeal(instant){
+  const dm = document.getElementById('dm'); if(!dm) return;
+  const id = dealOpenId; dealOpenId = null; document.body.style.overflow = '';
+  const root = document.getElementById('dealRoot');
+  const show = ()=>{ const el = document.querySelector('.card[data-drag-id="'+id+'"]'); if(el) el.style.visibility = ''; };
+  if(instant === true){ root.innerHTML = ''; show(); return; }
+  const back = document.getElementById('dmBack'), from = cardRectOf(id);
+  dm.classList.remove('ready','open'); if(back) back.classList.remove('on');
+  if(from){ dm.style.left = from.left+'px'; dm.style.top = from.top+'px'; dm.style.width = from.width+'px'; dm.style.height = from.height+'px'; }
+  else { dm.style.transition = 'opacity .25s'; dm.style.opacity = '0'; }
+  setTimeout(()=>{ root.innerHTML = ''; show(); }, 440);
+}
+document.addEventListener('keydown', e=>{ if(e.key === 'Escape' && dealOpenId) closeDeal(); });
+function dealRefresh(){
+  const p = projects.find(x=>x.id===dealOpenId), inn = document.getElementById('dmIn'); if(!p || !inn) return;
+  const dm = document.getElementById('dm'), top = (dm.querySelector('.dm-main')||{}).scrollTop || 0;
+  inn.innerHTML = dealHTML(p);
+  const m = dm.querySelector('.dm-main'); if(m) m.scrollTop = top;
+  const el = document.querySelector('.card[data-drag-id="'+dealOpenId+'"]'); if(el) el.style.visibility = 'hidden';
+}
+async function dealMove(stageId){ if(!dealOpenId) return; await moveCardToStage(dealOpenId, stageId); dealRefresh(); }
+async function dealReassign(nombre){
+  const p = projects.find(x=>x.id===dealOpenId); if(!p || p.asignadoA === nombre) return;
+  p.asignadoA = nombre;
+  if(nombre){
+    p.activityLog = (p.activityLog||[]).concat({ at:new Date().toISOString(), by:currentUser, note:`Reasignó a ${nombre}` });
+    logAudit('Editó tarjeta', `${p.client} — Reasignó a ${nombre}`);
+  }
+  await saveToServer(); render(); dealRefresh();
+}
+function dealEdit(){ const id = dealOpenId; closeDeal(true); openSheet(id); }
+function dealDelete(){ const id = dealOpenId; closeDeal(true); currentId = id; deleteCard(); }
+function dealToast(t){ const el = document.getElementById('dmToast'); if(!el) return; el.textContent = t; el.classList.add('on'); setTimeout(()=>el.classList.remove('on'), 1800); }
+function dealCopy(){
+  const p = projects.find(x=>x.id===dealOpenId); if(!p) return;
+  const text = [p.client, 'Etapa: '+stageLabelOf(p.stage)+(p.risk ? ' · Riesgo: '+p.risk : ''), p.asignadoA ? 'Asignado a: '+p.asignadoA : '',
+    (p.products||[]).length ? 'Producto: '+p.products.join(', ')+(p.modalidad ? ' ('+p.modalidad+')' : '') : '',
+    p.tipoCompromiso ? 'Compromiso: '+p.tipoCompromiso+(p.contratacion ? ' · '+p.contratacion : '') : '', p.modulos ? 'Módulos: '+p.modulos : '',
+    p.valor ? 'Valor estimado: '+p.valor : '', p.desc, 'Próximo paso: '+(p.next || 'sin definir'), p.notes ? 'Notas: '+p.notes : ''].filter(Boolean).join('\n');
+  (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(()=>dealToast('Resumen copiado'), ()=>dealToast('No se pudo copiar'));
 }
 
 document.getElementById('search').addEventListener('input', render);
