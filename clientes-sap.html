@@ -10,30 +10,32 @@
 <link rel="icon" type="image/png" sizes="16x16" href="/assets/icons/favicon-16.png">
 <title>Clientes SAP · Customer 360 · SEIDOR México</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#F7F8FA;--card:#fff;--ink:#0F172A;--ink2:#334155;--mu:#64748B;--line:#E6E9EF;--line2:#F0F2F6;--ac:#1E5BB8;--ac-l:#EAF1FB;--green:#15803D;--green-l:#E7F5EC;--amber:#B45309;--amber-l:#FDF1DC;--red:#B91C1C;--red-l:#FCE9E9}
+:root{--navy:#0A1226;--navy2:#0E1E3F;--bg:#F4F8FC;--card:#fff;--ink:#16223A;--ink2:#3B4A63;--mu:#5E6B82;--line:#DDE6F0;--line2:#EEF3F9;--ac:#1E5BB8;--cy:#33B4DD;--cyl:#6FD3F0;--ac-l:#E8F0FB;--green:#1F8A4C;--green-l:#E3F4EA;--amber:#B7791F;--amber-l:#FCF1D8;--red:#B23A3A;--red-l:#FBE7E7;--shadow:0 1px 2px rgba(14,30,63,.05),0 8px 24px rgba(14,30,63,.06)}
 *{box-sizing:border-box}
-body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg);font-feature-settings:"tnum" 1,"cv11" 1;-webkit-font-smoothing:antialiased}
-main.cs{max-width:1360px;margin:0 auto;padding:32px 32px 72px}
-.top{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;margin-bottom:22px}
-.top h1{margin:0;font-size:26px;font-weight:650;letter-spacing:-.4px}
-.top p{margin:4px 0 0;color:var(--mu);font-size:14px}
-.btn{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font:500 13px Inter,sans-serif;cursor:pointer;transition:border-color .15s,background .15s}
+body{margin:0;font-family:Poppins,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased}
+header.band{background:radial-gradient(circle at 85% -10%,var(--ac) 0%,var(--navy2) 45%,var(--navy) 100%);color:#fff;padding:26px 32px;display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
+header.band h1{margin:0 0 4px;font-size:22px;font-weight:700} header.band p{margin:0;color:var(--cyl);font-size:13px}
+.band-r{display:flex;align-items:center;gap:18px} .band-r img{height:22px;opacity:.9}
+header.band .btn{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.35);color:#fff} header.band .btn:hover{background:rgba(255,255,255,.2)}
+main.cs{max-width:1360px;margin:0 auto;padding:28px 32px 72px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font:500 13px Poppins,sans-serif;cursor:pointer;transition:border-color .15s,background .15s}
 .btn:hover{border-color:#C5CDDA;background:#FAFBFC}
 input[type=file]{display:none}
 .tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin:0 0 26px;overflow-x:auto}
-.tab{padding:11px 16px;font:500 14px Inter,sans-serif;color:var(--mu);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap;text-decoration:none}
-.tab:hover{color:var(--ink)} .tab.on{color:var(--ac);border-color:var(--ac);font-weight:600}
+.tab{padding:11px 16px;font:500 14px Poppins,sans-serif;color:var(--mu);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap;text-decoration:none}
+.tab:hover{color:var(--ink)} .tab.on{color:var(--navy2);border-color:var(--cy);font-weight:600}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:14px;margin-bottom:22px}
-.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:6px;min-width:0;transition:border-color .15s,box-shadow .15s}
-.kpi.go{cursor:pointer} .kpi.go:hover{border-color:#B9C6DA;box-shadow:0 4px 14px rgba(15,23,42,.06)}
+.kpi{position:relative;overflow:hidden;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px 16px 24px;display:flex;flex-direction:column;gap:6px;min-width:0;box-shadow:var(--shadow);transition:border-color .15s,box-shadow .15s}
+.kpi:before{content:'';position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--ac)} .kpi.t-am:before{background:#D8A63A} .kpi.t-re:before{background:var(--red)}
+.kpi.go{cursor:pointer} .kpi.go:hover{border-color:#B9C9DD;box-shadow:0 10px 28px rgba(14,30,63,.12)}
 .tb td.d,.tb td.n{white-space:nowrap}
 .kpi-l{font-size:13px;color:var(--mu);font-weight:500}
-.kpi-v{font-size:24px;font-weight:650;letter-spacing:-.6px;line-height:1.1;white-space:nowrap}
+.kpi-v{font-size:24px;font-weight:700;color:var(--navy2);letter-spacing:-.6px;line-height:1.1;white-space:nowrap}
 .kpi-s{font-size:12.5px;color:var(--mu);line-height:1.4}
-.kpi.t-am .kpi-v{color:var(--amber)} .kpi.t-re .kpi-v{color:var(--red)}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 24px;margin-bottom:18px;min-width:0}
+.kpi.t-am .kpi-v{color:#9A6A12} .kpi.t-re .kpi-v{color:var(--red)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:22px 24px;margin-bottom:18px;min-width:0}
 .card-h{margin-bottom:16px} .card-h h3{margin:0;font-size:16px;font-weight:600;letter-spacing:-.2px} .card-h p{margin:4px 0 0;font-size:13px;color:var(--mu)}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(460px,1fr));gap:18px} .grid2>.card{margin-bottom:0}
 .ch{position:relative;height:260px} .ch.tall{height:300px}
@@ -42,10 +44,10 @@ input[type=file]{display:none}
 .spinner{display:inline-block;width:14px;height:14px;border:2px solid var(--line);border-top-color:var(--ac);border-radius:50%;animation:spin .8s linear infinite;margin-right:8px;vertical-align:-2px}
 @keyframes spin{to{transform:rotate(360deg)}}
 .cs-bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
-.cs-bar input[type=text],.cs-bar select,.cs-sel{padding:9px 12px;border:1px solid var(--line);border-radius:10px;font:400 13.5px Inter,sans-serif;background:#fff;color:var(--ink);outline:none}
+.cs-bar input[type=text],.cs-bar select,.cs-sel{padding:9px 12px;border:1px solid var(--line);border-radius:10px;font:400 13.5px Poppins,sans-serif;background:#fff;color:var(--ink);outline:none}
 .cs-bar input[type=text]{min-width:280px} .cs-bar input:focus,.cs-bar select:focus,.cs-sel:focus{border-color:var(--ac);box-shadow:0 0 0 3px var(--ac-l)}
 .cs-bar label{font-size:13px;color:var(--mu);display:flex;gap:6px;align-items:center}
-.cs-bar button{padding:7px 12px;border:1px solid var(--line);border-radius:9px;background:#fff;font:500 12.5px Inter,sans-serif;color:var(--ink2);cursor:pointer} .cs-bar button:hover{border-color:#C5CDDA}
+.cs-bar button{padding:7px 12px;border:1px solid var(--line);border-radius:9px;background:#fff;font:500 12.5px Poppins,sans-serif;color:var(--ink2);cursor:pointer} .cs-bar button:hover{border-color:#C5CDDA}
 .cs-cnt{font-size:13px;color:var(--mu);margin-right:auto}
 .tw{overflow:auto;max-height:70vh;border:1px solid var(--line);border-radius:12px;background:#fff}
 .card .tw{border:0;border-radius:0;margin:0 -4px}
@@ -71,8 +73,8 @@ a.lk{color:var(--ac);font-weight:500;cursor:pointer;text-decoration:none} a.lk:h
 .c3-head h2{margin:0;font-size:28px;font-weight:650;letter-spacing:-.5px}
 .c3-meta{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0 22px}
 .cs-sub{display:flex;gap:2px;border-bottom:1px solid var(--line);margin:6px 0 22px;overflow-x:auto}
-.cs-sub button{background:none;border:0;padding:11px 14px;font:500 14px Inter,sans-serif;cursor:pointer;color:var(--mu);border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap}
-.cs-sub button:hover{color:var(--ink)} .cs-sub button.on{color:var(--ac);border-color:var(--ac);font-weight:600}
+.cs-sub button{background:none;border:0;padding:11px 14px;font:500 14px Poppins,sans-serif;cursor:pointer;color:var(--mu);border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap}
+.cs-sub button:hover{color:var(--ink)} .cs-sub button.on{color:var(--navy2);border-color:var(--cy);font-weight:600}
 details.cd{background:#fff;border:1px solid var(--line);border-radius:12px;margin-bottom:10px}
 details.cd>summary{padding:14px 18px;cursor:pointer;font-weight:500;color:var(--ink);font-size:14px;list-style:none;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 details.cd>summary::-webkit-details-marker{display:none} details.cd>summary:before{content:"▸";color:var(--mu);font-size:11px} details.cd[open]>summary:before{content:"▾"}
@@ -80,13 +82,27 @@ details.cd>div{padding:0 18px 16px}
 .tl{list-style:none;margin:0;padding:0} .tl li{display:flex;gap:14px;padding:12px 0;border-bottom:1px solid var(--line2);align-items:flex-start} .tl li:last-child{border:0}
 .tl .d{min-width:104px;font-weight:600;font-size:13.5px} .tl .d small{display:block;font-weight:400;color:var(--mu);font-size:12px}
 .dot{width:8px;height:8px;border-radius:50%;margin-top:6px;flex:none;background:var(--ac)} .dot.wa{background:#D97706} .dot.er{background:#DC2626} .dot.ok{background:#16A34A} .dot.n{background:#94A3B8}
-#pnl{position:fixed;top:0;right:0;bottom:0;width:min(440px,100vw);background:#fff;border-left:1px solid var(--line);box-shadow:-18px 0 50px rgba(15,23,42,.12);z-index:99990;display:flex;flex-direction:column;transform:translateX(105%);transition:transform .22s ease}
+#pnl{font-family:Poppins,sans-serif;position:fixed;top:0;right:0;bottom:0;width:min(440px,100vw);background:#fff;border-left:1px solid var(--line);box-shadow:-18px 0 50px rgba(15,23,42,.12);z-index:99990;display:flex;flex-direction:column;transform:translateX(105%);transition:transform .22s ease}
 #pnl.open{transform:none}
 .pnl-h{display:flex;justify-content:space-between;gap:12px;padding:22px 22px 16px;border-bottom:1px solid var(--line)} .pnl-h h3{margin:0;font-size:17px;font-weight:600} .pnl-h p{margin:3px 0 0;font-size:13px;color:var(--mu)}
 .pnl-h button{border:0;background:none;font-size:16px;color:var(--mu);cursor:pointer;height:28px;width:28px;border-radius:8px} .pnl-h button:hover{background:#F1F5F9}
 .pnl-b{overflow:auto;padding:8px 10px 24px}
 .pi{display:flex;justify-content:space-between;gap:12px;padding:12px;border-radius:10px;cursor:pointer;align-items:flex-start} .pi:hover{background:#F5F8FC}
 .pi b{display:block;font-size:14px;font-weight:600;color:var(--ink)} .pi small{display:block;font-size:12.5px;color:var(--mu);margin-top:2px} .pi em{font-style:normal;font-size:13px;font-weight:600;white-space:nowrap;color:var(--ink2)}
+.rk{display:flex;flex-direction:column;gap:2px}
+.rk a{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:12px;align-items:center;padding:9px 10px;border-radius:12px;cursor:pointer;transition:background .15s}
+.rk a:hover{background:#F2F7FD}
+.rk .av{width:30px;height:30px;border-radius:9px;background:var(--ac-l);color:var(--ac);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600}
+.rk.re .av{background:var(--red-l);color:var(--red)}
+.rk .nm{font-size:13.5px;font-weight:500;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rk .tr{height:6px;border-radius:99px;background:var(--line2);margin-top:6px;overflow:hidden}
+.rk .tr i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--ac),var(--cy));transition:width .5s ease}
+.rk.re .tr i{background:linear-gradient(90deg,#B23A3A,#E58A8A)}
+.rk .vl{font-size:13px;font-weight:600;color:var(--navy2);white-space:nowrap}
+.sg{display:flex;height:14px;border-radius:99px;overflow:hidden;gap:3px;margin:6px 0 18px}
+.sg i{display:block;height:100%;cursor:pointer;transition:opacity .15s,transform .15s} .sg i:hover{opacity:.8}
+.lg a{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;cursor:pointer;font-size:13.5px} .lg a:hover{background:#F2F7FD}
+.lg .sw{width:10px;height:10px;border-radius:3px;flex:none} .lg .t{flex:1;color:var(--ink)} .lg .n{font-weight:600;color:var(--navy2)} .lg .p{color:var(--mu);font-size:12.5px;width:44px;text-align:right}
 @media (prefers-reduced-motion:reduce){#pnl{transition:none}}
 @media (max-width:640px){main.cs{padding:20px 16px 60px}.grid2{grid-template-columns:1fr}}
 </style>
@@ -118,12 +134,11 @@ details.cd>div{padding:0 18px 16px}
 </script>
 
 <script src="/nav.js?v=5"></script>
+<header class="band">
+  <div><h1>Clientes SAP · Customer 360</h1><p id="fechaBadge">Cargando…</p></div>
+  <div class="band-r"><label class="btn" for="fileInput" id="upLbl" style="display:none">Cargar extracción</label><input type="file" id="fileInput" accept=".json" onchange="subir(this.files[0], this)"></div>
+</header>
 <main class="cs">
-  <div class="top">
-    <div><h1>Clientes SAP</h1><p id="fechaBadge">Cargando…</p></div>
-    <label class="btn" for="fileInput" id="upLbl" style="display:none">Cargar extracción</label>
-    <input type="file" id="fileInput" accept=".json" onchange="subir(this.files[0], this)">
-  </div>
   <div id="content"><div class="loading"><span class="spinner"></span>Cargando…</div></div>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
@@ -246,36 +261,39 @@ V.res=()=>{
   const cnt=(a,f)=>{const m={};a.forEach(x=>{const k=f(x)||'Sin dato';m[k]=(m[k]||0)+1});return Object.entries(m).sort((a,b)=>b[1]-a[1])};
   const tipo=cnt(CL,c=>c.tipo),sg=cnt(CL.filter(c=>c.cc.length),c=>c.seg);
   $('#main').innerHTML=`<div class="kpis">
-   ${WK.kpi({label:'Clientes',value:CL.length,sub:`${T('Cloud')} cloud · ${T('On-Premise')} on-premise · ${T('Mixto')} ambos`,go:"show('cli')"})}
-   ${WK.kpi({label:'Contratos activos',value:cc.length+co.length,sub:`${cc.length} cloud · ${co.length} on-premise`,go:"show('con')"})}
+   ${WK.kpi({label:'Clientes',value:CL.length,sub:`${T('Cloud')} cloud · ${T('On-Premise')} on-prem · ${T('Mixto')} ambos`,go:"show('cli')"})}
+   ${WK.kpi({label:'Contratos activos',value:cc.length+co.length,sub:`${cc.length} cloud · ${co.length} on-prem`,go:"show('con')"})}
    ${WK.kpi({label:'Cuota anual cloud',value:'US$ '+mm(usd),sub:'Materiales vigentes en USD',go:"show('cli')"})}
    ${WK.kpi({label:'Mantenimiento on-prem',value:'US$ '+mm(mant),sub:'Cuota anual en USD',go:"show('ren')"})}
    ${WK.kpi({label:'Vencen en 90 días',value:venc90.length,sub:'Contratos cloud',tono:venc90.length?'am':'',go:'v90()'})}
    ${WK.kpi({label:'Métricas en sobreuso',value:sob,sub:'Medido sobre lo suscrito',tono:sob?'re':'',go:"irLista('cns',{uso:'o'})"})}</div>
-   <section class="card hero"><div class="card-h"><h3>Próximos 12 meses</h3><p>Contratos cloud que vencen y renovaciones en forecast. Haz clic en un mes para ver los clientes.</p></div><div class="ch tall"><canvas id="cm"></canvas></div></section>
+   <section class="card hero"><div class="card-h"><h3>Próximos 12 meses</h3><p>Contratos cloud que vencen (barras) y renovaciones en forecast (línea). Clic en un mes para ver los clientes.</p></div><div class="ch tall"><canvas id="cm"></canvas></div></section>
    <div class="grid2">
-    <section class="card"><div class="card-h"><h3>Mayores cuotas anuales cloud</h3><p>USD · clic para abrir el cliente</p></div><div class="ch" style="height:330px"><canvas id="ct"></canvas></div></section>
-    <section class="card"><div class="card-h"><h3>Clientes con más sobreuso</h3><p>Métricas medidas sobre lo suscrito · clic para ver el consumo</p></div><div class="ch" style="height:330px">${riesgo.length?'<canvas id="cs"></canvas>':'<div class="empty">Sin sobreuso.</div>'}</div></section>
-    <section class="card"><div class="card-h"><h3>Clientes por tipo</h3><p>Clic para filtrar la lista</p></div><div class="ch"><canvas id="c1"></canvas></div></section>
-    <section class="card"><div class="card-h"><h3>Clientes cloud por segmento</h3><p>Clic para filtrar la lista</p></div><div class="ch"><canvas id="c2"></canvas></div></section>
+    <section class="card"><div class="card-h"><h3>Mayores cuotas anuales cloud</h3><p>USD · clic para abrir el cliente</p></div><div class="rk" id="rk1"></div></section>
+    <section class="card"><div class="card-h"><h3>Clientes con más sobreuso</h3><p>Métricas medidas sobre lo suscrito · clic para ver el consumo</p></div><div class="rk re" id="rk2"></div></section>
+    <section class="card"><div class="card-h"><h3>Clientes por tipo</h3><p>Clic para filtrar la lista</p></div><div id="sg1"></div></section>
+    <section class="card"><div class="card-h"><h3>Clientes cloud por segmento</h3><p>Clic para filtrar la lista</p></div><div id="sg2"></div></section>
    </div>`;
-  Chart.defaults.font.family='Inter,system-ui,sans-serif';Chart.defaults.font.size=12;Chart.defaults.color='#64748B';
-  const grid={color:'#EEF1F6',drawBorder:false},tip={backgroundColor:'#0F172A',padding:10,cornerRadius:8,displayColors:false,titleFont:{weight:600}};
-  const C=(id,cfg)=>{const c=new Chart(document.getElementById(id),cfg);charts.push(c);const el=document.getElementById(id);return c};
-  const pointer=(id)=>{const el=document.getElementById(id);if(el)el.style.cursor='pointer'};
+  Chart.defaults.font.family='Poppins,sans-serif';Chart.defaults.font.size=12;Chart.defaults.color='#5E6B82';
+  const ini=n=>n.replace(/[^A-Za-zÁÉÍÓÚÑáéíóúñ ]/g,'').split(' ').filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase();
+  const rank=(id,arr,val,fmtv,fn)=>{const mx=Math.max(...arr.map(val))||1;$(id).innerHTML=arr.map((c,i)=>`<a data-i="${i}"><span class="av">${esc(ini(c.nombre))}</span><span style="min-width:0"><div class="nm" title="${esc(c.nombre)}">${esc(c.nombre)}</div><div class="tr"><i style="width:${Math.max(3,val(c)/mx*100)}%"></i></div></span><span class="vl">${fmtv(c)}</span></a>`).join('');$(id).querySelectorAll('a').forEach(a=>a.onclick=()=>fn(arr[+a.dataset.i]))};
+  rank('#rk1',top,c=>c.usd,c=>'US$ '+fm(c.usd),c=>go360(c.id));
+  if(riesgo.length)rank('#rk2',riesgo,c=>c.sob,c=>c.sob+' métricas',c=>go360(c.id,'cns'));else $('#rk2').innerHTML='<div class="empty">Sin sobreuso.</div>';
+  const pal=['#1E5BB8','#33B4DD','#0E1E3F','#8FA6C4','#C5D3E6'];
+  const seg=(id,data,key)=>{const tot=data.reduce((a,d)=>a+d[1],0);$(id).innerHTML='<div class="sg">'+data.map((d,i)=>`<i data-i="${i}" title="${esc(d[0])}: ${d[1]}" style="width:${d[1]/tot*100}%;background:${pal[i%pal.length]}"></i>`).join('')+'</div><div class="lg">'+data.map((d,i)=>`<a data-i="${i}"><span class="sw" style="background:${pal[i%pal.length]}"></span><span class="t">${esc(d[0])}</span><span class="n">${d[1]}</span><span class="p">${Math.round(d[1]/tot*100)}%</span></a>`).join('')+'</div>';
+    $(id).querySelectorAll('[data-i]').forEach(e=>e.onclick=()=>{const f={};f[key]=data[+e.dataset.i][0];irLista('cli',f)})};
+  seg('#sg1',tipo,'tipo');seg('#sg2',sg,'seg');
   const itemsV=i=>venc[i].map(o=>({id:o.c.id,sub:'ren',t:o.c.nombre,s:'Contrato '+o.x.id+' · vence '+fd(o.x.fin),r:o.x.fee?fm(o.x.fee,o.x.mon):''}));
   const itemsR=i=>ren[i].map(o=>({id:o.c.id,sub:'ren',t:o.c.nombre,s:'Renovación '+o.r.opp+' · '+(o.r.estatus||''),r:fm(o.r.acv,o.r.mon)}));
-  C('cm',{type:'bar',data:{labels:meses.map(m=>m.l),datasets:[{label:'Contratos que vencen',data:venc.map(v=>v.length),backgroundColor:'#1E5BB8',borderRadius:6,maxBarThickness:34,yAxisID:'y'},{label:'Renovaciones en forecast',data:ren.map(v=>v.length),backgroundColor:'#9CC3F0',borderRadius:6,maxBarThickness:34,yAxisID:'y'}]},
-   options:{maintainAspectRatio:false,onClick:(e,a)=>{if(!a.length)return;const i=a[0].index,ds=a[0].datasetIndex;panel((ds?'Renovaciones en forecast · ':'Contratos que vencen · ')+meses[i].l,(ds?ren[i].length:venc[i].length)+' registros',ds?itemsR(i):itemsV(i))},
-   onHover:(e,a)=>{e.native.target.style.cursor=a.length?'pointer':'default'},plugins:{legend:{position:'top',align:'end',labels:{usePointStyle:true,pointStyle:'rectRounded',boxWidth:8}},tooltip:{...tip,callbacks:{label:c=>c.dataset.label+': '+c.parsed.y}}},scales:{x:{grid:{display:false}},y:{beginAtZero:true,grid,ticks:{precision:0}}}}});
-  C('ct',{type:'bar',data:{labels:top.map(c=>c.nombre.length>28?c.nombre.slice(0,27)+'…':c.nombre),datasets:[{data:top.map(c=>Math.round(c.usd)),backgroundColor:'#1E5BB8',borderRadius:5,barThickness:16}]},
-   options:{indexAxis:'y',maintainAspectRatio:false,onClick:(e,a)=>{if(a.length)go360(top[a[0].index].id)},onHover:(e,a)=>{e.native.target.style.cursor=a.length?'pointer':'default'},plugins:{legend:{display:false},tooltip:{...tip,callbacks:{title:i=>top[i[0].dataIndex].nombre,label:c=>'US$ '+fm(c.parsed.x)}}},scales:{x:{grid,ticks:{callback:v=>mm(v)}},y:{grid:{display:false}}}}});
-  if(riesgo.length)C('cs',{type:'bar',data:{labels:riesgo.map(c=>c.nombre.length>28?c.nombre.slice(0,27)+'…':c.nombre),datasets:[{data:riesgo.map(c=>c.sob),backgroundColor:'#C2410C',borderRadius:5,barThickness:16}]},
-   options:{indexAxis:'y',maintainAspectRatio:false,onClick:(e,a)=>{if(a.length)go360(riesgo[a[0].index].id,'cns')},onHover:(e,a)=>{e.native.target.style.cursor=a.length?'pointer':'default'},plugins:{legend:{display:false},tooltip:{...tip,callbacks:{title:i=>riesgo[i[0].dataIndex].nombre,label:c=>c.parsed.x+' métricas en sobreuso'}}},scales:{x:{grid,ticks:{precision:0}},y:{grid:{display:false}}}}});
-  const pal=['#1E5BB8','#33B4DD','#94A3B8','#0F172A','#7C9CCB'];
-  const dn=(id,data,key)=>C(id,{type:'doughnut',data:{labels:data.map(d=>d[0]),datasets:[{data:data.map(d=>d[1]),backgroundColor:pal,borderWidth:2,borderColor:'#fff'}]},
-   options:{maintainAspectRatio:false,cutout:'66%',onClick:(e,a)=>{if(a.length){const f={};f[key]=data[a[0].index][0];irLista('cli',f)}},onHover:(e,a)=>{e.native.target.style.cursor=a.length?'pointer':'default'},plugins:{legend:{position:'right',labels:{usePointStyle:true,pointStyle:'circle',boxWidth:8,padding:14}},tooltip:{...tip,callbacks:{label:c=>c.label+': '+c.parsed+' clientes'}}}}});
-  dn('c1',tipo,'tipo');dn('c2',sg,'seg');
+  const cx=document.getElementById('cm').getContext('2d');const g1=cx.createLinearGradient(0,0,0,300);g1.addColorStop(0,'#1E5BB8');g1.addColorStop(1,'#6FA3E6');
+  const g2=cx.createLinearGradient(0,0,0,300);g2.addColorStop(0,'rgba(51,180,221,.28)');g2.addColorStop(1,'rgba(51,180,221,0)');
+  const cm=new Chart(cx,{data:{labels:meses.map(m=>m.l),datasets:[
+   {type:'line',label:'Renovaciones en forecast',data:ren.map(v=>v.length),borderColor:'#33B4DD',backgroundColor:g2,fill:true,tension:.4,borderWidth:3,pointRadius:4,pointHoverRadius:6,pointBackgroundColor:'#fff',pointBorderColor:'#33B4DD',pointBorderWidth:2,order:1},
+   {type:'bar',label:'Contratos que vencen',data:venc.map(v=>v.length),backgroundColor:g1,borderRadius:{topLeft:10,topRight:10},borderSkipped:false,maxBarThickness:38,order:2}]},
+   options:{maintainAspectRatio:false,interaction:{mode:'index',intersect:false},onClick:(e,a,ch)=>{const p=ch.getElementsAtEventForMode(e.native,'index',{intersect:false},true);if(!p.length)return;const i=p[0].index;const ds=a.length?a[0].datasetIndex:0;panel((ds===0?'Renovaciones en forecast · ':'Contratos que vencen · ')+meses[i].l,(ds===0?ren[i].length:venc[i].length)+' registros',ds===0?itemsR(i):itemsV(i))},
+   onHover:(e,a)=>{e.native.target.style.cursor=a.length?'pointer':'default'},
+   plugins:{legend:{position:'top',align:'end',labels:{usePointStyle:true,pointStyle:'circle',boxWidth:8,padding:18}},tooltip:{backgroundColor:'#0A1226',padding:12,cornerRadius:10,titleFont:{weight:600},boxPadding:6,usePointStyle:true}},
+   scales:{x:{grid:{display:false},border:{display:false}},y:{beginAtZero:true,border:{display:false},grid:{color:'#EAF0F7',borderDash:[3,4]},ticks:{precision:0,padding:8}}}}});charts.push(cm);
   window.v90=()=>panel('Vencen en 90 días',venc90.length+' contratos cloud',venc90.sort((a,b)=>a.x.fin>b.x.fin?1:-1).map(o=>({id:o.c.id,sub:'ren',t:o.c.nombre,s:'Contrato '+o.x.id+' · vence '+fd(o.x.fin)+' ('+dd(o.x.fin)+' d)',r:o.x.fee?fm(o.x.fee,o.x.mon):''})));
 };
 V.cli=()=>{
