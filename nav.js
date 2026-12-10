@@ -29,7 +29,6 @@
       ['/precios.html','Lista de Precios'],
       ['/ficha.html','Ficha del Cliente'],
       ['/prospecto.html','Investigación de Prospecto'],
-      ['/alta-estimacion.html','Alta de Estimación (AMS / Proyecto)'],
       ['/alta.html','Generador de Formato de Alta'],
       ['/metricas-sap.html','Explicador de Métricas SAP'],
       ['/kyc.html','Formularios KYC / Diligencia Debida'],
@@ -38,6 +37,7 @@
       ['/simulador-margen.html','Simulador de Margen']
     ]},
     { id:'presales', titulo:'Presales', icono:'target', items:[
+      ['/alta-estimacion.html','Alta de Estimación (AMS / Proyecto)'],
       ['/pipeline.html','CRM PresalesMX'],
       ['/documentos.html','Documentos de Apoyo'],
       ['/kpis.html','Tablero de Control'],

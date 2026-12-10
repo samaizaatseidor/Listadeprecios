@@ -784,6 +784,16 @@ function fcsLimpiar(b){
     deals
   };
 }
+const ALTAS_AES = [ // AEs para "Responsable de la propuesta" en las altas (correo = el que usa el portal)
+  { nombre:'Fernanda Richards',   email:'fernanda.richards@seidor.com' },
+  { nombre:'Manuel Apón',         email:'manuel.apon@seidor.com' },
+  { nombre:'Natalia Ossa',        email:'natalia.ossa@seidor.com' },
+  { nombre:'Estefanía Muñóz',     email:'estefania.munoz@seidor.com' },
+  { nombre:'Freda Juárez',        email:'freda.juarez@seidor.com' },
+  { nombre:'Fernanda Villagómez', email:'fernanda.villagomez@seidor.com' },
+  { nombre:'Josselyn González',   email:'josselyn.gonzalez@seidor.com' },
+  { nombre:'Carolina Romei',      email:'carolina.romei@seidor.com' },
+];
 async function fcsConfig(env){
   const raw = await env.PM_KV.get('fcs_config');
   const guardado = raw ? JSON.parse(raw) : {};
@@ -1861,12 +1871,13 @@ ${texto && String(texto).trim() ? 'MÉTRICAS A EXPLICAR (una por línea o separa
         if (!raw) return new Response(JSON.stringify({ ok:false, error:'No existe una alta con ese ID.' }), { status:404, headers: jh });
         return new Response(raw, { headers: jh });
       }
-      if (url.searchParams.get('aes')) { const fc = await fcsConfig(env); return new Response(JSON.stringify({ aes: fc.aes.map(a => a.nombre) }), { headers: jh }); }
+      if (url.searchParams.get('aes')) return new Response(JSON.stringify({ aes: ALTAS_AES.map(a => a.nombre) }), { headers: jh });
       const idx = await env.PM_KV.get('altas_idx');
       let lista = idx ? JSON.parse(idx) : [];
       const deal = url.searchParams.get('deal');
       if (deal) lista = lista.filter(a => a.deal === deal);
-      return new Response(JSON.stringify({ altas: lista.slice().reverse() }), { headers: jh });
+      const yo = (request.headers.get('Cf-Access-Authenticated-User-Email') || '').toLowerCase();
+      return new Response(JSON.stringify({ altas: lista.slice().reverse(), yo, admin: esAdmin(yo, await getRolesConfig(env)) }), { headers: jh });
     }
 
     if (url.pathname === '/api/altas' && request.method === 'POST') {
@@ -1903,9 +1914,8 @@ ${texto && String(texto).trim() ? 'MÉTRICAS A EXPLICAR (una por línea o separa
               const prods = p.products || [];
               const sol = prods.includes('S/4HANA') ? ('S4 ' + (['Public','Private'].includes(p.modalidad) ? p.modalidad : '')).trim() : (prods[0] || '');
               datos0.proyecto = tipo === 'ams' ? (cl.toUpperCase() + ' AMS') : (cl + (sol ? ' ' + sol : ''));
-              const fc = await fcsConfig(env);
               const quien = ((p.activityLog || [])[0] || {}).by || '';
-              const ae = fc.aes.find(x => x.email && String(quien).toLowerCase() === x.email);
+              const ae = ALTAS_AES.find(x => String(quien).toLowerCase() === x.email);
               if (ae) datos0.responsable = ae.nombre;
             }
           } catch (e) {}
@@ -1920,6 +1930,19 @@ ${texto && String(texto).trim() ? 'MÉTRICAS A EXPLICAR (una por línea o separa
       const raw = await env.PM_KV.get('alta:' + id);
       if (!raw) return new Response(JSON.stringify({ ok:false, error:'No existe una alta con ese ID.' }), { status:404, headers: jh });
       const actual = JSON.parse(raw);
+      if (body.accion === 'borrar') {
+        // Seguridad: solo Admin o quien la creó, y hay que escribir el ID exacto. Se archiva (no se pierde) por si hay que recuperarla.
+        const cfgR = await getRolesConfig(env);
+        const elMail = email.toLowerCase();
+        if (!esAdmin(elMail, cfgR) && String(actual.creadoPor || '').toLowerCase() !== elMail)
+          return new Response(JSON.stringify({ ok:false, error:'Solo un Admin o quien creó el alta puede borrarla.' }), { status:403, headers: jh });
+        if (String(body.confirmar || '').trim().toUpperCase() !== id)
+          return new Response(JSON.stringify({ ok:false, error:'Para borrar tienes que escribir el ID exacto del alta.' }), { status:400, headers: jh });
+        await env.PM_KV.put('alta_borrada:' + id, JSON.stringify(Object.assign({}, actual, { borradaPor: email, borradaEn: ahora })));
+        await env.PM_KV.delete('alta:' + id);
+        await env.PM_KV.put('altas_idx', JSON.stringify(idx.filter(x => x.id !== id)));
+        return new Response(JSON.stringify({ ok:true, borrada:id }), { headers: jh });
+      }
       if (Number(body.v) !== Number(actual.v)) {
         return new Response(JSON.stringify({ ok:false, conflicto:true, error:'Alguien más guardó esta alta mientras la editabas. Recarga para ver sus cambios.' }), { status:409, headers: jh });
       }

@@ -6,7 +6,7 @@
 <title>Alta de estimación · SEIDOR México</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-<style>
+<style>.row-a .del{border:0;background:none;cursor:pointer;font-size:16px;opacity:.5;padding:4px 8px;border-radius:8px}.row-a .del:hover{opacity:1;background:#fee2e2}
   :root{
     --navy:#0A1226; --navy2:#0E1E3F; --blue:#1E5BB8;
     --cyan:#33B4DD; --cyan-l:#6FD3F0;
@@ -121,7 +121,7 @@
 })();
 </script>
 
-<script src="/nav.js?v=4"></script>
+<script src="/nav.js?v=5"></script>
 
 <header>
   <h1 id="h1">Alta de estimación</h1>
@@ -202,11 +202,25 @@ async function iniciar(){
   try{ AES=(await jget('/api/altas?aes=1')).aes||[]; }catch(e){ AES=[]; }
   if(ID) return abrir(); return lista();
 }
+// ---------- Borrar alta (doble seguridad: escribir el ID) ----------
+let ME='', ADM=false;
+function puedeBorrar(x){ return !ro() && (ADM || window.ES_ADMIN || (ME && String(x.creadoPor||'').toLowerCase()===ME)); }
+function pedirBorrar(id){
+  const m=document.createElement('div'); m.id='delm'; m.style.cssText='position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px';
+  m.innerHTML=`<div style="background:#fff;border-radius:14px;max-width:440px;width:100%;padding:24px;box-shadow:0 20px 50px rgba(0,0,0,.3)"><h3 style="margin:0 0 8px;font-size:18px">¿Borrar el alta ${esc(id)}?</h3><p style="font-size:13.5px;color:#475569;margin:0 0 14px">Desaparece de la lista. Para confirmar, escribe el ID exacto:</p><input class="in" id="delid" placeholder="${esc(id)}" autocomplete="off" oninput="document.getElementById('delok').disabled=this.value.trim().toUpperCase()!=='${esc(id)}'"><div style="display:flex;gap:10px;justify-content:flex-end;margin-top:16px"><button class="btn" onclick="document.getElementById('delm').remove()">Cancelar</button><button class="btn" id="delok" disabled style="background:#dc2626;color:#fff" onclick="borrar('${esc(id)}')">Borrar definitivamente</button></div></div>`;
+  document.body.appendChild(m); document.getElementById('delid').focus();
+}
+async function borrar(id){
+  const c=document.getElementById('delid').value;
+  const r=await fetch('/api/altas',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({accion:'borrar',id,confirmar:c})});
+  const d=await r.json().catch(()=>({})); document.getElementById('delm').remove();
+  if(!d.ok){ toast(d.error||'No se pudo borrar.'); return; } toast('Alta '+id+' borrada.'); lista();
+}
 // ---------- Lista / alta nueva ----------
 async function lista(){
   document.getElementById('hid').innerHTML='';
   const deal=Q.get('deal')||'', cli=Q.get('cliente')||'';
-  let d={altas:[]}; try{ d=await jget('/api/altas'+(deal?('?deal='+encodeURIComponent(deal)):'')); }catch(e){}
+  let d={altas:[]}; try{ d=await jget('/api/altas'+(deal?('?deal='+encodeURIComponent(deal)):'')); ME=d.yo||''; ADM=!!d.admin; }catch(e){}
   const dis=ro()?'disabled':'';
   document.getElementById('app').innerHTML=`
    <div class="panel" style="margin-bottom:20px"><div class="sec">1 · ¿Qué tipo de alta vas a hacer?</div>
@@ -218,7 +232,7 @@ async function lista(){
     <div class="grid2"><div><label class="f">Cliente / Empresa</label><input class="in" id="ncli" value="${esc(cli)}"></div><div><label class="f">Nombre del proyecto</label><input class="in" id="nproy"></div></div>
     <div style="padding:0 20px 20px"><button class="btn btn-primary" ${dis} onclick="crear()">Crear alta de ${TIPO==='ams'?'AMS':'Proyecto'}</button> <span style="font-size:12px;color:var(--greyl);margin-left:8px">${T&&T.filas?('Usará el Tarifario v'+T.v+' · TC '+T.tc):'No se pudo leer el Tarifario'}</span></div></div>
    <div class="panel"><div class="sec">${deal?'Altas de esta oportunidad':'Altas recientes'}</div>
-    ${d.altas.length?d.altas.slice(0,60).map(x=>`<a class="row-a" href="/alta-estimacion.html?id=${esc(x.id)}"><span class="id">${esc(x.id)}</span><span class="tag ${x.tipo==='ams'?'':'p'}">${x.tipo==='ams'?'AMS':'Proyecto'}</span><span style="flex:1"><b>${esc(x.cliente||'(sin cliente)')}</b> <span style="color:var(--greyl)">${esc(x.proyecto||'')}</span></span><span style="font-size:12px;color:var(--greyl)">${esc(x.por||'')} · ${new Date(x.u).toLocaleDateString('es-MX')}</span></a>`).join(''):'<p class="empty">Aún no hay altas.</p>'}
+    ${d.altas.length?d.altas.slice(0,60).map(x=>`<a class="row-a" href="/alta-estimacion.html?id=${esc(x.id)}"><span class="id">${esc(x.id)}</span><span class="tag ${x.tipo==='ams'?'':'p'}">${x.tipo==='ams'?'AMS':'Proyecto'}</span><span style="flex:1"><b>${esc(x.cliente||'(sin cliente)')}</b> <span style="color:var(--greyl)">${esc(x.proyecto||'')}</span></span><span style="font-size:12px;color:var(--greyl)">${esc(x.por||'')} · ${new Date(x.u).toLocaleDateString('es-MX')}</span>${puedeBorrar(x)?`<button class="del" title="Borrar alta" onclick="event.preventDefault();event.stopPropagation();pedirBorrar('${esc(x.id)}')">🗑</button>`:''}</a>`).join(''):'<p class="empty">Aún no hay altas.</p>'}
     ${deal?'<div style="padding:12px 20px"><a href="/alta-estimacion.html" style="font-size:12.5px">Ver todas las altas</a></div>':''}</div>`;
 }
 async function crear(){
