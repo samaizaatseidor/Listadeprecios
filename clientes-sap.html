@@ -105,6 +105,34 @@ details.cd>div{padding:0 18px 16px}
 .lg .sw{width:10px;height:10px;border-radius:3px;flex:none} .lg .t{flex:1;color:var(--ink)} .lg .n{font-weight:600;color:var(--navy2)} .lg .p{color:var(--mu);font-size:12.5px;width:44px;text-align:right}
 @media (prefers-reduced-motion:reduce){#pnl{transition:none}}
 @media (max-width:640px){main.cs{padding:20px 16px 60px}.grid2{grid-template-columns:1fr}}
+
+/* Calendario semáforo */
+.cal-top{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:18px}
+.sem{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;box-shadow:var(--shadow);cursor:pointer;text-align:left;font:inherit;color:inherit}
+.sem:hover{border-color:#B9C9DD}.sem .dot{width:44px;height:44px;border-radius:50%;flex:none;display:grid;place-items:center;font:700 18px Poppins,sans-serif;color:#fff}
+.sem.r .dot{background:#C94A4A}.sem.a .dot{background:#E0A22F}.sem.g .dot{background:#2E9E5E}
+.sem b{display:block;font-size:14px;color:var(--navy2)}.sem small{color:var(--mu);font-size:12px}
+.cal-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:12px}
+.cal-bar h3{margin:0 8px;font-size:18px;color:var(--navy2);min-width:150px;text-transform:capitalize}
+.cal-bar button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 13px;font:500 13px Poppins,sans-serif;cursor:pointer;color:var(--ink2)}
+.cal-bar button:hover{border-color:var(--ac);color:var(--ac)}
+.cal-bar label{font-size:12.5px;color:var(--ink2);display:flex;gap:5px;align-items:center;cursor:pointer}
+.cal-lg{display:flex;gap:14px;font-size:12px;color:var(--mu);margin:0 0 12px;flex-wrap:wrap}.cal-lg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.cal .dh{font:600 11.5px Poppins,sans-serif;color:var(--mu);text-align:center;padding:4px 0;text-transform:uppercase;letter-spacing:.5px}
+.cal .dy{min-height:96px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:6px 7px;display:flex;flex-direction:column;gap:3px;overflow:hidden}
+.cal .dy.o{background:#F8FAFD;opacity:.55}.cal .dy.hoy{outline:2px solid var(--ac)}
+.cal .dy.has{cursor:pointer}.cal .dy.has:hover{box-shadow:0 6px 18px rgba(14,30,63,.14)}
+.cal .dy.r{background:var(--red-l);border-color:#E7B7B7}.cal .dy.a{background:var(--amber-l);border-color:#EACB86}.cal .dy.g{background:var(--green-l);border-color:#A9D8BC}.cal .dy.n{background:var(--ac-l);border-color:#C3D6F2}
+.cal .dn{font:600 12px Poppins,sans-serif;color:var(--ink2);display:flex;justify-content:space-between}
+.cal .dn em{font-style:normal;background:var(--navy2);color:#fff;border-radius:9px;padding:0 6px;font-size:11px}
+.cal-chip{font-size:11px;line-height:1.25;border-radius:6px;padding:2px 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#fff;border-left:3px solid #999;color:var(--ink)}
+.cal-chip.r{border-color:#C94A4A}.cal-chip.a{border-color:#E0A22F}.cal-chip.g{border-color:#2E9E5E}.cal-chip.n{border-color:#1E5BB8}
+.ag-w{font:600 12px Poppins,sans-serif;color:var(--mu);text-transform:uppercase;letter-spacing:.5px;margin:14px 0 6px}
+.ag{display:flex;align-items:center;gap:10px;padding:8px 6px;border-bottom:1px solid var(--line2);cursor:pointer;border-radius:8px}.ag:hover{background:var(--ac-l)}
+.ag .sd{width:12px;height:12px;border-radius:50%;flex:none}.ag .sd.r{background:#C94A4A}.ag .sd.a{background:#E0A22F}.ag .sd.g{background:#2E9E5E}.ag .sd.n{background:#1E5BB8}
+.ag .df{font-size:12.5px;color:var(--mu);min-width:92px}.ag .tt{flex:1;min-width:0;font-size:13.5px}.ag .tt small{display:block;color:var(--mu);font-size:12px}
+@media(max-width:760px){.cal-chip{display:none}.cal .dy{min-height:58px}}
 </style>
 
 </head>
@@ -219,7 +247,7 @@ function panel(titulo,sub,items){
 function cerrarPanel(){const p=$('#pnl');if(p){p.classList.remove('open')}}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')cerrarPanel()});
 function irLista(t,f){Object.assign(PRE,f||{});show(t)}
-const TABS=[['res','Panorama'],['cli','Clientes'],['con','Contratos'],['ren','Renovaciones'],['cns','Consumo'],['onp','On-premise'],['fac','Facturación'],['ia','IA y créditos']];
+const TABS=[['res','Panorama'],['cli','Clientes'],['con','Contratos'],['ren','Renovaciones'],['cal','Calendario'],['cns','Consumo'],['onp','On-premise'],['fac','Facturación'],['ia','IA y créditos']];
 let charts=[];const kill=()=>{charts.forEach(c=>c.destroy());charts=[]};
 function tabsHtml(t){return '<nav class="tabs">'+TABS.map(x=>`<a class="tab ${x[0]===t?'on':''}" role="button" onclick="show('${x[0]}')">${x[1]}</a>`).join('')+'</nav>'}
 function show(t,noHash){kill();$('#content').innerHTML=tabsHtml(t)+'<div id="main"></div>';V[t]();if(!noHash)history.replaceState(null,'','#'+t);else history.replaceState(null,'','#'+t);window.scrollTo(0,0)}
@@ -295,6 +323,62 @@ V.res=()=>{
    plugins:{legend:{position:'top',align:'end',labels:{usePointStyle:true,pointStyle:'circle',boxWidth:8,padding:18}},tooltip:{backgroundColor:'#0A1226',padding:12,cornerRadius:10,titleFont:{weight:600},boxPadding:6,usePointStyle:true}},
    scales:{x:{grid:{display:false},border:{display:false}},y:{beginAtZero:true,border:{display:false},grid:{color:'#EAF0F7',borderDash:[3,4]},ticks:{precision:0,padding:8}}}}});charts.push(cm);
   window.v90=()=>panel('Vencen en 90 días',venc90.length+' contratos cloud',venc90.sort((a,b)=>a.x.fin>b.x.fin?1:-1).map(o=>({id:o.c.id,sub:'ren',t:o.c.nombre,s:'Contrato '+o.x.id+' · vence '+fd(o.x.fin)+' ('+dd(o.x.fin)+' d)',r:o.x.fee?fm(o.x.fee,o.x.mon):''})));
+};
+V.cal=()=>{
+  const TIPOS={cv:['Vence contrato cloud',1],mt:['Fin mantenimiento on-prem',1],rn:['Renovación en forecast',1],au:['Auditoría de licencia',1],fa:['Próxima facturación',0]};
+  const days=d=>Math.round((new Date(d.slice(0,10)+'T00:00:00')-new Date(today.getFullYear(),today.getMonth(),today.getDate()))/864e5);
+  const base=n=>n<=30?'r':n<=90?'a':'g';
+  const EV=[];const add=(d,tipo,c,t,s,sev,sub)=>{if(!d)return;d=String(d).slice(0,10);if(d<'2000')return;EV.push({d,n:days(d),tipo,c,t,s,sev:sev||base(days(d)),sub:sub||'ren'})};
+  CL.forEach(c=>{
+    c.cc.forEach(x=>add(x.fin,'cv',c,'Vence contrato '+x.id,(x.renov||'')+(x.fee?' · '+fm(x.fee,x.mon)+'/año':'')));
+    const mg=new Map();c.mant.forEach(m=>{if(!m.fin)return;const k=String(m.fin).slice(0,10);const g=mg.get(k)||{n:0,ids:new Set(),fee:{},auto:true};g.n++;g.ids.add(m.id);g.fee[m.mon]=(g.fee[m.mon]||0)+(m.fee||0);if(!/auto/i.test(m.renov||''))g.auto=false;mg.set(k,g)});
+    mg.forEach((g,k)=>{const n=days(k);add(k,'mt',c,'Fin de mantenimiento on-prem ('+g.n+(g.n===1?' línea':' líneas')+')',[...g.ids].join(', ')+' · '+Object.entries(g.fee).map(([mo,v])=>fm(v,mo)).join(' + ')+(g.auto?' · renovación automática':''),g.auto?(n<=90?'a':'g'):null)});
+    c.ren.forEach(r=>{const lost=/lost|churn/i.test(r.estatus||'');const n=days(String(r.fecha||'2000').slice(0,10));
+      add(r.fecha,'rn',c,'Renovación opp '+r.opp,'ACV '+fm(r.acv,r.mon)+' · '+Math.round(r.prob||0)+'% · '+(r.estatus||'')+(r.riesgo?' · '+r.riesgo:''),lost?'r':(r.riesgo&&base(n)==='g')?'a':null)});
+    if(c.aud&&c.aud.vence)add(c.aud.vence,'au',c,'Auditoría de licencia',(c.aud.estatus||'')+(c.aud.lista?' · '+c.aud.lista:''),/complet/i.test(c.aud.estatus||'')?'n':null);
+    c.fact.forEach(f=>add(f.prox,'fa',c,'Facturación '+f.orden,(f.mat||'')+' · '+fm(f.fee,f.mon),'n','fac'))});
+  const peso={r:3,a:2,g:1,n:0};
+  const st=window.__calSt||(window.__calSt={y:today.getFullYear(),m:today.getMonth(),on:{cv:1,mt:1,rn:1,au:1,fa:0}});
+  const vis=()=>EV.filter(e=>st.on[e.tipo]);
+  const win=EV.filter(e=>e.tipo!=='fa'&&e.n>=-30&&e.n<=365);
+  const cnt=k=>win.filter(e=>e.sev===k).length;
+  const MESL=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+  const k2=(y,m,d)=>y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+  const todayK=k2(today.getFullYear(),today.getMonth(),today.getDate());
+  const items=a=>a.map(e=>({id:e.c.id,sub:e.sub,t:({r:'🔴 ',a:'🟡 ',g:'🟢 ',n:'🔵 '})[e.sev]+e.c.nombre,s:e.t+' · '+fd(e.d)+(e.s?' · '+e.s:''),r:e.n<0?'vencido '+(-e.n)+' d':e.n===0?'hoy':e.n+' d'}));
+  const abrir=(tit,a)=>panel(tit,a.length+' eventos',items(a.slice().sort((x,y)=>peso[y.sev]-peso[x.sev]||(x.d>y.d?1:-1))));
+  function draw(){
+    const first=new Date(st.y,st.m,1),off=(first.getDay()+6)%7,dim=new Date(st.y,st.m+1,0).getDate();
+    const V_=vis(),by={};V_.forEach(e=>(by[e.d]=by[e.d]||[]).push(e));
+    let cells='';['lun','mar','mié','jue','vie','sáb','dom'].forEach(x=>cells+=`<div class="dh">${x}</div>`);
+    const tot=Math.ceil((off+dim)/7)*7;
+    for(let i=0;i<tot;i++){const dt=new Date(st.y,st.m,1-off+i),k=k2(dt.getFullYear(),dt.getMonth(),dt.getDate()),ev=by[k]||[],out=dt.getMonth()!==st.m;
+      const w=ev.length?ev.reduce((a,e)=>peso[e.sev]>peso[a]?e.sev:a,'n'):'';
+      const ord=ev.slice().sort((a,b)=>peso[b.sev]-peso[a.sev]);
+      cells+=`<div class="dy ${out?'o':''} ${k===todayK?'hoy':''} ${ev.length?'has '+w:''}" data-k="${k}"><div class="dn"><span>${dt.getDate()}</span>${ev.length?`<em>${ev.length}</em>`:''}</div>${ord.slice(0,3).map(e=>`<div class="cal-chip ${e.sev}" title="${esc(e.c.nombre+' · '+e.t)}">${esc(e.c.nombre)}</div>`).join('')}${ev.length>3?`<div class="mu sm">+${ev.length-3} más</div>`:''}</div>`}
+    $('#calg').innerHTML=cells;$('#calt').textContent=MESL[st.m]+' '+st.y;
+    $('#calg').querySelectorAll('.dy.has').forEach(el=>el.onclick=()=>{const k=el.dataset.k;abrir('Eventos del '+fd(k),by[k])});
+  }
+  const ag=EV.filter(e=>st.on[e.tipo]&&e.n>=0&&e.n<=90).sort((a,b)=>a.d>b.d?1:peso[b.sev]-peso[a.sev]);
+  const agH=()=>{let h='',wk='';vis().filter(e=>e.n>=-30&&e.n<=90).sort((a,b)=>a.d>b.d?1:-1).forEach(e=>{const dt=new Date(e.d+'T00:00:00'),mo=new Date(dt);mo.setDate(dt.getDate()-((dt.getDay()+6)%7));const wl='Semana del '+fd(k2(mo.getFullYear(),mo.getMonth(),mo.getDate()));
+    if(wl!==wk){wk=wl;h+=`<div class="ag-w">${wl}</div>`}
+    h+=`<div class="ag" data-c="${e.c.id}" data-s="${e.sub}"><span class="sd ${e.sev}"></span><span class="df">${fd(e.d)}<br><small>${e.n<0?'hace '+(-e.n)+' d':e.n===0?'hoy':'en '+e.n+' d'}</small></span><span class="tt"><b>${esc(e.c.nombre)}</b><small>${esc(e.t)}${e.s?' · '+esc(e.s):''}</small></span></div>`});
+    return h||'<div class="empty">Sin eventos en los próximos 90 días.</div>'};
+  $('#main').innerHTML=`<div class="cal-top">
+    <button class="sem r" data-s="r"><span class="dot">${cnt('r')}</span><span><b>Rojo</b><small>Vencidos (30 d), a 30 días o renovación perdida</small></span></button>
+    <button class="sem a" data-s="a"><span class="dot">${cnt('a')}</span><span><b>Ámbar</b><small>De 31 a 90 días, o con riesgo registrado</small></span></button>
+    <button class="sem g" data-s="g"><span class="dot">${cnt('g')}</span><span><b>Verde</b><small>Más de 90 días (hasta 12 meses)</small></span></button></div>
+   <section class="card"><div class="cal-bar"><button id="cp">◀</button><h3 id="calt"></h3><button id="cn">▶</button><button id="ch">Hoy</button><span style="flex:1"></span>
+    ${Object.entries(TIPOS).map(([k,v])=>`<label><input type="checkbox" data-t="${k}" ${st.on[k]?'checked':''}> ${v[0]}</label>`).join('')}</div>
+    <div class="cal-lg"><span><i style="background:#C94A4A"></i>Rojo: ≤30 d, vencido o perdida</span><span><i style="background:#E0A22F"></i>Ámbar: 31–90 d o con riesgo</span><span><i style="background:#2E9E5E"></i>Verde: &gt;90 d</span><span><i style="background:#1E5BB8"></i>Informativo</span><span>El color del día es el del evento más urgente. Clic en un día para ver los clientes.</span></div>
+    <div class="cal" id="calg"></div></section>
+   <section class="card" style="margin-top:18px"><div class="card-h"><h3>Agenda</h3><p>Últimos 30 días y próximos 90 · clic para abrir el cliente</p></div><div id="agd"></div></section>`;
+  const redo=()=>{draw();$('#agd').innerHTML=agH();$('#agd').querySelectorAll('.ag').forEach(a=>a.onclick=()=>go360(a.dataset.c,a.dataset.s))};
+  $('#cp').onclick=()=>{st.m--;if(st.m<0){st.m=11;st.y--}draw()};$('#cn').onclick=()=>{st.m++;if(st.m>11){st.m=0;st.y++}draw()};
+  $('#ch').onclick=()=>{st.y=today.getFullYear();st.m=today.getMonth();draw()};
+  document.querySelectorAll('.cal-bar input').forEach(i=>i.onchange=()=>{st.on[i.dataset.t]=i.checked?1:0;redo()});
+  document.querySelectorAll('.sem').forEach(b=>b.onclick=()=>{const k=b.dataset.s;abrir({r:'Rojo',a:'Ámbar',g:'Verde'}[k]+' · calendario',win.filter(e=>e.sev===k).sort((a,b)=>a.d>b.d?1:-1))});
+  redo();
 };
 V.cli=()=>{
   $('#main').innerHTML=`<div class="cs-bar"><input type="text" id="q" placeholder="Buscar cliente o ID…"><select id="ft"><option value="">Tipo: todos</option><option>Cloud</option><option>On-Premise</option><option>Mixto</option></select><select id="fs"><option value="">Segmento: todos</option>${[...new Set(CL.map(c=>c.seg).filter(Boolean))].map(s=>`<option>${esc(s)}</option>`).join('')}</select><label><input type="checkbox" id="fo"> Solo con sobreuso</label></div><div id="t"></div>`;
