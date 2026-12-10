@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tarifario · SEIDOR México</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#0A1226; --navy2:#0E1E3F; --blue:#1E5BB8;
+    --cyan:#33B4DD; --cyan-l:#6FD3F0;
+    --ink:#16223A; --grey:#5E6B82; --greyl:#8A97AC;
+    --line:#D8E2EE; --card:#F4F8FC;
+    --shadow: 0 3px 9px rgba(159,179,204,0.35);
+  }
+  
+  *{box-sizing:border-box;}
+  body{margin:0; font-family:'Poppins',"Segoe UI",sans-serif; color:var(--ink); background:#EEF3F9; min-height:100vh;}
+  header{background:radial-gradient(circle at 85% -10%, var(--blue) 0%, var(--navy2) 45%, var(--navy) 100%); color:#fff; padding:28px 32px;}
+  header h1{margin:0 0 4px; font-size:24px; font-weight:700;} header p{margin:0; color:var(--cyan-l); font-size:13px;}
+  main{padding:24px 32px 80px;}
+  .hero{display:grid; grid-template-columns:minmax(300px,1.1fr) repeat(3,minmax(170px,1fr)); gap:16px; margin-bottom:20px;}
+  .tcard{background:#fff; border:1px solid #E1E9F4; border-radius:20px; padding:18px 22px; box-shadow:0 2px 10px rgba(120,145,180,.12);}
+  .tcard.main{background:linear-gradient(135deg,#0E1E3F,#1E5BB8); color:#fff; border:0; box-shadow:0 12px 30px rgba(30,60,110,.28);}
+  .tcard .k{font-size:11px; letter-spacing:1px; text-transform:uppercase; color:var(--greyl); margin-bottom:6px;} .tcard.main .k{color:#9FD6F0;}
+  .tcard .v{font-size:26px; font-weight:700; color:var(--navy2);} .tcard.main .v{color:#fff;}
+  .tcard .s{font-size:12px; color:var(--grey); margin-top:4px;} .tcard.main .s{color:#B8C8E4;}
+  .tc-row{display:flex; align-items:center; gap:10px;} .tc-row span{font-size:15px; opacity:.85;}
+  .tc-in{width:130px; padding:8px 12px; border-radius:12px; border:1px solid rgba(255,255,255,.35); background:rgba(255,255,255,.14); color:#fff; font:700 24px Poppins,sans-serif;}
+  .tc-in:focus{outline:2px solid #6FD3F0; background:rgba(255,255,255,.22);} .tc-in:disabled{opacity:.9; border-color:transparent; background:transparent; padding-left:0;}
+  .bar{display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:14px;}
+  .bar input[type=search]{padding:10px 14px; border:1px solid #D4DFEE; border-radius:12px; min-width:260px; font:13.5px Poppins,sans-serif; background:#fff;}
+  .chips{display:flex; gap:6px; flex-wrap:wrap;} .chips button{border:1px solid #D4DFEE; background:#fff; border-radius:20px; padding:7px 15px; font:600 12.5px Poppins,sans-serif; color:var(--grey); cursor:pointer;}
+  .chips button.on{background:var(--navy2); color:#fff; border-color:var(--navy2);} .chips .n{opacity:.6; margin-left:4px; font-weight:500;}
+  .btn{border:0; border-radius:10px; padding:10px 18px; font:600 13px Poppins,sans-serif; cursor:pointer;} .btn:disabled{opacity:.5; cursor:not-allowed;}
+  .btn-primary{background:linear-gradient(135deg,#1E5BB8,#2F7BE0); color:#fff; box-shadow:0 4px 12px rgba(30,91,184,.28);} .btn-ghost{background:#fff; border:1px solid #D4DFEE; color:var(--grey);}
+  .panel{background:#fff; border:1px solid #E1E9F4; border-radius:20px; overflow:hidden; box-shadow:0 2px 10px rgba(120,145,180,.12);}
+  table{width:100%; border-collapse:collapse; font-size:13.5px;}
+  th{background:#F3F7FC; color:var(--grey); text-align:left; font-size:11.5px; letter-spacing:.4px; padding:12px 16px; position:sticky; top:0;} th.r,td.r{text-align:right;}
+  td{padding:10px 16px; border-top:1px solid #EDF2F8;} tbody tr:hover td{background:#F7FAFE;}
+  .ub{display:inline-block; padding:3px 11px; border-radius:20px; font-size:11.5px; font-weight:700; color:#fff; background:var(--c,#1E5BB8);}
+  .u-Rise{--c:#1E5BB8}.u-Public{--c:#2E9E5B}.u-SFSF{--c:#7A4FD0}.u-AMS{--c:#E0802F}.u-Especialidades{--c:#C2386B}
+  td input{width:100%; padding:7px 10px; border:1px solid #D4DFEE; border-radius:9px; font:13.5px Poppins,sans-serif; background:#FAFCFE;} td input.num{text-align:right; max-width:170px;}
+  td input:focus{outline:none; border-color:var(--blue); box-shadow:0 0 0 3px rgba(30,91,184,.15); background:#fff;}
+  .usd{font-weight:700; color:var(--navy2);} .mx{color:var(--ink);} .nota{display:block; font-size:11px; color:var(--greyl); margin-top:2px; max-width:520px;}
+  .del{background:none; border:0; color:var(--greyl); font-size:18px; cursor:pointer;} .del:hover{color:#B23A3A;}
+  .foot{display:flex; gap:10px; align-items:center; padding:14px 16px; background:#F8FBFE; border-top:1px solid #E1E9F4; flex-wrap:wrap;}
+  .dirty{position:fixed; left:50%; bottom:20px; transform:translateX(-50%); z-index:50; background:#0E1E3F; color:#fff; border-radius:16px; padding:12px 14px 12px 22px; display:none; align-items:center; gap:14px; box-shadow:0 14px 40px rgba(10,18,38,.4); font-size:13px;} .dirty.on{display:flex;}
+  .toast{position:fixed; right:24px; bottom:24px; background:#fff; border:1px solid #E1E9F4; border-radius:14px; padding:12px 18px; box-shadow:0 10px 30px rgba(30,60,110,.2); font-size:13px; display:none; z-index:60;} .toast.on{display:block;}
+  .hist{position:fixed; top:0; right:0; bottom:0; width:min(480px,100vw); background:#F4F8FC; z-index:70; box-shadow:-24px 0 70px rgba(5,10,24,.35); display:none; flex-direction:column;} .hist.on{display:flex;}
+  .hist h3{margin:0; padding:22px 24px; background:var(--navy2); color:#fff; font-size:17px;} .hist .lst{flex:1; overflow:auto; padding:16px 22px;}
+  .hi{background:#fff; border:1px solid #E1E9F4; border-radius:14px; padding:11px 14px; margin-bottom:10px; font-size:12.5px;} .hi b{color:var(--navy2);} .hi small{display:block; color:var(--greyl); margin-top:3px;}
+  .empty{text-align:center; color:var(--greyl); padding:40px;}
+  @media(max-width:1100px){ .hero{grid-template-columns:1fr 1fr;} } @media(max-width:700px){ main{padding:16px;} .hero{grid-template-columns:1fr;} }
+</style>
+</head>
+<body>
+<script>
+(async function(){
+  const m = location.pathname.match(/\/([a-z0-9-]+)\.html$/i);
+  if(!m) return;
+  try{
+    const r = await fetch('/api/mi-permiso?page=' + m[1]);
+    const d = await r.json();
+    if(!d.ok) return;
+    window.ES_ADMIN = !!d.esAdmin;
+    function _desbloquearCamposAdmin(){
+      document.querySelectorAll('.admin-only-edit').forEach(function(el){
+        if(d.esAdmin){
+          el.removeAttribute('readonly');
+          var hint = el.parentElement.querySelector('.admin-lock-hint');
+          if(hint) hint.style.display = 'none';
+        }
+      });
+    }
+    if(document.readyState === 'loading'){
+      document.addEventListener('DOMContentLoaded', _desbloquearCamposAdmin);
+    }else{
+      _desbloquearCamposAdmin();
+    }
+    if(d.permiso === 'ninguno'){
+      const overlay = document.createElement('div');
+      overlay.style.cssText = 'position:fixed; inset:0; background:#F4F8FC; z-index:99999; display:flex; align-items:center; justify-content:center; flex-direction:column; font-family:Poppins,sans-serif; text-align:center; padding:20px;';
+      overlay.innerHTML = '<div style="font-size:40px; margin-bottom:12px;">🔒</div><h2 style="color:#0E1E3F; margin:0 0 8px; font-size:18px;">No tienes acceso a esta página</h2><p style="color:#8A97AC; font-size:13.5px; max-width:380px; margin:0;">Si crees que deberías verla, pide a un Administrador que revise tu rol en Roles y Permisos.</p><a href="/index.html" style="margin-top:16px; color:#1E5BB8; font-weight:600; text-decoration:none; font-size:13.5px;">← Volver al inicio</a>';
+      document.body.appendChild(overlay);
+      document.body.style.overflow = 'hidden';
+    }else if(d.permiso === 'lectura'){
+      window.SOLO_LECTURA = true;
+      const banner = document.createElement('div');
+      banner.style.cssText = 'background:#FBF1DE; color:#8A6414; font-size:12.5px; font-weight:600; text-align:center; padding:8px 16px;';
+      banner.textContent = '👁️ Modo solo lectura — puedes ver esta página pero no guardar cambios';
+      document.body.insertBefore(banner, document.body.firstChild);
+    }
+  }catch(e){ /* si falla el chequeo, no bloqueamos: evita dejar a todos fuera si el endpoint falla */ }
+})();
+</script>
+
+<script src="/nav.js?v=3"></script>
+
+<header>
+  <h1>Tarifario</h1>
+  <p>Tarifas por hora del equipo de consultoría · alimentan los datos maestros de las altas de estimación</p>
+</header>
+
+<main id="app"><p class="empty">Cargando…</p></main>
+<div class="dirty" id="dirty"><span id="dirtyTxt">Cambios sin guardar</span><button class="btn btn-ghost" onclick="descartar()">Descartar</button><button class="btn btn-primary" onclick="guardar()">Guardar cambios</button></div>
+<div class="toast" id="toast"></div>
+<aside class="hist" id="hist"><h3>Historial de cambios</h3><div class="lst" id="histLst"></div><div style="padding:14px 22px;background:#fff;border-top:1px solid #E1E9F4;"><button class="btn btn-ghost" onclick="document.getElementById('hist').classList.remove('on')">Cerrar</button></div></aside>
+
+<script>
+let D=null, base='', filtroU='', q='';
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const fm=(n,d=2)=>Number(n).toLocaleString('es-MX',{minimumFractionDigits:d,maximumFractionDigits:d});
+const ro=()=>!!window.SOLO_LECTURA;
+const horaMXN=f=>(Number(f.promedioMensual)||0)/D.horasMes;
+const horaUSD=f=>horaMXN(f)/(Number(D.tc)||1);
+async function cargar(){
+  try{ const r=await fetch('/api/tarifario'); D=await r.json(); base=JSON.stringify({tc:D.tc,filas:D.filas}); pintar(); }
+  catch(e){ document.getElementById('app').innerHTML='<p class="empty">No se pudo cargar el tarifario.</p>'; }
+}
+function sucio(){ return JSON.stringify({tc:D.tc,filas:D.filas})!==base; }
+function marcar(){ document.getElementById('dirty').classList.toggle('on', sucio()); }
+function unidades(){ const m={}; D.filas.forEach(f=>m[f.unidad]=(m[f.unidad]||0)+1); return m; }
+function pintar(){
+  const un=unidades(), edit=!ro();
+  const lista=D.filas.filter(f=>(!filtroU||f.unidad===filtroU)&&(!q||norm(f.unidad+' '+f.division+' '+f.clasificacion).includes(norm(q))));
+  const act=D.u? new Date(D.u).toLocaleString('es-MX',{dateStyle:'medium',timeStyle:'short'}) : '';
+  document.getElementById('app').innerHTML=`
+    <div class="hero">
+      <div class="tcard main"><div class="k">Tipo de cambio actual</div>
+        <div class="tc-row"><span>1 USD =</span><input class="tc-in" id="tc" type="number" step="0.01" min="0" value="${esc(D.tc)}" ${edit?'':'disabled'} oninput="D.tc=parseFloat(this.value)||0; refrescar();"><span>MXN</span></div>
+        <div class="s">${D.tcFecha?'Vigente desde '+esc(D.tcFecha)+' · ':''}el Promedio hora USD se calcula con este valor</div></div>
+      <div class="tcard"><div class="k">Horas por mes</div><div class="v">${fm(D.horasMes,2)}</div><div class="s">2,080 horas al año ÷ 12</div></div>
+      <div class="tcard"><div class="k">Renglones</div><div class="v">${D.filas.length}</div><div class="s">${Object.keys(un).length} unidades</div></div>
+      <div class="tcard"><div class="k">Última actualización</div><div class="v" style="font-size:15px;line-height:1.35;">${esc(act)||'—'}</div><div class="s">${esc(D.por||'')}</div></div>
+    </div>
+    <div class="bar">
+      <input type="search" placeholder="Buscar…" value="${esc(q)}" oninput="q=this.value; pintarTabla();" id="buscar">
+      <div class="chips"><button class="${!filtroU?'on':''}" onclick="filtroU=''; pintar()">Todas</button>${Object.entries(un).map(([u,n])=>`<button class="${filtroU===u?'on':''}" onclick="filtroU='${esc(u)}'; pintar()">${esc(u)}<span class="n">${n}</span></button>`).join('')}</div>
+      <span style="flex:1"></span>
+      <button class="btn btn-ghost" onclick="verHistorial()">Historial de cambios</button>
+    </div>
+    <div class="panel"><div style="overflow-x:auto"><table><thead><tr><th>Unidad</th><th>División</th><th>Clasificación</th><th class="r">Promedio mensual (MXN)</th><th class="r">Promedio hora (MXN)</th><th class="r">Promedio hora (USD)</th>${edit?'<th></th>':''}</tr></thead><tbody id="tb"></tbody></table></div>
+    ${edit?'<div class="foot"><button class="btn btn-ghost" onclick="agregar()">＋ Agregar renglón</button><span style="font-size:12px;color:var(--greyl);">Promedio mensual = promedio total con incremento del 5% · hora = mensual ÷ horas por mes · USD = hora MXN ÷ tipo de cambio</span></div>':''}</div>`;
+  pintarTabla();
+}
+function pintarTabla(){
+  const edit=!ro();
+  const lista=D.filas.filter(f=>(!filtroU||f.unidad===filtroU)&&(!q||norm(f.unidad+' '+f.division+' '+f.clasificacion).includes(norm(q))));
+  document.getElementById('tb').innerHTML=lista.map(f=>{ const i=D.filas.indexOf(f); return `<tr>
+    <td>${edit?`<input value="${esc(f.unidad)}" oninput="D.filas[${i}].unidad=this.value; marcar();" style="max-width:130px">`:`<span class="ub u-${esc(f.unidad)}">${esc(f.unidad)}</span>`}</td>
+    <td>${edit?`<input value="${esc(f.division)}" oninput="D.filas[${i}].division=this.value; marcar();" style="max-width:110px">`:esc(f.division)}</td>
+    <td>${edit?`<input value="${esc(f.clasificacion)}" oninput="D.filas[${i}].clasificacion=this.value; marcar();">`:`<b>${esc(f.clasificacion)}</b>`}${f.nota?`<span class="nota">* ${esc(f.nota)}</span>`:''}</td>
+    <td class="r">${edit?`<input class="num" type="number" step="0.01" value="${esc(f.promedioMensual)}" oninput="D.filas[${i}].promedioMensual=parseFloat(this.value)||0; refrescarFila(${i}); marcar();">`:'$'+fm(f.promedioMensual)}</td>
+    <td class="r mx" id="hm${i}">$${fm(horaMXN(f))}</td><td class="r usd" id="hu${i}">US$ ${fm(horaUSD(f))}</td>
+    ${edit?`<td><button class="del" title="Eliminar renglón" onclick="quitar(${i})">×</button></td>`:''}</tr>`; }).join('')||'<tr><td colspan="7" class="empty">Sin resultados.</td></tr>';
+  marcar();
+}
+function refrescarFila(i){ const f=D.filas[i]; document.getElementById('hm'+i).textContent='$'+fm(horaMXN(f)); document.getElementById('hu'+i).textContent='US$ '+fm(horaUSD(f)); }
+function refrescar(){ D.filas.forEach((f,i)=>{ if(document.getElementById('hm'+i)) refrescarFila(i); }); marcar(); }
+function agregar(){ D.filas.push({id:'t'+Date.now().toString(36),unidad:filtroU||'',division:'',clasificacion:'',promedioMensual:0,nota:''}); q=''; pintar(); document.querySelector('#tb tr:last-child input')?.focus(); marcar(); }
+function quitar(i){ const f=D.filas[i]; if(!confirm('¿Eliminar "'+[f.unidad,f.clasificacion].join(' · ')+'" del tarifario? Solo un Administrador puede guardar esta eliminación.')) return; D.filas.splice(i,1); pintar(); }
+function descartar(){ const b=JSON.parse(base); D.tc=b.tc; D.filas=b.filas; pintar(); }
+function toast(t){ const el=document.getElementById('toast'); el.textContent=t; el.classList.add('on'); setTimeout(()=>el.classList.remove('on'),2600); }
+async function guardar(){
+  if(!(D.tc>0)){ toast('El tipo de cambio debe ser mayor a 0.'); return; }
+  const r=await fetch('/api/tarifario',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({tc:D.tc,filas:D.filas,v:D.v})});
+  const d=await r.json().catch(()=>({}));
+  if(!d.ok){ toast(d.error||'No se pudo guardar.'); if(d.conflicto) cargar(); return; }
+  toast('✓ Tarifario guardado. Las altas nuevas usarán estas tarifas.'); cargar();
+}
+async function verHistorial(){
+  const r=await fetch('/api/tarifario?historial=1'); const d=await r.json(); const l=(d.historial||[]).slice().reverse();
+  document.getElementById('histLst').innerHTML=l.length?l.slice(0,300).map(h=>`<div class="hi"><b>${esc(h.fila)}</b> · ${esc(h.campo)}<br>${esc(h.de===''?'—':h.de)} → <b>${esc(h.a)}</b><small>${esc(h.por)} · ${new Date(h.t).toLocaleString('es-MX',{dateStyle:'medium',timeStyle:'short'})}</small></div>`).join(''):'<p class="empty">Aún no hay cambios registrados.</p>';
+  document.getElementById('hist').classList.add('on');
+}
+window.addEventListener('beforeunload',e=>{ if(D&&sucio()){ e.preventDefault(); e.returnValue=''; } });
+cargar();
+</script>
+<script>if('serviceWorker' in navigator){ window.addEventListener('load',function(){ navigator.serviceWorker.register('/sw.js').catch(function(){}); }); }</script>
+</body>
+</html>

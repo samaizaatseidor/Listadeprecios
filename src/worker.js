@@ -429,6 +429,8 @@ const PAGINAS_REGISTRO = {
   'forecast-semanal-ae': 'Forecast Semanal — AE edita su propio tablero',
   'partners': 'Partners (registro, alta documental y tarifas)',
   'ams': 'Seguimiento de AMS (contratos, renovaciones y semáforos · ver y editar)',
+  'tarifario': 'Tarifario (Operaciones edita · todos ven; alimenta las altas de estimación)',
+  'alta-estimacion': 'Alta de Estimación (AMS y Proyecto)',
   'rentabilidad': 'Rentabilidad de Proyectos (Operaciones: ver y capturar)',
   'rentabilidad-finanzas': 'Rentabilidad de Proyectos — Finanzas (facturación, tipo de cambio, carga SAP, validación)',
   'auditoria': 'Auditoría',
@@ -497,6 +499,7 @@ const RUTAS_PERMISO = {
   '/api/contactos-sap': { modo:'datos', paginas:['contactos-sap'] },
   '/api/partners': { modo:'datos', paginas:['partners'], escritura:['partners'] },
   '/api/ams': { modo:'datos', paginas:['ams'], escritura:['ams'] },
+  '/api/tarifario': { modo:'datos', paginas:['tarifario','alta-estimacion'], escritura:['tarifario'] }, // las altas leen las tarifas; solo quien edita el tarifario las cambia
   '/api/rentabilidad': { modo:'datos', paginas:['rentabilidad','rentabilidad-finanzas'], escritura:['rentabilidad','rentabilidad-finanzas'] }, // el detalle (qué campos edita Operaciones y cuáles Finanzas) se valida dentro
   '/api/bx-base-instalada': { modo:'datos', paginas:['bx-base-instalada'] },
   '/api/forecast-semanal': { modo:'datos', paginas:['forecast-semanal','forecast-semanal-ae'], escritura:['forecast-semanal','forecast-semanal-ae'] }, // el detalle (Sales Ops vs AE propio) se valida dentro
@@ -1767,6 +1770,67 @@ ${texto && String(texto).trim() ? 'MÉTRICAS A EXPLICAR (una por línea o separa
         await env.PM_KV.put('ams_hist', JSON.stringify(lista));
       }
       return new Response(JSON.stringify({ ok: true, conflictos, us }), { headers: jh });
+    }
+
+    // ---- Tarifario (Operaciones): tarifas por hora que alimentan los datos maestros de las altas ----
+    if (url.pathname === '/api/tarifario' && request.method === 'GET') {
+      const jh = { 'Content-Type': 'application/json' };
+      let raw = await env.PM_KV.get('tarifario');
+      if (!raw) {
+        try {
+          const r = await env.ASSETS.fetch(new Request(new URL('/data/tarifario-inicial.json', url.origin)));
+          if (r.ok) { raw = await r.text(); await env.PM_KV.put('tarifario', raw); }
+        } catch (e) {}
+      }
+      if (url.searchParams.get('historial')) {
+        const h = await env.PM_KV.get('tarifario_hist');
+        return new Response(JSON.stringify({ historial: h ? JSON.parse(h) : [] }), { headers: jh });
+      }
+      return new Response(raw || JSON.stringify({ tc: 20, horasMes: 173.333333, filas: [], v: 0 }), { headers: jh });
+    }
+
+    if (url.pathname === '/api/tarifario' && request.method === 'POST') {
+      const jh = { 'Content-Type': 'application/json' };
+      let body;
+      try { body = await request.json(); } catch (e) { return new Response('JSON inválido', { status: 400 }); }
+      const email = request.headers.get('Cf-Access-Authenticated-User-Email') || 'desconocido';
+      const raw = await env.PM_KV.get('tarifario');
+      const actual = raw ? JSON.parse(raw) : { tc: 20, horasMes: 173.333333, filas: [], v: 0 };
+      if (Number(body.v) !== Number(actual.v || 0)) {
+        return new Response(JSON.stringify({ ok:false, conflicto:true, error:'Alguien más cambió el tarifario mientras editabas. Recarga para ver sus cambios.' }), { status:409, headers: jh });
+      }
+      const tc = Number(body.tc);
+      if (!(tc > 0)) return new Response(JSON.stringify({ ok:false, error:'El tipo de cambio debe ser mayor a 0.' }), { status:400, headers: jh });
+      const entrantes = (Array.isArray(body.filas) ? body.filas : []).map((f, i) => ({
+        id: String(f.id || ('t' + Date.now().toString(36) + i)).slice(0, 40),
+        unidad: String(f.unidad || '').trim().slice(0, 60), division: String(f.division || '').trim().slice(0, 60),
+        clasificacion: String(f.clasificacion || '').trim().slice(0, 120),
+        promedioMensual: Math.round((Number(f.promedioMensual) || 0) * 10000) / 10000,
+        nota: String(f.nota || '').trim().slice(0, 300)
+      })).filter(f => f.unidad || f.clasificacion);
+      const cfgRoles = await getRolesConfig(env);
+      const previos = new Map((actual.filas || []).map(f => [f.id, f]));
+      const nuevosIds = new Set(entrantes.map(f => f.id));
+      const quitadas = (actual.filas || []).filter(f => !nuevosIds.has(f.id));
+      if (quitadas.length && !esAdmin(email, cfgRoles)) {
+        return new Response(JSON.stringify({ ok:false, error:'Solo un Administrador puede eliminar renglones del tarifario.' }), { status:403, headers: jh });
+      }
+      const ahora = Date.now(), hist = [];
+      const etiqueta = f => [f.unidad, f.division, f.clasificacion].filter(Boolean).join(' · ');
+      if (tc !== actual.tc) hist.push({ t: ahora, por: email, fila: 'Encabezado', campo: 'Tipo de cambio MXN/USD', de: actual.tc, a: tc });
+      for (const f of entrantes) {
+        const ex = previos.get(f.id);
+        if (!ex) { hist.push({ t: ahora, por: email, fila: etiqueta(f), campo: '(renglón)', de: '', a: 'Alta' }); continue; }
+        for (const k of ['unidad','division','clasificacion','promedioMensual','nota']) if (String(ex[k] ?? '') !== String(f[k] ?? '')) hist.push({ t: ahora, por: email, fila: etiqueta(f), campo: k === 'promedioMensual' ? 'Promedio mensual' : k, de: ex[k] ?? '', a: f[k] ?? '' });
+      }
+      quitadas.forEach(f => hist.push({ t: ahora, por: email, fila: etiqueta(f), campo: '(renglón)', de: 'Existía', a: 'Eliminado' }));
+      if (!hist.length) return new Response(JSON.stringify({ ok:true, v: actual.v || 0, sinCambios:true }), { headers: jh });
+      const hoy = new Date(ahora - 8 * 3600 * 1000).toISOString().slice(0, 10);
+      const nuevo = { tc, tcFecha: tc !== actual.tc ? hoy : (actual.tcFecha || hoy), horasMes: Number(actual.horasMes) || 173.333333, filas: entrantes, v: (actual.v || 0) + 1, u: ahora, por: email };
+      await env.PM_KV.put('tarifario', JSON.stringify(nuevo));
+      const h = await env.PM_KV.get('tarifario_hist');
+      await env.PM_KV.put('tarifario_hist', JSON.stringify((h ? JSON.parse(h) : []).concat(hist).slice(-2000)));
+      return new Response(JSON.stringify({ ok:true, v: nuevo.v, tcFecha: nuevo.tcFecha, u: ahora }), { headers: jh });
     }
 
     if (url.pathname === '/api/contactos-sap' && request.method === 'GET') {

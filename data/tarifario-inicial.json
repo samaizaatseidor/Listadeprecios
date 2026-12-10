@@ -1,0 +1,218 @@
+{
+ "tc": 19.67,
+ "tcFecha": "2026-12-09",
+ "horasMes": 173.333333,
+ "filas": [
+  {
+   "id": "t00",
+   "unidad": "Rise",
+   "division": "D2",
+   "clasificacion": "Consultor I",
+   "promedioMensual": 82348.3937,
+   "nota": ""
+  },
+  {
+   "id": "t01",
+   "unidad": "Rise",
+   "division": "D2",
+   "clasificacion": "Consultor II",
+   "promedioMensual": 151084.3652,
+   "nota": ""
+  },
+  {
+   "id": "t02",
+   "unidad": "Rise",
+   "division": "D2",
+   "clasificacion": "Consultor III",
+   "promedioMensual": 159600.0,
+   "nota": ""
+  },
+  {
+   "id": "t03",
+   "unidad": "Rise",
+   "division": "D2",
+   "clasificacion": "Consultor Técnico",
+   "promedioMensual": 140966.7,
+   "nota": "Equivale a costo factory USD 42/hora"
+  },
+  {
+   "id": "t04",
+   "unidad": "Rise",
+   "division": "D2",
+   "clasificacion": "Consultor Especialista",
+   "promedioMensual": 192201.6212,
+   "nota": ""
+  },
+  {
+   "id": "t05",
+   "unidad": "Rise",
+   "division": "D2",
+   "clasificacion": "PMO II",
+   "promedioMensual": 114802.8,
+   "nota": ""
+  },
+  {
+   "id": "t06",
+   "unidad": "Rise",
+   "division": "D2",
+   "clasificacion": "PMO III",
+   "promedioMensual": 180403.0502,
+   "nota": ""
+  },
+  {
+   "id": "t07",
+   "unidad": "Public",
+   "division": "D4",
+   "clasificacion": "Consultor II",
+   "promedioMensual": 63114.45,
+   "nota": ""
+  },
+  {
+   "id": "t08",
+   "unidad": "Public",
+   "division": "D4",
+   "clasificacion": "Consultor III",
+   "promedioMensual": 151084.3652,
+   "nota": "Implementaciones complejas máximo 40% de asignación (Ilsa Frigo, Delmex)"
+  },
+  {
+   "id": "t09",
+   "unidad": "Public",
+   "division": "D4",
+   "clasificacion": "Consultor Especialista",
+   "promedioMensual": 114802.8,
+   "nota": ""
+  },
+  {
+   "id": "t10",
+   "unidad": "Public",
+   "division": "D4",
+   "clasificacion": "PMO I",
+   "promedioMensual": 82348.3937,
+   "nota": ""
+  },
+  {
+   "id": "t11",
+   "unidad": "Public",
+   "division": "D4",
+   "clasificacion": "PMO II",
+   "promedioMensual": 114802.8,
+   "nota": "Implementaciones complejas máximo 40% de asignación (Ilsa Frigo, Delmex)"
+  },
+  {
+   "id": "t12",
+   "unidad": "SFSF",
+   "division": "D8",
+   "clasificacion": "Consultor Especialista",
+   "promedioMensual": 196170.4499,
+   "nota": ""
+  },
+  {
+   "id": "t13",
+   "unidad": "SFSF",
+   "division": "D8",
+   "clasificacion": "Consultor I",
+   "promedioMensual": 68869.7366,
+   "nota": ""
+  },
+  {
+   "id": "t14",
+   "unidad": "SFSF",
+   "division": "D8",
+   "clasificacion": "Consultor II",
+   "promedioMensual": 95690.1186,
+   "nota": ""
+  },
+  {
+   "id": "t15",
+   "unidad": "SFSF",
+   "division": "D8",
+   "clasificacion": "Consultor III",
+   "promedioMensual": 134096.4901,
+   "nota": ""
+  },
+  {
+   "id": "t16",
+   "unidad": "SFSF",
+   "division": "D8",
+   "clasificacion": "PMO II",
+   "promedioMensual": 180403.0502,
+   "nota": ""
+  },
+  {
+   "id": "t17",
+   "unidad": "AMS",
+   "division": "D20",
+   "clasificacion": "Consultor I",
+   "promedioMensual": 68869.7366,
+   "nota": ""
+  },
+  {
+   "id": "t18",
+   "unidad": "AMS",
+   "division": "D20",
+   "clasificacion": "Consultor II",
+   "promedioMensual": 104910.9512,
+   "nota": ""
+  },
+  {
+   "id": "t19",
+   "unidad": "AMS",
+   "division": "D20",
+   "clasificacion": "Consultor III",
+   "promedioMensual": 141224.9281,
+   "nota": ""
+  },
+  {
+   "id": "t20",
+   "unidad": "AMS",
+   "division": "D20",
+   "clasificacion": "PMO I",
+   "promedioMensual": 150375.0096,
+   "nota": ""
+  },
+  {
+   "id": "t21",
+   "unidad": "AMS",
+   "division": "D31",
+   "clasificacion": "Consultor I SFSF",
+   "promedioMensual": 68869.7366,
+   "nota": ""
+  },
+  {
+   "id": "t22",
+   "unidad": "AMS",
+   "division": "D31",
+   "clasificacion": "Consultor II SFSF",
+   "promedioMensual": 103237.8568,
+   "nota": ""
+  },
+  {
+   "id": "t23",
+   "unidad": "AMS",
+   "division": "D31",
+   "clasificacion": "Consultor III SFSF",
+   "promedioMensual": 113155.6472,
+   "nota": ""
+  },
+  {
+   "id": "t24",
+   "unidad": "AMS",
+   "division": "D31",
+   "clasificacion": "PMO II SFSF",
+   "promedioMensual": 150012.4094,
+   "nota": ""
+  },
+  {
+   "id": "t25",
+   "unidad": "Especialidades",
+   "division": "—",
+   "clasificacion": "EWM, TRM, RE, TM y PP",
+   "promedioMensual": 192201.6212,
+   "nota": "Verificar cada caso, considerando su mayor especialización y disponibilidad limitada en el mercado."
+  }
+ ],
+ "v": 1,
+ "u": 0,
+ "por": "Carga inicial (Proyección tarifas 2027)"
+}

@@ -53,7 +53,8 @@
       ['/correo-cliente.html','Redactor de Correos a Cliente'],
       ['/partners.html','Partners'],
       ['/rentabilidad.html','Rentabilidad de Proyectos'],
-      ['/ams.html','Seguimiento de AMS']
+      ['/ams.html','Seguimiento de AMS'],
+      ['/tarifario.html','Tarifario']
     ]},
     { id:'finanzas', titulo:'Finanzas', icono:'coin', items:[
       ['/cartera.html','Cartera Vencida']
