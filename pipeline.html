@@ -254,6 +254,11 @@
   .fi-medd .r1{--c:#D2504F} .fi-medd .r2{--c:#E0A93A} .fi-medd .r3{--c:#2E9E5B} .fi-medd .r0{--c:#C9D3E2}
   .fi-medd p{margin:6px 0 0; font-size:12px; color:var(--grey);}
   @media(max-width:700px){ .sh-grid{grid-template-columns:1fr;} .sheet.modern{border-radius:20px 20px 0 0;} }
+  .dm-folder{display:flex; align-items:center; gap:14px; padding:14px 16px; border-radius:16px; text-decoration:none; color:var(--ink); background:linear-gradient(135deg,#EEF5FF,#F8FBFF); border:1px solid #CFE0F5; transition:transform .15s, box-shadow .15s, border-color .15s;}
+  .dm-folder:hover{transform:translateY(-2px); box-shadow:0 10px 24px rgba(30,60,110,.16); border-color:var(--blue);}
+  .dm-folder .fic{font-size:28px; flex:none;} .dm-folder .ftx{flex:1; min-width:0;} .dm-folder b{display:block; font-size:13.5px; color:var(--navy2); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .dm-folder .ftx span{display:block; font-size:11px; color:var(--greyl); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .dm-folder .fgo{flex:none; font-size:12px; font-weight:600; color:#fff; background:linear-gradient(135deg,#1E5BB8,#2F7BE0); padding:8px 12px; border-radius:10px;}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 </head>
@@ -1055,6 +1060,21 @@ function dealFinalRect(){
 }
 function stageLabelOf(id){ return (STAGES.find(s=>s.id===id)||{}).label || id; }
 function enc(s){ return encodeURIComponent(s||''); }
+function folderName(url){
+  try{
+    const u = new URL(url); const id = u.searchParams.get('id');
+    const path = decodeURIComponent(id || u.pathname).split('/').filter(x=>x && x!=='Forms' && !/\.aspx$/i.test(x) && !/^allitems/i.test(x) && !/^:[a-z]:$/.test(x) && x!=='r' && x!=='sites');
+    return { name: path[path.length-1] || 'Carpeta de la oportunidad', trail: path.slice(0,-1).slice(-2).join(' › '), host: u.hostname };
+  }catch(e){ return { name:'Carpeta de la oportunidad', trail:'', host:'' }; }
+}
+function dealFiles(p){
+  if(!p.sharepoint) return `<div class="dm-files">📁 Esta oportunidad aún no tiene carpeta.<br><span style="font-size:11.5px;">Agrega la liga de SharePoint en “Editar datos” para tener acceso directo aquí.</span></div>`;
+  const f = folderName(p.sharepoint);
+  return `<a class="dm-folder" href="${esc(p.sharepoint)}" target="_blank" rel="noopener">
+    <span class="fic">📁</span>
+    <span class="ftx"><b>${esc(f.name)}</b><span>${f.trail ? esc(f.trail)+' · ' : ''}${esc(f.host)}</span></span>
+    <span class="fgo">Abrir carpeta ↗</span></a>`;
+}
 function dealActions(p){
   const c = enc(p.client);
   const a = [
@@ -1069,7 +1089,6 @@ function dealActions(p){
     ? `<button class="dm-act${x.primary?' primary':''}" onclick="${x.onclick}"><span class="ic">${x.ic}</span><span><b>${x.t}</b><span>${x.s}</span></span></button>`
     : `<a class="dm-act${x.primary?' primary':''}" href="${x.href}" target="_blank" rel="noopener"><span class="ic">${x.ic}</span><span><b>${x.t}</b><span>${x.s}</span></span></a>`).join('');
   if(p.ficha) html += `<button class="dm-act" onclick="closeDeal(true); viewFicha('${p.id}')"><span class="ic">📋</span><span><b>Ver ficha del cliente</b><span>Respuestas completas de la ficha recibida</span></span></button>`;
-  if(p.sharepoint) html += `<a class="dm-act" href="${esc(p.sharepoint)}" target="_blank" rel="noopener"><span class="ic">📁</span><span><b>Abrir documentos</b><span>Carpeta de SharePoint</span></span></a>`;
   return html;
 }
 function dealHTML(p){
@@ -1114,7 +1133,7 @@ function dealHTML(p){
       </div>
       <aside>
         <div class="dm-sec"><h4>Acciones</h4><div class="dm-acts">${dealActions(p)}</div></div>
-        <div class="dm-sec"><h4>Archivos de la oportunidad</h4><div class="dm-files">📎 Aquí vivirán los documentos de esta oportunidad.<br><span style="font-size:11.5px;">Próximamente</span></div></div>
+        <div class="dm-sec"><h4>Archivos de la oportunidad</h4>${dealFiles(p)}</div>
       </aside>
     </div>
     <div class="dm-foot">
