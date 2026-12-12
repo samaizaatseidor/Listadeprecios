@@ -4,7 +4,7 @@
 (function (root) {
   'use strict';
   let K = null, X = null, host = null, A = null, hooks = {}, active = 'resumen';
-  const st = { eq: 7, wk: null, shown: {}, openWk: {} };
+  const st = { eq: 7, wk: null, shown: {}, openWk: {}, open: {} };
   const D = 'Datos Proyecto', DM = 'Datos Maestros', E = 'Estimación MX', Q = 'Equipo Consultoría', ME = 'Modelo Económico', PR = 'Prov., Serv. Int. y 3ros', VA = 'Valores Añadidos',
     VI = 'Viáticos', CF = 'Costo Financiero', HI = 'Hitos Facturación', RI = 'Riesgos Identificados', SU = 'Supuestos', DE = 'Desarrollos Identificados';
   const PH_ROWS = [9, 20, 31, 42, 53];                       // fila de cada fase en Estimación MX
@@ -148,15 +148,16 @@
     for (let k = 1; k <= N; k++) h += '<div class="wn">' + k + '</div>'; h += '</div>';
     ph.forEach(p => {
       const s = Math.max(1, Math.floor(p.s)), e = Math.min(N, Math.floor(p.e));
-      h += '<div class="gr pr" style="grid-template-columns:' + gridCols + '"><div class="nm"><b style="background:' + p.col + '"></b>' + esc(p.name) + '<small>' + FM.n1(p.jorn) + ' jorn.</small></div><div class="c">' + s + '</div><div class="c">' + FM.n1(p.dur) + '</div>' +
+      const [a0, b0] = PH_ACT[p.i]; let nAct = 0; for (let r = a0; r <= b0; r++) if (val(E, 'A' + r)) nAct++;
+      h += '<div class="gr pr" style="grid-template-columns:' + gridCols + '"><div class="nm tg" data-ph="' + p.i + '" role="button" tabindex="0" aria-expanded="' + !!st.open[p.i] + '"><span class="chev' + (st.open[p.i] ? ' o' : '') + '">▸</span><b style="background:' + p.col + '"></b>' + esc(p.name) + '<small>' + FM.n1(p.jorn) + ' jorn. · ' + nAct + ' act.</small></div><div class="c">' + s + '</div><div class="c">' + FM.n1(p.dur) + '</div>' +
         '<div class="bar" style="grid-column:' + (3 + s) + ' / span ' + Math.max(1, e - s + 1) + ';background:' + p.col + '"></div></div>';
       const [a, b] = PH_ACT[p.i]; let lastU = a - 1; for (let r = a; r <= b; r++) if (val(E, 'A' + r)) lastU = r; const shown = Math.min(b, Math.max(lastU + 1, st.shown['act' + p.i] || 0));
-      for (let r = a; r <= shown; r++) {
+      if (st.open[p.i]) for (let r = a; r <= shown; r++) {
         const ns = val(E, 'D' + r), nd = val(E, 'F' + r); const as = isN(ns) ? Math.max(1, ns) : s, ad = isN(nd) ? Math.max(1, nd) : (e - s + 1); const filled = !!val(E, 'A' + r);
         h += '<div class="gr ac" style="grid-template-columns:' + gridCols + '"><div class="nm">' + inp(E, 'A' + r, { ph: 'Nueva actividad…' }) + '</div><div class="c">' + inp(E, 'D' + r, { t: 'n', ph: String(s) }) + '</div><div class="c">' + inp(E, 'F' + r, { t: 'n', ph: String(e - s + 1) }) + '</div>' +
           (filled ? '<div class="bar l" style="grid-column:' + (3 + Math.min(N, as)) + ' / span ' + Math.max(1, Math.min(ad, N - as + 1)) + ';background:' + p.col + '"></div>' : '') + '</div>';
       }
-      if (shown < b) h += '<div class="gr"><button class="ap-add s" data-addact="' + p.i + '" data-n="' + (shown + 1) + '">+ Actividad</button></div>';
+      if (st.open[p.i] && shown < b) h += '<div class="gr"><button class="ap-add s" data-addact="' + p.i + '" data-n="' + (shown + 1) + '">+ Actividad</button></div>';
     });
     g.innerHTML = h + '</div>';
     // carga semanal
@@ -171,20 +172,19 @@
     const ph = [0, 1, 2, 3, 4].filter(i => num(get(D, 'B' + (11 + i))) > 0);
     const roles = dvList(Q, 'D7'), ws = dvList(Q, 'B7');
     let used = rowsEq(); const lastU = used.length ? used[used.length - 1] : 6; const n = Math.min(41, Math.max(lastU + 1, 7 + 3, st.eq)); st.eq = n;
-    let h = '<div class="tw"><table class="ap-t eq"><thead><tr><th rowspan="2">Cargo</th><th rowspan="2">Rol (define la tarifa)</th><th rowspan="2">Workstream</th><th rowspan="2">Nombre</th><th rowspan="2">Costo/día</th>' +
-      ph.map(i => '<th colspan="2" class="ph" style="border-top-color:' + PH_COL[i] + '">' + esc(get(D, 'A' + (11 + i))) + '<small>' + FM.n1(get(D, 'H' + (11 + i))) + ' jorn. en la fase</small></th>').join('') + '<th rowspan="2">Total jorn.</th><th rowspan="2">Costo</th><th rowspan="2"></th></tr><tr>' +
-      ph.map(() => '<th class="sb">Jornadas</th><th class="sb">On-site</th>').join('') + '</tr></thead><tbody>';
+    let h = '<div class="tw"><table class="ap-t eq"><thead><tr><th rowspan="2">Cargo</th><th rowspan="2">Rol (define la tarifa)</th><th rowspan="2">Workstream</th><th rowspan="2">Costo/día</th>' +
+      ph.map(i => '<th class="ph" style="border-top-color:' + PH_COL[i] + '">' + esc(get(D, 'A' + (11 + i))) + '<small>' + FM.n1(get(D, 'H' + (11 + i))) + ' jorn. en la fase</small></th>').join('') + '<th rowspan="2">Total jorn.</th><th rowspan="2">Costo</th><th rowspan="2"></th></tr><tr>' +
+      ph.map(() => '<th class="sb">Jornadas</th>').join('') + '</tr></thead><tbody>';
     for (let r = 7; r <= n; r++) {
-      const er = r + 62; h += '<tr data-r="' + r + '"><td>' + inp(E, 'A' + er, { ph: 'FI, PM…' }) + '</td><td>' + inp(Q, 'D' + r, { sel: roles }) + '</td><td>' + inp(Q, 'B' + r, { sel: ws }) + '</td><td>' + inp(Q, 'C' + r, { ph: 'Nombre' }) + '</td><td class="r">' + live(Q, 'E' + r, 'n0') + '</td>';
-      ph.forEach(i => { const q = Q_PH[i]; const j = get(Q, q.jt + r), on = get(Q, q.on + r);
-        h += '<td><input class="ap-in n jn" data-jt="' + r + '|' + i + '" inputmode="decimal" value="' + (isN(j) && j !== 0 ? Number(j.toFixed(2)) : '') + '"' + (hooks.ro && hooks.ro() ? ' disabled' : '') + '></td>' +
-          '<td><input class="ap-in n jn" data-on="' + r + '|' + i + '" inputmode="decimal" value="' + (isN(on) && on !== 0 ? Number(on.toFixed(2)) : '') + '"' + (hooks.ro && hooks.ro() ? ' disabled' : '') + '></td>'; });
+      const er = r + 62; h += '<tr data-r="' + r + '"><td>' + inp(E, 'A' + er, { ph: 'Arquitecto, PM Director, Consultor Externo…' }) + '</td><td>' + inp(Q, 'D' + r, { sel: roles }) + '</td><td>' + inp(Q, 'B' + r, { sel: ws }) + '</td><td class="r">' + live(Q, 'E' + r, 'n0') + '</td>';
+      ph.forEach(i => { const q = Q_PH[i]; const j = get(Q, q.jt + r);
+        h += '<td><input class="ap-in n jn" data-jt="' + r + '|' + i + '" inputmode="decimal" value="' + (isN(j) && j !== 0 ? Number(j.toFixed(2)) : '') + '"' + (hooks.ro && hooks.ro() ? ' disabled' : '') + '></td>'; });
       h += '<td class="r"><b>' + live(Q, 'AV' + r, 'n1') + '</b></td><td class="r">' + live(Q, 'AX' + r, 'n0') + '</td><td><button class="ico" data-wk="' + r + '" title="Asignación semanal">📅</button></td></tr>';
-      if (st.openWk[r]) h += '<tr class="wkr"><td colspan="' + (8 + ph.length * 2) + '">' + weeklyEditor(r) + '</td></tr>';
+      if (st.openWk[r]) h += '<tr class="wkr"><td colspan="' + (7 + ph.length) + '">' + weeklyEditor(r) + '</td></tr>';
     }
-    h += '</tbody><tfoot><tr><td colspan="5">Total del equipo</td>' + ph.map(i => '<td class="r">' + live(Q, Q_PH[i].jt + '42', 'n1') + '</td><td class="r">' + live(Q, Q_PH[i].on + '42', 'n1') + '</td>').join('') + '<td class="r"><b>' + live(Q, 'AV42', 'n1') + '</b></td><td class="r">' + live(Q, 'AX42', 'n0') + '</td><td></td></tr></tfoot></table></div>';
+    h += '</tbody><tfoot><tr><td colspan="4">Total del equipo</td>' + ph.map(i => '<td class="r">' + live(Q, Q_PH[i].jt + '42', 'n1') + '</td>').join('') + '<td class="r"><b>' + live(Q, 'AV42', 'n1') + '</b></td><td class="r">' + live(Q, 'AX42', 'n0') + '</td><td></td></tr></tfoot></table></div>';
     if (n < 41) h += '<button class="ap-add" data-addeq="1">+ Agregar consultor</button>';
-    return card('Equipo y jornadas', '<p class="mute">Escribe las <b>jornadas (man-days)</b> de cada consultor por fase; se reparten parejo en las semanas de la fase. Con 📅 las ajustas semana por semana. «On-site» son las jornadas presenciales (generan viáticos).</p>' + h) +
+    return card('Equipo y jornadas', '<p class="mute">Escribe las <b>jornadas (man-days)</b> de cada consultor por fase; se reparten parejo en las semanas de la fase. Con 📅 las ajustas semana por semana.</p>' + h) +
       '<div class="kpis sm">' + kpi('Jornadas totales', live(Q, 'AV42', 'n1')) + kpi('Costo de consultoría', live(Q, 'AX42', 'm')) + kpi('Tarifa promedio SAP', live(ME, 'C15', 'm'), 'por jornada') + '</div>';
   }
   function weeklyEditor(r) {
@@ -271,6 +271,7 @@
     if (active === 'equipo' && s === D && /^[ABC]1[1-5]$/.test(r)) keepScroll(draw);
   }
   function onClick(e) {
+    const tg = e.target.closest('[data-ph]'); if (tg) { const i = +tg.dataset.ph; st.open[i] = !st.open[i]; keepScroll(draw); return; }
     const b = e.target.closest('[data-add],[data-addact],[data-addeq],[data-wk],[data-go],[data-use],[data-tab]'); if (!b) return;
     if (b.dataset.tab) { active = b.dataset.tab; draw(); return; }
     if (b.dataset.go) { active = b.dataset.go; draw(); return; }
@@ -323,7 +324,7 @@
 .ro{padding:8px 2px;font-size:14px;color:var(--n);font-weight:600}.ro.big{font-size:20px}.mute{color:#8A97AC;font-size:12.5px}
 .tw{overflow:auto;border:1px solid var(--l);border-radius:12px}.ap-t{border-collapse:collapse;width:100%;font-size:13px}.ap-t th{background:#F6F8FC;color:var(--g);font-weight:600;font-size:11.5px;text-align:left;padding:9px 10px;border-bottom:1px solid var(--l);white-space:nowrap;vertical-align:bottom}
 .ap-t td{padding:5px 6px;border-bottom:1px solid #EEF2F9;vertical-align:middle}.ap-t td.r{text-align:right;padding-right:12px;white-space:nowrap}.ap-t tbody tr:hover td{background:#FAFCFF}.ap-t tfoot td{background:#F6F8FC;font-weight:700;padding:9px 10px;color:var(--n)}.ap-t th small{display:block;font-weight:400;color:#8A97AC;font-size:11px;margin-top:2px}
-.ap-t th.ph{border-top:3px solid;text-align:center}.ap-t th.sb{text-align:center;font-size:11px}.ap-t.eq .jn{width:66px}.ap-t.eq td:nth-child(2) select{min-width:190px}.ap-t.mini th,.ap-t.mini td{padding:6px 10px;text-align:center}
+.ap-t th.ph{border-top:3px solid;text-align:center}.ap-t th.sb{text-align:center;font-size:11px}.ap-t.eq .jn{width:66px}.ap-t.eq td:first-child{min-width:300px}.ap-t.eq td:first-child .ap-in{width:100%;min-width:280px}.gr .nm.tg{cursor:pointer;user-select:none}.gr .nm.tg:hover{color:#1E5BB8}.chev{display:inline-block;font-size:11px;color:#8A97AC;transition:transform .15s;width:12px}.chev.o{transform:rotate(90deg)}.ap-t.eq td:nth-child(2) select{min-width:190px}.ap-t.mini th,.ap-t.mini td{padding:6px 10px;text-align:center}
 .ap-add{margin-top:10px;border:1px dashed #B6C6E0;background:#fff;color:var(--b);padding:8px 16px;border-radius:10px;cursor:pointer;font:inherit;font-size:13px;font-weight:600}.ap-add:hover{background:#F2F7FF}.ap-add.s{padding:3px 10px;font-size:12px;margin:2px 0 6px;justify-self:start;grid-column:1/span 2}
 .ico{border:0;background:none;cursor:pointer;font-size:16px;opacity:.6}.ico:hover{opacity:1}
 .wkr td{background:#F6F9FF;padding:12px 16px!important}.wke b{font-size:12px;color:var(--g)}.wkg{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.wkg label{display:block;border-bottom:3px solid;border-radius:6px;background:#fff;width:54px;padding:2px 4px}.wkg span{display:block;font-size:10px;color:#8A97AC;text-align:center}.wkg .ap-in{padding:3px 4px;background:#fff;text-align:center}
