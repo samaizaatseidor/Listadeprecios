@@ -372,6 +372,21 @@ async function actualizarTarifas(){
   if(!difs.length){ modal('Tarifas al día','<p>'+esc(info)+'</p><p>Ninguna tarifa por hora cambió.</p>',[{t:'Cerrar'}]); return; }
   modal('Actualizar tarifas','<div class="warn">'+esc(info)+'. Cambiarán los costos y el precio de esta alta.</div><div class="df"><b>Rol</b><b>Tarifa/hora actual</b><b>Nueva</b></div>'+difs.map(d=>`<div class="df"><span>${esc(d.rol)}</span><span class="a">${usd(d.a)}</span><span class="b">${usd(d.b)}</span></div>`).join(''),[{t:'Cancelar'},{t:'Aceptar y actualizar',p:1,f:()=>{ A.maestros=nm; pintar(); }}]);
 }
+// Margen directo %, margen bruto % y EBITDA (USD) del Modelo Económico; Ventas en WBR los lee de la alta
+function resultadosAlta(){
+  try{
+    if(A.tipo==='proyecto'){
+      const {M}=AltaProyecto.ctx(); const g=(h,c)=>M.get(h,c), num=v=>typeof v==='number'&&isFinite(v)?v:null;
+      if(!(num(g('Modelo Económico','N6'))>0)) return null;
+      const mon=String(g('Datos Maestros','B5')||'USD'); let k=1;
+      if(mon!=='USD'){ const rate=m=>{ for(let r=10;r<=13;r++) if(g('Datos Maestros','A'+r)===m) return num(g('Datos Maestros','C'+r)); return null; }; const a=rate(mon), b=rate('USD'); k=(a&&b)?a/b:null; }
+      const e=num(g('Modelo Económico','N16')), md=num(g('Modelo Económico','N14')), mb=num(g('Modelo Económico','N15'));
+      return {md:md==null?null:md*100, mb:mb==null?null:mb*100, ebitda:(e==null||k==null)?null:e*k, moneda:'USD'};
+    }
+    const c=calc(A); if(c.err||!(c.rev>0)) return null;
+    return {md:c.f(c.mDir)*100, mb:c.f(c.mBru)*100, ebitda:c.ebit, moneda:'USD'};
+  }catch(e){ return null; }
+}
 function precioFinal(){
   try{
     if(A.tipo==='proyecto'){ const {M}=AltaProyecto.ctx(); const v=M.get('Modelo Económico','N6'); return {p:typeof v==='number'?v:0,m:String(M.get('Datos Maestros','B5')||'USD')}; }
@@ -382,6 +397,7 @@ async function guardar(){
   if(A.estado==='revision'&&!String(A.revisor||'').trim()){ toast('Indica con quién se está revisando.'); return; }
   if(A.estado==='aprobada'&&!String(A.aprobadoPor||'').trim()){ toast('Indica quién la aprobó.'); return; }
   { const pf=precioFinal(); A.precioFinal=pf.p>0?Math.round(pf.p*100)/100:0; A.precioMoneda=pf.m; }
+  A.resultados=resultadosAlta();
   const r=await fetch('/api/altas',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:A.id,v:A.v,datos:A})});
   const d=await r.json().catch(()=>({})); if(!d.ok){ toast(d.error||'No se pudo guardar.'); if(d.conflicto) abrir(); return; }
   toast('✓ Alta guardada'); await abrir();

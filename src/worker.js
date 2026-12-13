@@ -1917,11 +1917,15 @@ ${texto && String(texto).trim() ? 'MÉTRICAS A EXPLICAR (una por línea o separa
       const ahora = Date.now();
       const idxRaw = await env.PM_KV.get('altas_idx');
       const idx = idxRaw ? JSON.parse(idxRaw) : [];
-      const resumen = a => ({ id: a.id, tipo: a.tipo, cliente: a.cliente || '', proyecto: a.proyecto || '', deal: a.deal || '', u: a.u, por: a.por, creado: a.creado, creadoPor: a.creadoPor, estado: a.estado || 'borrador', revisor: a.estado === 'revision' ? String(a.revisor || '').slice(0, 120) : '', aprobadoPor: a.estado === 'aprobada' ? String(a.aprobadoPor || '').slice(0, 120) : '' });
+      const resumen = a => ({ id: a.id, tipo: a.tipo, cliente: a.cliente || '', proyecto: a.proyecto || '', deal: a.deal || '', u: a.u, por: a.por, creado: a.creado, creadoPor: a.creadoPor, estado: a.estado || 'borrador', revisor: a.estado === 'revision' ? String(a.revisor || '').slice(0, 120) : '', aprobadoPor: a.estado === 'aprobada' ? String(a.aprobadoPor || '').slice(0, 120) : '', res: a.resultados || null });
       const limpia = a => {
         const o = JSON.parse(JSON.stringify(a));
         o.estado = ['revision', 'aprobada'].includes(o.estado) ? o.estado : 'borrador'; o.revisor = String(o.revisor || '').slice(0, 120); o.aprobadoPor = String(o.aprobadoPor || '').slice(0, 120);
         o.cliente = String(o.cliente || '').slice(0, 200); o.proyecto = String(o.proyecto || '').slice(0, 200); o.deal = String(o.deal || '').slice(0, 80);
+        // Resultados del Modelo Económico (los calcula la página al guardar; Ventas en WBR los lee de aquí)
+        { const r = o.resultados, n = x => (x === null || x === undefined || x === '' || !isFinite(Number(x))) ? null : Math.round(Number(x) * 100) / 100;
+          o.resultados = (r && typeof r === 'object') ? { md: n(r.md), mb: n(r.mb), ebitda: n(r.ebitda), moneda: String(r.moneda || 'USD').slice(0, 5), en: new Date().toISOString() } : null;
+          if (o.resultados && o.resultados.md === null && o.resultados.mb === null && o.resultados.ebitda === null) o.resultados = null; }
         return o;
       };
       if (body.accion === 'crear') {
@@ -2105,7 +2109,10 @@ ${texto && String(texto).trim() ? 'MÉTRICAS A EXPLICAR (una por línea o separa
       const JH = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' };
       const j = (o, s) => new Response(JSON.stringify(o), { status: s || 200, headers: JH });
       let mg = {}; try { const r = await env.PM_KV.get('wbr_ventas_margenes'); if (r) mg = JSON.parse(r) || {}; } catch (e) { mg = {}; }
-      if (request.method === 'GET') return j({ ok: true, margenes: mg });
+      if (request.method === 'GET') {
+        let altas = []; try { const ix = JSON.parse(await env.PM_KV.get('altas_idx') || '[]'); altas = ix.filter(a => a.res).map(a => ({ id: a.id, tipo: a.tipo, cliente: a.cliente, proyecto: a.proyecto, estado: a.estado || 'borrador', u: a.u, res: a.res })); } catch (e) { altas = []; }
+        return j({ ok: true, margenes: mg, altas });
+      }
       if (request.method !== 'POST') return j({ ok: false, error: 'Método no permitido' }, 405);
       let body; try { body = await request.json(); } catch (e) { return j({ ok: false, error: 'JSON inválido' }, 400); }
       const key = String(body.key || '').trim().slice(0, 240);
