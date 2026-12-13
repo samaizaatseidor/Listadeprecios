@@ -286,6 +286,7 @@
   }
   function onClick(e) {
     const tg = e.target.closest('[data-ph]'); if (tg) { const i = +tg.dataset.ph; st.open[i] = !st.open[i]; keepScroll(draw); return; }
+    const xn = e.target.closest('[data-xnew]'); if (xn) { root.AltaExtras.dialog(A, id => { if (hooks.dirty) hooks.dirty(); active = 'x:' + id; draw(); }, Object.keys((K.MODEL && K.MODEL.file) || {})); return; }
     const b = e.target.closest('[data-add],[data-addact],[data-addeq],[data-delr],[data-wk],[data-go],[data-use],[data-tab]'); if (!b) return;
     if (b.dataset.tab) { active = b.dataset.tab; draw(); return; }
     if (b.dataset.go) { active = b.dataset.go; draw(); return; }
@@ -302,13 +303,19 @@
       '<div class="hr"><div class="pz">' + live(ME, 'N6', 'm') + ' <small>' + esc(cur()) + '</small></div>' + stat(ME, 'N19') + '</div></div>';
   }
   function draw() {
-    const tabs = TABS.map(t => '<button class="' + (t[0] === active ? 'on' : '') + '" data-tab="' + t[0] + '">' + t[1] + '</button>').join('');
-    host.innerHTML = head() + '<nav class="ap-tabs">' + tabs + '</nav><div class="ap-body">' + VIEWS[active]() + '</div>';
+    const ex = (A && A.extras) || [], ro0 = hooks.ro && hooks.ro();
+    if (active.startsWith('x:') && !ex.some(x => 'x:' + x.id === active)) active = 'resumen';
+    const tabs = TABS.map(t => '<button class="' + (t[0] === active ? 'on' : '') + '" data-tab="' + t[0] + '">' + t[1] + '</button>').join('') +
+      ex.map(x => '<button class="' + ('x:' + x.id === active ? 'on' : '') + '" data-tab="x:' + x.id + '">' + esc(x.nombre) + '</button>').join('') +
+      (ro0 ? '' : '<button class="xnew" data-xnew="1" title="Agregar una pestaña adicional">＋ Pestaña</button>');
+    const body = active.startsWith('x:') ? root.AltaExtras.view(A, active.slice(2), ro0) : VIEWS[active]();
+    host.innerHTML = head() + '<nav class="ap-tabs">' + tabs + '</nav><div class="ap-body">' + body + '</div>';
     if (active === 'crono') drawGantt();
   }
   function mount(el, alta, h, core) {
     K = core; X = K.X; A = alta; hooks = h || {}; host = el; defTables(); injectCss();
     if (!host.dataset.wired) { host.addEventListener('change', onChange); host.addEventListener('click', onClick); host.dataset.wired = 1; }
+    if (root.AltaExtras) { root.AltaExtras.injectCss(); if (!host.dataset.xwired) { root.AltaExtras.wire(host, () => A, to => { if (typeof to === 'string') active = to; keepScroll(draw); }, () => hooks.dirty && hooks.dirty(), () => !!(hooks.ro && hooks.ro())); host.dataset.xwired = 1; } }
     host.classList.add('ap'); draw();
   }
   function injectCss() {
@@ -322,7 +329,7 @@
 .chip.ok{background:#E3F6EC;color:#157347;border-color:#BFE6D0}.chip.warn{background:#FFF3D6;color:#9A6700;border-color:#F3DFA2}.chip.bad{background:#FDE4E4;color:#B42318;border-color:#F6BDBD}
 .ap-hero .chip{background:rgba(255,255,255,.16);color:#fff;border-color:rgba(255,255,255,.3)}.ap-hero .chip.ok{background:#1AA36A;color:#fff}.ap-hero .chip.warn{background:#F2A900;color:#1b1b1b}.ap-hero .chip.bad{background:#E5484D;color:#fff}
 .ap-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px;position:sticky;top:0;z-index:5;background:#F3F6FB;padding:8px 0}
-.ap-tabs button{border:1px solid var(--l);background:#fff;color:var(--g);padding:8px 14px;border-radius:999px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit}.ap-tabs button:hover{border-color:var(--b);color:var(--b)}.ap-tabs button.on{background:var(--n);border-color:var(--n);color:#fff}
+.ap-tabs button{border:1px solid var(--l);background:#fff;color:var(--g);padding:8px 14px;border-radius:999px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit}.ap-tabs button.xnew{border-style:dashed;color:var(--b)}.ap-tabs button:hover{border-color:var(--b);color:var(--b)}.ap-tabs button.on{background:var(--n);border-color:var(--n);color:#fff}
 .ap-card{background:#fff;border:1px solid var(--l);border-radius:18px;padding:20px 22px;margin-bottom:14px;box-shadow:0 1px 2px rgba(14,30,63,.04)}
 .ap-card>.ch{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:14px}.ap-card h3{margin:0;font-size:16px;color:var(--n)}.ap-card .ch span{font-size:12px;color:#8A97AC}
 .g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:14px}.g2 .ap-card{margin-bottom:0}.g2{margin-bottom:14px}

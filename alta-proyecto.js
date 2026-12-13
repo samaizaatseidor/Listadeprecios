@@ -276,6 +276,7 @@
         .replace(/(<conditionalFormatting sqref=")L7:L41(")/, '$1L7:L41 L' + EQ_T0 + ':L' + (EQ_T0 + EQ_N - 1) + '$2');
       z.file(path, xml);
     }
+    if (A.extras && A.extras.length && root.AltaExtras) await root.AltaExtras.addToZip(z, A.extras);
     let wbx = await z.file('xl/workbook.xml').async('string');
     wbx = /<calcPr[^>]*>/.test(wbx) ? wbx.replace(/<calcPr[^>]*?\/?>/, '<calcPr calcId="191029" fullCalcOnLoad="1"/>') : wbx.replace('</workbook>', '<calcPr calcId="191029" fullCalcOnLoad="1"/></workbook>');
     z.file('xl/workbook.xml', wbx);

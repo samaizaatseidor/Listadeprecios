@@ -139,8 +139,9 @@
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <script src="/xlcalc.js?v=1"></script>
-<script src="/alta-app.js?v=5"></script>
-<script src="/alta-proyecto.js?v=4"></script>
+<script src="/alta-app.js?v=6"></script>
+<script src="/alta-proyecto.js?v=5"></script>
+<script src="/alta-extras.js?v=1"></script>
 <script>
 const Q=new URLSearchParams(location.search); const ID=(Q.get('id')||'').toUpperCase();
 let A=null, base='', T=null, TIPO='ams', TAB='res', AES=[];
@@ -391,10 +392,15 @@ document.getElementById('fup').addEventListener('change',async e=>{
   try{
     if(A.tipo==='proyecto'){
       const wbp=XLSX.read(await f.arrayBuffer(),{type:'array'}); if(!wbp.Sheets['Datos Proyecto']||!wbp.Sheets['Equipo Consultoría']){ modal('Archivo no válido','<p>No parece el Excel de Alta de proyecto (faltan hojas como "Datos Proyecto" o "Equipo Consultoría").</p>',[{t:'Cerrar'}]); return; }
+      const seguir=()=>{
       const {changes,avisos}=AltaProyecto.readUpload(wbp); const av=avisos.slice(0,12).map(a=>'<div class="warn">'+esc(a)+'</div>').join('');
       if(!changes.length){ modal('Sin cambios','<p>El Excel trae los mismos datos que el panel.</p>'+av,[{t:'Cerrar'}]); return; }
       const sh=v=>v===null||v===undefined||v===''?'—':String(v); const bySheet={}; changes.forEach(c=>(bySheet[c.s]=bySheet[c.s]||[]).push(c));
       modal('Esto sobrescribirá '+changes.length+' dato(s) del panel','<div class="warn">Revisa antes de aceptar. Si cancelas, el panel queda como está.</div>'+av+'<div class="df"><b>Hoja · celda</b><b>Panel (actual)</b><b>Excel (nuevo)</b></div>'+changes.slice(0,250).map(c=>`<div class="df"><span>${esc(c.s)} · ${c.ref}</span><span class="a">${esc(sh(c.a))}</span><span class="b">${esc(sh(c.b))}</span></div>`).join('')+(changes.length>250?'<p>…y '+(changes.length-250)+' más.</p>':'')+'<p style="color:#8A97AD;font-size:12px;margin-top:10px">Por hoja: '+Object.entries(bySheet).map(([k,v])=>k+' ('+v.length+')').join(' · ')+'</p>',[{t:'Cancelar'},{t:'Aceptar y sobrescribir',p:1,f:()=>{ AltaProyecto.applyChanges(changes); marcar(); toast('Datos cargados del Excel. Recuerda guardar.'); }}]);
+      };
+      const known=Object.keys(AltaProyecto.model().MODEL.file), ex=AltaExtras.extraSheets(wbp,known);
+      if(ex.length){ modal('Pestañas adicionales encontradas','<p>Este Excel trae '+ex.length+' pestaña(s) que no son de la plantilla de alta:</p><p><b>'+ex.map(e=>esc(e.nombre)).join(' · ')+'</b></p><p>¿Quieres importarlas como pestañas de esta alta?</p>',[{t:'Ahora no',f:seguir},{t:'Elegir cuáles importar',p:1,f:()=>AltaExtras.importar(A,wbp,known,{fin:()=>{ marcar(); pintarProy(); toast('Pestañas importadas. Recuerda guardar.'); seguir(); },omitir:seguir},'Pestañas adicionales')}]); return; }
+      seguir();
       return;
     }
     const wb=XLSX.read(await f.arrayBuffer(),{type:'array',cellDates:true});
