@@ -181,13 +181,25 @@
       const er = r + 62; h += '<tr data-r="' + r + '"><td>' + inp(E, 'A' + er, { ph: 'Arquitecto, PM Director, Consultor Externo…' }) + '</td><td>' + inp(Q, 'D' + r, { sel: roles }) + '</td><td>' + inp(Q, 'B' + r, { free: 'dl-ws', ph: 'Elige o escribe…' }) + '</td><td class="r">' + live(Q, 'E' + r, 'n0') + '</td>';
       ph.forEach(i => { const q = Q_PH[i]; const j = get(Q, q.jt + r);
         h += '<td><input class="ap-in n jn" data-jt="' + r + '|' + i + '" inputmode="decimal" value="' + (isN(j) && j !== 0 ? Number(j.toFixed(2)) : '') + '"' + (hooks.ro && hooks.ro() ? ' disabled' : '') + '></td>'; });
-      h += '<td class="r"><b>' + live(Q, 'AV' + r, 'n1') + '</b></td><td class="r">' + live(Q, 'AX' + r, 'n0') + '</td><td><button class="ico" data-wk="' + r + '" title="Asignación semanal">📅</button></td></tr>';
+      h += '<td class="r"><b>' + live(Q, 'AV' + r, 'n1') + '</b></td><td class="r">' + live(Q, 'AX' + r, 'n0') + '</td><td><button class="ico" data-wk="' + r + '" title="Asignación semanal">📅</button><button class="ico" data-delr="' + r + '" title="Eliminar esta línea">🗑</button></td></tr>';
       if (st.openWk[r]) h += '<tr class="wkr"><td colspan="' + (7 + ph.length) + '">' + weeklyEditor(r) + '</td></tr>';
     }
     h += '</tbody><tfoot><tr><td colspan="4">Total del equipo</td>' + ph.map(i => '<td class="r">' + live(Q, Q_PH[i].jt + '42', 'n1') + '</td>').join('') + '<td class="r"><b>' + live(Q, 'AV42', 'n1') + '</b></td><td class="r">' + live(Q, 'AX42', 'n0') + '</td><td></td></tr></tfoot></table></div>';
     if (n < EQ_ROWS.length) h += '<button class="ap-add" data-addeq="1">+ Agregar consultor</button>';
     return card('Equipo y jornadas', '<p class="mute">Escribe las <b>jornadas (man-days)</b> de cada consultor por fase; se reparten parejo en las semanas de la fase. Con 📅 las ajustas semana por semana.</p>' + h) +
       '<div class="kpis sm">' + kpi('Jornadas totales', live(Q, 'AV42', 'n1')) + kpi('Costo de consultoría', live(Q, 'AX42', 'm')) + kpi('Tarifa promedio SAP', live(ME, 'C15', 'm'), 'por jornada') + '</div>';
+  }
+  function delEq(r) {
+    if (hooks.ro && hooks.ro()) return;
+    const i = EQ_ROWS.indexOf(r); if (i < 0) return;
+    const nm = val(E, 'A' + (r + 62)) || val(Q, 'D' + r) || 'esta línea'; if (!confirm('¿Eliminar «' + nm + '»?')) return;
+    const cols = (sh, row) => Object.keys(K.MODEL.cells[sh]).filter(a => +a.replace(/\D/g, '') === row && K.MODEL.cells[sh][a].in && K.MODEL.cells[sh][a].f === undefined);
+    const pair = row => [[Q, row], [E, row + 62]];
+    for (let k = i; k < EQ_ROWS.length; k++) {   // recorre las líneas siguientes hacia arriba y limpia la última
+      const cur = EQ_ROWS[k], nxt = EQ_ROWS[k + 1];
+      pair(cur).forEach(([sh, row]) => cols(sh, row).forEach(a => { const c = a.replace(/\d/g, ''); const v = nxt ? val(sh, c + (sh === Q ? nxt : nxt + 62)) : null; K.setInput(sh, a, v === '' || v === undefined ? null : v); }));
+    }
+    keepScroll(draw);
   }
   function weeklyEditor(r) {
     const er = r + 62, ph = phases(); const N = Math.min(60, Math.max(4, Math.ceil(Math.max(0, ...ph.map(p => p.e))))); let h = '<div class="wke"><b>Días por semana (máx. 5)</b><div class="wkg">';
@@ -274,11 +286,12 @@
   }
   function onClick(e) {
     const tg = e.target.closest('[data-ph]'); if (tg) { const i = +tg.dataset.ph; st.open[i] = !st.open[i]; keepScroll(draw); return; }
-    const b = e.target.closest('[data-add],[data-addact],[data-addeq],[data-wk],[data-go],[data-use],[data-tab]'); if (!b) return;
+    const b = e.target.closest('[data-add],[data-addact],[data-addeq],[data-delr],[data-wk],[data-go],[data-use],[data-tab]'); if (!b) return;
     if (b.dataset.tab) { active = b.dataset.tab; draw(); return; }
     if (b.dataset.go) { active = b.dataset.go; draw(); return; }
     if (b.dataset.add) { st.shown[b.dataset.add] = +b.dataset.n; keepScroll(draw); return; }
     if (b.dataset.addact) { st.shown['act' + b.dataset.addact] = +b.dataset.n; keepScroll(draw); return; }
+    if (b.dataset.delr) { delEq(+b.dataset.delr); return; }
     if (b.dataset.addeq) { st.eq += 1; keepScroll(draw); return; }
     if (b.dataset.wk) { const r = +b.dataset.wk; st.openWk[r] = !st.openWk[r]; keepScroll(draw); return; }
     if (b.dataset.use) { const v = get(ME, b.dataset.use + '10'); if (isN(v)) { K.setInput(ME, 'J10', Math.round(v)); K.setInput(ME, 'K11', null); keepScroll(draw); } }
