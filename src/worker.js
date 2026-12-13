@@ -1924,8 +1924,8 @@ ${texto && String(texto).trim() ? 'MÉTRICAS A EXPLICAR (una por línea o separa
         o.cliente = String(o.cliente || '').slice(0, 200); o.proyecto = String(o.proyecto || '').slice(0, 200); o.deal = String(o.deal || '').slice(0, 80);
         // Resultados del Modelo Económico (los calcula la página al guardar; Ventas en WBR los lee de aquí)
         { const r = o.resultados, n = x => (x === null || x === undefined || x === '' || !isFinite(Number(x))) ? null : Math.round(Number(x) * 100) / 100;
-          o.resultados = (r && typeof r === 'object') ? { md: n(r.md), mb: n(r.mb), ebitda: n(r.ebitda), moneda: String(r.moneda || 'USD').slice(0, 5), en: new Date().toISOString() } : null;
-          if (o.resultados && o.resultados.md === null && o.resultados.mb === null && o.resultados.ebitda === null) o.resultados = null; }
+          o.resultados = (r && typeof r === 'object') ? { md: n(r.md), mb: n(r.mb), ebitda: n(r.ebitda), precio: n(r.precio), moneda: String(r.moneda || 'USD').slice(0, 5), en: new Date().toISOString() } : null;
+          if (o.resultados && o.resultados.md === null && o.resultados.mb === null && o.resultados.ebitda === null && o.resultados.precio === null) o.resultados = null; }
         return o;
       };
       if (body.accion === 'crear') {

@@ -380,11 +380,11 @@ function resultadosAlta(){
       if(!(num(g('Modelo Económico','N6'))>0)) return null;
       const mon=String(g('Datos Maestros','B5')||'USD'); let k=1;
       if(mon!=='USD'){ const rate=m=>{ for(let r=10;r<=13;r++) if(g('Datos Maestros','A'+r)===m) return num(g('Datos Maestros','C'+r)); return null; }; const a=rate(mon), b=rate('USD'); k=(a&&b)?a/b:null; }
-      const e=num(g('Modelo Económico','N16')), md=num(g('Modelo Económico','N14')), mb=num(g('Modelo Económico','N15'));
-      return {md:md==null?null:md*100, mb:mb==null?null:mb*100, ebitda:(e==null||k==null)?null:e*k, moneda:'USD'};
+      const pr=num(g('Modelo Económico','N6')); const e=num(g('Modelo Económico','N16')), md=num(g('Modelo Económico','N14')), mb=num(g('Modelo Económico','N15'));
+      return {md:md==null?null:md*100, mb:mb==null?null:mb*100, ebitda:(e==null||k==null)?null:e*k, precio:(pr==null||k==null)?null:pr*k, moneda:'USD'};
     }
     const c=calc(A); if(c.err||!(c.rev>0)) return null;
-    return {md:c.f(c.mDir)*100, mb:c.f(c.mBru)*100, ebitda:c.ebit, moneda:'USD'};
+    return {md:c.f(c.mDir)*100, mb:c.f(c.mBru)*100, ebitda:c.ebit, precio:c.rev, moneda:'USD'};
   }catch(e){ return null; }
 }
 function precioFinal(){

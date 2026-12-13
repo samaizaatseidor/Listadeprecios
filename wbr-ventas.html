@@ -321,7 +321,7 @@ const fechaOp = o => o.fechaCierre ? (WK.fecha(new Date(o.fechaCierre)) || '') :
 function filasOps(lista){
   const _c = {}; [mostrando.oportunidadesActivas, mostrando.bajaron, mostrando.movidas, mostrando.nuevas, mostrando.ganadas, mostrando.bigDeals].forEach(l => (l||[]).forEach(o => { const n = String(o.vendedor||'').trim(); if(!n) return; const k = WK.norm(n); if(!_c[k] || (/[^\x00-\x7f]/.test(n) && !/[^\x00-\x7f]/.test(_c[k]))) _c[k] = n; }));
   return (lista||[]).map(o => ({
-    cliente:o.cliente, linea:[o.lineaSAP, o.tipo].filter(Boolean).join(' · '), total:o.total, etapa:o.etapa,
+    cliente:o.cliente, linea:[o.lineaSAP, o.tipo].filter(Boolean).join(' · '), total:o.total, totalAlta:(function(){ const al = altaDe(o); return al && al.res && al.res.precio != null ? al.res.precio / 1000 : null; })(), etapa:o.etapa,
     estatus: o.estatus ? WK.badge(o.estatus, tonoEstatus(o.estatus)) : '', _est:o.estatus||'',
     cierre:fechaOp(o), vendedor:(o.vendedor ? _c[WK.norm(String(o.vendedor).trim())] : ''), comentario:o.comentario,
     md:celdaMarg(o,'md'), mb:celdaMarg(o,'mb'), ebitda:celdaMarg(o,'ebitda'),
@@ -329,7 +329,7 @@ function filasOps(lista){
   }));
 }
 const COLS_OPS = [
-  { k:'cliente', label:'Cliente', tipo:'strong' }, { k:'linea', label:'Línea', tipo:'text' }, { k:'total', label:'Total (USD)', tipo:'usdK' },
+  { k:'cliente', label:'Cliente', tipo:'strong' }, { k:'linea', label:'Línea', tipo:'text' }, { k:'total', label:'Total (USD)', tipo:'usdK' }, { k:'totalAlta', label:'Total en Alta (USD)', tipo:'usdK' },
   { k:'etapa', label:'Etapa', tipo:'tag' }, { k:'estatus', label:'Estatus', tipo:'html' }, { k:'cierre', label:'Cierre est.', tipo:'date' },
   { k:'vendedor', label:'KAM', tipo:'text' }, { k:'comentario', label:'Comentario', tipo:'note' },
   { k:'md', label:'Margen directo %', tipo:'html', cls:'wk-num' }, { k:'mb', label:'Margen bruto %', tipo:'html', cls:'wk-num' }, { k:'ebitda', label:'EBITDA (USD)', tipo:'html', cls:'wk-num' }
