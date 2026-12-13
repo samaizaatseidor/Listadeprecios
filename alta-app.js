@@ -27,6 +27,7 @@
   function inp(s, r, o) {
     o = o || {}; const mc = K.MODEL.cells[s] && K.MODEL.cells[s][r]; if (mc && mc.f !== undefined && !mc.patched) return '<span class="ro">' + live(s, r, o.t === 'p' ? 'p0' : (o.t === 'n' ? 'n1' : 't')) + '</span>';
     const v = val(s, r), id = esc(s + '!' + r), dis = (o.ro || (hooks.ro && hooks.ro())) ? ' disabled' : '', ph = o.ph ? ' placeholder="' + esc(o.ph) + '"' : '';
+    if (o.free) return '<input class="ap-in" list="' + o.free + '" data-i="' + id + '" value="' + esc(v == null ? '' : v) + '"' + dis + ph + '>';
     if (o.sel) { const items = (o.sel === 'dv' ? dvList(s, r) : o.sel).slice(); const c = v == null ? '' : String(v); if (c !== '' && !items.includes(c)) items.unshift(c);
       return '<select class="ap-in" data-i="' + id + '"' + dis + '><option value=""></option>' + items.map(i => '<option' + (i === c ? ' selected' : '') + '>' + esc(i) + '</option>').join('') + '</select>'; }
     if (o.t === 'p') return '<span class="pc"><input class="ap-in n" inputmode="decimal" data-i="' + id + '" data-pct="1" value="' + (isN(v) ? Number((v * 100).toPrecision(10)) : '') + '"' + dis + ph + '></span>';
@@ -173,11 +174,11 @@
     const ph = [0, 1, 2, 3, 4].filter(i => num(get(D, 'B' + (11 + i))) > 0);
     const roles = dvList(Q, 'D7'), ws = dvList(Q, 'B7');
     const used = rowsEq(); const lastI = used.length ? EQ_ROWS.indexOf(used[used.length - 1]) : -1; const n = Math.min(EQ_ROWS.length, Math.max(lastI + 2, 4, st.eq)); st.eq = n;
-    let h = '<div class="tw"><table class="ap-t eq"><thead><tr><th rowspan="2">Cargo</th><th rowspan="2">Rol (define la tarifa)</th><th rowspan="2">Workstream</th><th rowspan="2">Costo/día</th>' +
+    let h = '<datalist id="dl-ws">' + ws.map(w => '<option value="' + esc(w) + '">').join('') + '</datalist><div class="tw"><table class="ap-t eq"><thead><tr><th rowspan="2">Cargo</th><th rowspan="2">Rol (define la tarifa)</th><th rowspan="2">Workstream</th><th rowspan="2">Costo/día</th>' +
       ph.map(i => '<th class="ph" style="border-top-color:' + PH_COL[i] + '">' + esc(get(D, 'A' + (11 + i))) + '<small>' + FM.n1(get(D, 'H' + (11 + i))) + ' jorn. en la fase</small></th>').join('') + '<th rowspan="2">Total jorn.</th><th rowspan="2">Costo</th><th rowspan="2"></th></tr><tr>' +
       ph.map(() => '<th class="sb">Jornadas</th>').join('') + '</tr></thead><tbody>';
     for (const r of EQ_ROWS.slice(0, n)) {
-      const er = r + 62; h += '<tr data-r="' + r + '"><td>' + inp(E, 'A' + er, { ph: 'Arquitecto, PM Director, Consultor Externo…' }) + '</td><td>' + inp(Q, 'D' + r, { sel: roles }) + '</td><td>' + inp(Q, 'B' + r, { sel: ws }) + '</td><td class="r">' + live(Q, 'E' + r, 'n0') + '</td>';
+      const er = r + 62; h += '<tr data-r="' + r + '"><td>' + inp(E, 'A' + er, { ph: 'Arquitecto, PM Director, Consultor Externo…' }) + '</td><td>' + inp(Q, 'D' + r, { sel: roles }) + '</td><td>' + inp(Q, 'B' + r, { free: 'dl-ws', ph: 'Elige o escribe…' }) + '</td><td class="r">' + live(Q, 'E' + r, 'n0') + '</td>';
       ph.forEach(i => { const q = Q_PH[i]; const j = get(Q, q.jt + r);
         h += '<td><input class="ap-in n jn" data-jt="' + r + '|' + i + '" inputmode="decimal" value="' + (isN(j) && j !== 0 ? Number(j.toFixed(2)) : '') + '"' + (hooks.ro && hooks.ro() ? ' disabled' : '') + '></td>'; });
       h += '<td class="r"><b>' + live(Q, 'AV' + r, 'n1') + '</b></td><td class="r">' + live(Q, 'AX' + r, 'n0') + '</td><td><button class="ico" data-wk="' + r + '" title="Asignación semanal">📅</button></td></tr>';
