@@ -38,6 +38,31 @@
     // % Off Site = ocupación (de la asignación semanal) menos lo que se declara On Site
     const par = [['H', 'B', 'I'], ['O', 'C', 'P'], ['V', 'D', 'W'], ['AC', 'E', 'AD'], ['AJ', 'F', 'AK']];
     for (let i = 0; i < 35; i++) par.forEach(([h, o, on]) => { const c = C['Equipo Consultoría'][h + (7 + i)]; if (c && c.f) { c.f = "IF('Estimación MX'!" + o + (69 + i) + "=\"\",\"\",MAX(0,'Estimación MX'!" + o + (69 + i) + '-N(' + on + (7 + i) + ')))'; c.patched = 1; } });
+    extenderEquipo();
+  }
+  // ---- Equipo ampliado: 35 consultores más (filas 43–77 de Equipo Consultoría y 105–139 de Estimación MX; el total sigue en la fila 42) ----
+  const EQ = 'Equipo Consultoría', EST = 'Estimación MX', EQ_N = 35, EQ_T0 = 43;
+  const rowOf = a => +a.replace(/\D/g, ''), colOf = a => a.replace(/\d/g, '');
+  function shiftF(f, own, s, t) {
+    return f.replace(/((?:'[^']+'|[A-Za-z_]\w*)!)?(\$?[A-Z]{1,3})(\$?)(\d+)(?![\d(\w])/g, (m, sh, col, abs, row) => {
+      if (abs) return m; const shn = sh ? sh.slice(0, -1).replace(/^'|'$/g, '') : own, r = +row;
+      if (shn === EQ && own === EQ && r === s) return (sh || '') + col + t;
+      if (shn === EQ && own === EST && r === s) return (sh || '') + col + t;
+      if (shn === EST && own === EQ && r === s + 62) return (sh || '') + col + (t + 62);
+      if (shn === EST && own === EST && r === s) return (sh || '') + col + t;
+      return m; });
+  }
+  function extenderEquipo() {
+    const C = MODEL.cells, q = C[EQ], e = C[EST];
+    for (let k = 0; k < EQ_N; k++) {
+      const s = 7 + k, t = EQ_T0 + k;
+      for (const a in q) if (rowOf(a) === s) { const c = { ...q[a] }; if (c.f !== undefined) c.f = shiftF(c.f, EQ, s, t); q[colOf(a) + t] = c; }
+      const se = s + 62, te = t + 62;
+      for (const a in e) if (rowOf(a) === se) { const c = { ...e[a] }; if (c.f !== undefined) c.f = shiftF(c.f, EST, se, te); e[colOf(a) + te] = c; }
+    }
+    for (const a in q) if (rowOf(a) === 42 && q[a].f) { const m = q[a].f.match(/^SUBTOTAL\(9,([A-Z]+)7:([A-Z]+)41\)$/); if (m) { q[a].f = 'SUBTOTAL(9,' + m[1] + '7:' + m[2] + '41)+SUBTOTAL(9,' + m[1] + EQ_T0 + ':' + m[2] + (EQ_T0 + EQ_N - 1) + ')'; q[a].patched = 1; } }
+    const J = C.Jornadas; if (J) ['B4', 'B5', 'B6'].forEach(a => { if (J[a] && J[a].f) { J[a].f = "SUMIF('Equipo Consultoría'!$G$7:$AV$41,$A$4:$A$6,'Equipo Consultoría'!$AV$7:$AV$41)+SUMIF('Equipo Consultoría'!$G$43:$AV$77,$A$4:$A$6,'Equipo Consultoría'!$AV$43:$AV$77)"; J[a].patched = 1; } });
+    MODEL.sheets.forEach(S => { if (S.name === EQ) S.maxr = Math.max(S.maxr, 77); if (S.name === EST) S.maxr = Math.max(S.maxr, 139); });
   }
   async function load() {
     if (MODEL) return;
@@ -219,16 +244,36 @@
     if (typeof val === 'boolean') return '<c r="' + ref + '"' + attrs + ' t="b">' + f + '<v>' + (val ? 1 : 0) + '</v></c>';
     return '<c r="' + ref + '"' + attrs + ' t="str">' + f + '<v>' + XM(val === null ? '' : val) + '</v></c>';
   }
+  // Agrega al XML de la hoja las filas de consultores adicionales (copia estilos de las filas 7–41 / 69–103)
+  function addRows(xml, orig, name, cells) {
+    const eq = name === EQ, first = eq ? 7 : 69, t0 = eq ? EQ_T0 : EQ_T0 + 62; let out = '';
+    for (let k = 0; k < EQ_N; k++) {
+      const s = first + k, t = t0 + k, rm = orig.match(new RegExp('<row r="' + s + '"([^>]*)>([\\s\\S]*?)</row>')); if (!rm) continue;
+      const ra = rm[1].replace(/\s(hidden|collapsed|outlineLevel)="[^"]*"/g, ''); let cx = '';
+      rm[2].replace(/<c r="([A-Z]+)\d+"([^>]*?)(?:\/>|>[\s\S]*?<\/c>)/g, (all, col, at) => {
+        const ref = col + t, c = cells[ref], sa = (at.match(/\ss="\d+"/) || [''])[0];
+        if (c && c.f !== undefined) cx += cellXml(ref, sa, '<f>' + XM(c.f) + '</f>', M.get(name, ref), false);
+        else if (c && c.in) cx += cellXml(ref, sa, '', eff(name, ref), true);
+        else if (c && c.v !== undefined && c.v !== null) cx += cellXml(ref, sa, '', c.v, true);
+        else cx += '<c r="' + ref + '"' + sa + '/>'; return all; });
+      out += '<row r="' + t + '"' + ra + '>' + cx + '</row>';
+    }
+    if (eq) xml = xml.replace(/<row r="4[3-5]"[^>]*>[\s\S]*?<\/row>/g, '');
+    return xml.replace('</sheetData>', out + '</sheetData>').replace(/<dimension ref="A1:([A-Z]+)\d+"\/>/, (m, c) => '<dimension ref="A1:' + c + (eq ? EQ_T0 + EQ_N - 1 : EQ_T0 + 62 + EQ_N - 1) + '"/>');
+  }
   async function buildXlsx() {
     const buf = await (await fetch('/templates/Alta_2026_Diciembre.xlsx?v=1')).arrayBuffer(); const z = await JSZip.loadAsync(buf);
     applyAll(); M.clear(); let faltan = 0;
     for (const S of MODEL.sheets) {
-      const path = MODEL.file[S.name]; if (!path) continue; let xml = await z.file(path).async('string'); const cells = MODEL.cells[S.name];
+      const path = MODEL.file[S.name]; if (!path) continue; let xml = await z.file(path).async('string'); const orig = xml; const cells = MODEL.cells[S.name];
       xml = xml.replace(/<c r="([A-Z]+\d+)"([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g, (all, ref, attrs, inner) => {
         const c = cells[ref]; if (!c) return all;
         if (c.f !== undefined) { const fm = (inner || '').match(/<f[^>]*\/>|<f[^>]*>[\s\S]*?<\/f>/); if (!fm) return all; return cellXml(ref, attrs, c.patched ? '<f>' + XM(c.f) + '</f>' : fm[0], M.get(S.name, ref), false); }
         if (c.in) return cellXml(ref, attrs, '', eff(S.name, ref), true);
         return all; });
+      if (S.name === EQ || S.name === EST) xml = addRows(xml, orig, S.name, cells);
+      if (S.name === EQ) xml = xml.replace(/(<dataValidation [^>]*sqref=")([^"]*)(")/g, (m, a, sq, c) => a + sq + ' ' + sq.split(' ').map(t => t.replace(/(\D+)7:(\D+)41/, '$1' + EQ_T0 + ':$2' + (EQ_T0 + EQ_N - 1))).join(' ') + c)
+        .replace(/(<conditionalFormatting sqref=")L7:L41(")/, '$1L7:L41 L' + EQ_T0 + ':L' + (EQ_T0 + EQ_N - 1) + '$2');
       z.file(path, xml);
     }
     let wbx = await z.file('xl/workbook.xml').async('string');

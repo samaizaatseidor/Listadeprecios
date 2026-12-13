@@ -4,7 +4,8 @@
 (function (root) {
   'use strict';
   let K = null, X = null, host = null, A = null, hooks = {}, active = 'resumen';
-  const st = { eq: 7, wk: null, shown: {}, openWk: {}, open: {} };
+  const st = { eq: 4, wk: null, shown: {}, openWk: {}, open: {} };
+  const EQ_ROWS = []; for (let r = 7; r <= 41; r++) EQ_ROWS.push(r); for (let r = 43; r <= 77; r++) EQ_ROWS.push(r);   // 70 consultores
   const D = 'Datos Proyecto', DM = 'Datos Maestros', E = 'Estimación MX', Q = 'Equipo Consultoría', ME = 'Modelo Económico', PR = 'Prov., Serv. Int. y 3ros', VA = 'Valores Añadidos',
     VI = 'Viáticos', CF = 'Costo Financiero', HI = 'Hitos Facturación', RI = 'Riesgos Identificados', SU = 'Supuestos', DE = 'Desarrollos Identificados';
   const PH_ROWS = [9, 20, 31, 42, 53];                       // fila de cada fase en Estimación MX
@@ -110,7 +111,7 @@
       card('Jornadas por fase', '<div class="hbars">' + phh + '</div>', { sub: 'Total: ' + live(Q, 'AV42', 'n1') + ' jornadas' }) + '</div>' +
       card('Qué falta para cerrar el alta', '<ul class="todo">' + tl + '</ul>');
   }
-  function rowsEq() { const o = []; for (let r = 7; r <= 41; r++) if (['A', 'B', 'C', 'D'].some(c => { const v = c === 'A' ? val(E, 'A' + (r + 62)) : val(Q, c + r); return v !== null && v !== ''; }) || weeklyTot(r + 62) > 0) o.push(r); return o; }
+  function rowsEq() { const o = []; for (const r of EQ_ROWS) if (['A', 'B', 'C', 'D'].some(c => { const v = c === 'A' ? val(E, 'A' + (r + 62)) : val(Q, c + r); return v !== null && v !== ''; }) || weeklyTot(r + 62) > 0) o.push(r); return o; }
   function countUsed(spec) { let n = 0; for (let r = spec.r0; r <= spec.r1; r++) if (used(spec, r)) n++; return n; }
   const weeklyTot = r => { let t = 0; for (let c = 7; c <= 150; c++) t += num(val(E, L(c) + r)); return t; };
 
@@ -161,7 +162,7 @@
     });
     g.innerHTML = h + '</div>';
     // carga semanal
-    const ld = host.querySelector('#load'); if (!ld) return; const tot = []; let mx = 1; for (let k = 1; k <= N; k++) { let t = 0; for (let r = 69; r <= 103; r++) t += num(val(E, L(6 + k) + r)); tot.push(t); mx = Math.max(mx, t); }
+    const ld = host.querySelector('#load'); if (!ld) return; const tot = []; let mx = 1; for (let k = 1; k <= N; k++) { let t = 0; for (const r0 of EQ_ROWS) t += num(val(E, L(6 + k) + (r0 + 62))); tot.push(t); mx = Math.max(mx, t); }
     ld.innerHTML = '<div class="gt" style="--w:' + w + 'px"><div class="gr" style="grid-template-columns:' + '220px 54px 54px repeat(' + N + ',minmax(' + w + 'px,1fr))' + ';align-items:end;height:84px"><div>Días-consultor</div><div></div><div></div>' +
       tot.map((t, k) => { const pi = ph.find(p => k + 1 >= Math.floor(p.s) && k + 1 <= Math.floor(p.e)); return '<div class="lb" title="Sem ' + (k + 1) + ': ' + FM.n1(t) + '"><i style="height:' + (t / mx * 70) + 'px;background:' + (pi ? pi.col : '#C5D0E3') + '"></i></div>'; }).join('') + '</div></div>';
   }
@@ -171,11 +172,11 @@
   function vEquipo() {
     const ph = [0, 1, 2, 3, 4].filter(i => num(get(D, 'B' + (11 + i))) > 0);
     const roles = dvList(Q, 'D7'), ws = dvList(Q, 'B7');
-    let used = rowsEq(); const lastU = used.length ? used[used.length - 1] : 6; const n = Math.min(41, Math.max(lastU + 1, 7 + 3, st.eq)); st.eq = n;
+    const used = rowsEq(); const lastI = used.length ? EQ_ROWS.indexOf(used[used.length - 1]) : -1; const n = Math.min(EQ_ROWS.length, Math.max(lastI + 2, 4, st.eq)); st.eq = n;
     let h = '<div class="tw"><table class="ap-t eq"><thead><tr><th rowspan="2">Cargo</th><th rowspan="2">Rol (define la tarifa)</th><th rowspan="2">Workstream</th><th rowspan="2">Costo/día</th>' +
       ph.map(i => '<th class="ph" style="border-top-color:' + PH_COL[i] + '">' + esc(get(D, 'A' + (11 + i))) + '<small>' + FM.n1(get(D, 'H' + (11 + i))) + ' jorn. en la fase</small></th>').join('') + '<th rowspan="2">Total jorn.</th><th rowspan="2">Costo</th><th rowspan="2"></th></tr><tr>' +
       ph.map(() => '<th class="sb">Jornadas</th>').join('') + '</tr></thead><tbody>';
-    for (let r = 7; r <= n; r++) {
+    for (const r of EQ_ROWS.slice(0, n)) {
       const er = r + 62; h += '<tr data-r="' + r + '"><td>' + inp(E, 'A' + er, { ph: 'Arquitecto, PM Director, Consultor Externo…' }) + '</td><td>' + inp(Q, 'D' + r, { sel: roles }) + '</td><td>' + inp(Q, 'B' + r, { sel: ws }) + '</td><td class="r">' + live(Q, 'E' + r, 'n0') + '</td>';
       ph.forEach(i => { const q = Q_PH[i]; const j = get(Q, q.jt + r);
         h += '<td><input class="ap-in n jn" data-jt="' + r + '|' + i + '" inputmode="decimal" value="' + (isN(j) && j !== 0 ? Number(j.toFixed(2)) : '') + '"' + (hooks.ro && hooks.ro() ? ' disabled' : '') + '></td>'; });
@@ -183,7 +184,7 @@
       if (st.openWk[r]) h += '<tr class="wkr"><td colspan="' + (7 + ph.length) + '">' + weeklyEditor(r) + '</td></tr>';
     }
     h += '</tbody><tfoot><tr><td colspan="4">Total del equipo</td>' + ph.map(i => '<td class="r">' + live(Q, Q_PH[i].jt + '42', 'n1') + '</td>').join('') + '<td class="r"><b>' + live(Q, 'AV42', 'n1') + '</b></td><td class="r">' + live(Q, 'AX42', 'n0') + '</td><td></td></tr></tfoot></table></div>';
-    if (n < 41) h += '<button class="ap-add" data-addeq="1">+ Agregar consultor</button>';
+    if (n < EQ_ROWS.length) h += '<button class="ap-add" data-addeq="1">+ Agregar consultor</button>';
     return card('Equipo y jornadas', '<p class="mute">Escribe las <b>jornadas (man-days)</b> de cada consultor por fase; se reparten parejo en las semanas de la fase. Con 📅 las ajustas semana por semana.</p>' + h) +
       '<div class="kpis sm">' + kpi('Jornadas totales', live(Q, 'AV42', 'n1')) + kpi('Costo de consultoría', live(Q, 'AX42', 'm')) + kpi('Tarifa promedio SAP', live(ME, 'C15', 'm'), 'por jornada') + '</div>';
   }
