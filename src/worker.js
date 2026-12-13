@@ -1917,9 +1917,10 @@ ${texto && String(texto).trim() ? 'MÉTRICAS A EXPLICAR (una por línea o separa
       const ahora = Date.now();
       const idxRaw = await env.PM_KV.get('altas_idx');
       const idx = idxRaw ? JSON.parse(idxRaw) : [];
-      const resumen = a => ({ id: a.id, tipo: a.tipo, cliente: a.cliente || '', proyecto: a.proyecto || '', deal: a.deal || '', u: a.u, por: a.por, creado: a.creado, creadoPor: a.creadoPor, estado: a.estado || 'borrador' });
+      const resumen = a => ({ id: a.id, tipo: a.tipo, cliente: a.cliente || '', proyecto: a.proyecto || '', deal: a.deal || '', u: a.u, por: a.por, creado: a.creado, creadoPor: a.creadoPor, estado: a.estado || 'borrador', revisor: a.estado === 'revision' ? String(a.revisor || '').slice(0, 120) : '', aprobadoPor: a.estado === 'aprobada' ? String(a.aprobadoPor || '').slice(0, 120) : '' });
       const limpia = a => {
         const o = JSON.parse(JSON.stringify(a));
+        o.estado = ['revision', 'aprobada'].includes(o.estado) ? o.estado : 'borrador'; o.revisor = String(o.revisor || '').slice(0, 120); o.aprobadoPor = String(o.aprobadoPor || '').slice(0, 120);
         o.cliente = String(o.cliente || '').slice(0, 200); o.proyecto = String(o.proyecto || '').slice(0, 200); o.deal = String(o.deal || '').slice(0, 80);
         return o;
       };

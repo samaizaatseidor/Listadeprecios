@@ -54,6 +54,8 @@
   .empty{text-align:center; color:var(--greyl); padding:40px;}
 
   .tabs{display:flex; gap:6px; margin-bottom:16px; flex-wrap:wrap;} .tabs button{border:1px solid #D4DFEE; background:#fff; border-radius:12px; padding:10px 18px; font:600 13px Poppins,sans-serif; color:var(--grey); cursor:pointer;} .tabs button.on{background:var(--navy2); color:#fff; border-color:var(--navy2);}
+  .est{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px;color:#fff}.est select,.est input{font:500 13px Poppins,sans-serif;padding:6px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.14);color:#fff}.est select option{color:#16223A}.est input::placeholder{color:rgba(255,255,255,.65)}.est input{min-width:230px}.est .fe{opacity:.8;font-size:12px}
+  .st{display:inline-block;font-size:11.5px;font-weight:600;padding:2px 9px;border-radius:99px;background:#EEF3F9;color:#5E6B82}.st.rev{background:#FCF1D8;color:#9A6700}.st.apr{background:#E3F4EA;color:#1F8A4C}
   .idchip{display:inline-flex; align-items:center; gap:8px; background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.3); border-radius:999px; padding:5px 14px; font:600 12.5px Poppins,sans-serif; color:#fff; margin-top:10px; cursor:pointer;}
   .grid2{display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:14px; padding:20px;} label.f{display:block; font-size:11.5px; font-weight:600; color:var(--grey); margin-bottom:5px;}
   .in{width:100%; padding:9px 12px; border:1px solid #D4DFEE; border-radius:10px; font:13.5px Poppins,sans-serif; background:#FFFBE8;} .in:focus{outline:none; border-color:var(--blue); box-shadow:0 0 0 3px rgba(30,91,184,.15); background:#fff;} .in:disabled{background:#F1F5FA;} select.in{background:#FFFBE8;}
@@ -127,6 +129,7 @@
   <h1 id="h1">Alta de estimación</h1>
   <p id="hsub">Elige el tipo de alta, llénala en el panel y descárgala en el formato oficial de Excel</p>
   <div id="hid"></div>
+  <div id="hest" style="margin-top:10px"></div>
 </header>
 <main id="app"><p class="empty">Cargando…</p></main>
 <div class="dirty" id="dirty"><span>Cambios sin guardar</span><button class="btn btn-ghost" onclick="recargar()">Descartar</button><button class="btn btn-primary" onclick="guardar()">Guardar alta</button></div>
@@ -233,7 +236,7 @@ async function lista(){
     <div class="grid2"><div><label class="f">Cliente / Empresa</label><input class="in" id="ncli" value="${esc(cli)}"></div><div><label class="f">Nombre del proyecto</label><input class="in" id="nproy"></div></div>
     <div style="padding:0 20px 20px"><button class="btn btn-primary" ${dis} onclick="crear()">Crear alta de ${TIPO==='ams'?'AMS':'Proyecto'}</button> <span style="font-size:12px;color:var(--greyl);margin-left:8px">${T&&T.filas?('Usará el Tarifario v'+T.v+' · TC '+T.tc):'No se pudo leer el Tarifario'}</span></div></div>
    <div class="panel"><div class="sec">${deal?'Altas de esta oportunidad':'Altas recientes'}</div>
-    ${d.altas.length?d.altas.slice(0,60).map(x=>`<a class="row-a" href="/alta-estimacion.html?id=${esc(x.id)}"><span class="id">${esc(x.id)}</span><span class="tag ${x.tipo==='ams'?'':'p'}">${x.tipo==='ams'?'AMS':'Proyecto'}</span><span style="flex:1"><b>${esc(x.cliente||'(sin cliente)')}</b> <span style="color:var(--greyl)">${esc(x.proyecto||'')}</span></span><span style="font-size:12px;color:var(--greyl)">${esc(x.por||'')} · ${new Date(x.u).toLocaleDateString('es-MX')}</span>${puedeBorrar(x)?`<button class="del" title="Borrar alta" onclick="event.preventDefault();event.stopPropagation();pedirBorrar('${esc(x.id)}')">🗑</button>`:''}</a>`).join(''):'<p class="empty">Aún no hay altas.</p>'}
+    ${d.altas.length?d.altas.slice(0,60).map(x=>`<a class="row-a" href="/alta-estimacion.html?id=${esc(x.id)}"><span class="id">${esc(x.id)}</span><span class="tag ${x.tipo==='ams'?'':'p'}">${x.tipo==='ams'?'AMS':'Proyecto'}</span><span class="st ${x.estado==='revision'?'rev':x.estado==='aprobada'?'apr':''}">${x.estado==='revision'?'En revisión'+(x.revisor?' · '+esc(x.revisor):''):x.estado==='aprobada'?'Aprobada'+(x.aprobadoPor?' · '+esc(x.aprobadoPor):''):'Borrador'}</span><span style="flex:1"><b>${esc(x.cliente||'(sin cliente)')}</b> <span style="color:var(--greyl)">${esc(x.proyecto||'')}</span></span><span style="font-size:12px;color:var(--greyl)">${esc(x.por||'')} · ${new Date(x.u).toLocaleDateString('es-MX')}</span>${puedeBorrar(x)?`<button class="del" title="Borrar alta" onclick="event.preventDefault();event.stopPropagation();pedirBorrar('${esc(x.id)}')">🗑</button>`:''}</a>`).join(''):'<p class="empty">Aún no hay altas.</p>'}
     ${deal?'<div style="padding:12px 20px"><a href="/alta-estimacion.html" style="font-size:12.5px">Ver todas las altas</a></div>':''}</div>`;
 }
 async function crear(){
@@ -254,7 +257,21 @@ async function abrir(){
   document.getElementById('h1').textContent=(A.cliente||'Alta')+(A.proyecto?(' · '+A.proyecto):'');
   document.getElementById('hsub').textContent='Alta de '+(A.tipo==='proyecto'?'Proyecto':'AMS')+' · versión de datos '+A.v+' · última edición de '+(A.por||'')+' el '+new Date(A.u).toLocaleString('es-MX',{dateStyle:'medium',timeStyle:'short'});
   document.getElementById('hid').innerHTML='<span class="idchip" onclick="copiarLink()" title="Copiar enlace directo">'+esc(A.id)+' · copiar enlace ⧉</span>';
-  pintar();
+  pintarEstado(); pintar();
+}
+function pintarEstado(){
+  const e=A.estado||'borrador', dis=ro()?'disabled':'';
+  const sel='<select '+dis+' onchange="cambiarEstado(this.value)"><option value="borrador"'+(e==='borrador'?' selected':'')+'>Borrador</option><option value="revision"'+(e==='revision'?' selected':'')+'>En revisión</option><option value="aprobada"'+(e==='aprobada'?' selected':'')+'>Aprobada</option></select>';
+  let extra='';
+  if(e==='revision') extra='<input '+dis+' placeholder="¿Con quién se está revisando?" value="'+esc(A.revisor||'')+'" oninput="A.revisor=this.value;marcar()">';
+  if(e==='aprobada') extra='<input '+dis+' placeholder="¿Quién la aprobó?" value="'+esc(A.aprobadoPor||'')+'" oninput="A.aprobadoPor=this.value;marcar()">'+(A.fechaEstado?'<span class="fe">el '+new Date(A.fechaEstado).toLocaleDateString('es-MX')+'</span>':'');
+  document.getElementById('hest').innerHTML='<div class="est"><span>Estado:</span>'+sel+extra+'</div>';
+}
+function cambiarEstado(v){
+  A.estado=v; A.fechaEstado=Date.now();
+  if(v==='aprobada'&&!A.aprobadoPor) A.aprobadoPor=(ME||'').split('@')[0].replace(/[._]/g,' ');
+  if(v!=='revision') {} 
+  pintarEstado(); marcar();
 }
 function pintarProy(){
   document.getElementById('app').innerHTML=`
@@ -361,6 +378,8 @@ function precioFinal(){
   }catch(e){ return {p:0,m:'USD'}; }
 }
 async function guardar(){
+  if(A.estado==='revision'&&!String(A.revisor||'').trim()){ toast('Indica con quién se está revisando.'); return; }
+  if(A.estado==='aprobada'&&!String(A.aprobadoPor||'').trim()){ toast('Indica quién la aprobó.'); return; }
   { const pf=precioFinal(); A.precioFinal=pf.p>0?Math.round(pf.p*100)/100:0; A.precioMoneda=pf.m; }
   const r=await fetch('/api/altas',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:A.id,v:A.v,datos:A})});
   const d=await r.json().catch(()=>({})); if(!d.ok){ toast(d.error||'No se pudo guardar.'); if(d.conflicto) abrir(); return; }

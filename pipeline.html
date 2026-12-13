@@ -1098,7 +1098,7 @@ async function cargarAltasDeal(){
   try{
     const r = await fetch('/api/altas?deal='+encodeURIComponent(id)); if(!r.ok) return; const d = await r.json();
     const cur = document.getElementById('dmAltas'); if(!cur || cur.dataset.deal !== id) return;
-    cur.innerHTML = (d.altas||[]).map(a=>`<a class="dm-act primary" href="/alta-estimacion.html?id=${encodeURIComponent(a.id)}" target="_blank" rel="noopener"><span class="ic">📂</span><span><b>Abrir alta ${esc(a.id)}</b><span>${a.tipo==='ams'?'AMS':'Proyecto'}${a.proyecto?' · '+esc(a.proyecto):''} · ${esc(a.estado||'borrador')}</span></span></a>`).join('');
+    cur.innerHTML = (d.altas||[]).map(a=>`<a class="dm-act primary" href="/alta-estimacion.html?id=${encodeURIComponent(a.id)}" target="_blank" rel="noopener"><span class="ic">📂</span><span><b>Abrir alta ${esc(a.id)}</b><span>${a.tipo==='ams'?'AMS':'Proyecto'}${a.proyecto?' · '+esc(a.proyecto):''} · ${a.estado==='revision'?'En revisión'+(a.revisor?' con '+esc(a.revisor):''):a.estado==='aprobada'?'Aprobada'+(a.aprobadoPor?' por '+esc(a.aprobadoPor):''):'Borrador'}</span></span></a>`).join('');
   }catch(e){}
 }
 function dealHTML(p){
