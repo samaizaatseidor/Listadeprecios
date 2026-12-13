@@ -1089,8 +1089,17 @@ function dealActions(p){
   let html = a.map(x=> x.onclick
     ? `<button class="dm-act${x.primary?' primary':''}" onclick="${x.onclick}"><span class="ic">${x.ic}</span><span><b>${x.t}</b><span>${x.s}</span></span></button>`
     : `<a class="dm-act${x.primary?' primary':''}" href="${x.href}" target="_blank" rel="noopener"><span class="ic">${x.ic}</span><span><b>${x.t}</b><span>${x.s}</span></span></a>`).join('');
+  html = `<div id="dmAltas" data-deal="${esc(p.id)}" style="display:contents"></div>` + html;
   if(p.ficha) html += `<button class="dm-act" onclick="closeDeal(true); viewFicha('${p.id}')"><span class="ic">📋</span><span><b>Ver ficha del cliente</b><span>Respuestas completas de la ficha recibida</span></span></button>`;
   return html;
+}
+async function cargarAltasDeal(){
+  const box = document.getElementById('dmAltas'); if(!box) return; const id = box.dataset.deal;
+  try{
+    const r = await fetch('/api/altas?deal='+encodeURIComponent(id)); if(!r.ok) return; const d = await r.json();
+    const cur = document.getElementById('dmAltas'); if(!cur || cur.dataset.deal !== id) return;
+    cur.innerHTML = (d.altas||[]).map(a=>`<a class="dm-act primary" href="/alta-estimacion.html?id=${encodeURIComponent(a.id)}" target="_blank" rel="noopener"><span class="ic">📂</span><span><b>Abrir alta ${esc(a.id)}</b><span>${a.tipo==='ams'?'AMS':'Proyecto'}${a.proyecto?' · '+esc(a.proyecto):''} · ${esc(a.estado||'borrador')}</span></span></a>`).join('');
+  }catch(e){}
 }
 function dealHTML(p){
   const ro = !!window.SOLO_LECTURA;
@@ -1153,7 +1162,7 @@ function openDeal(id){
   const from = cardRectOf(id) || { left:innerWidth/2-130, top:innerHeight/2-60, width:260, height:120 };
   root.innerHTML = '<div class="dm-back" id="dmBack" onclick="closeDeal()"></div><div class="dm" id="dm" role="dialog" aria-modal="true" aria-label="Ficha de la oportunidad"><div class="dm-in" id="dmIn"></div></div>';
   const dm = document.getElementById('dm'), back = document.getElementById('dmBack');
-  document.getElementById('dmIn').innerHTML = dealHTML(p);
+  document.getElementById('dmIn').innerHTML = dealHTML(p); cargarAltasDeal();
   dm.style.left = from.left+'px'; dm.style.top = from.top+'px'; dm.style.width = from.width+'px'; dm.style.height = from.height+'px';
   const el = document.querySelector('.card[data-drag-id="'+id+'"]'); if(el) el.style.visibility = 'hidden';
   document.body.style.overflow = 'hidden';
@@ -1181,7 +1190,7 @@ document.addEventListener('keydown', e=>{ if(e.key === 'Escape' && dealOpenId) c
 function dealRefresh(){
   const p = projects.find(x=>x.id===dealOpenId), inn = document.getElementById('dmIn'); if(!p || !inn) return;
   const dm = document.getElementById('dm'), top = (dm.querySelector('.dm-main')||{}).scrollTop || 0;
-  inn.innerHTML = dealHTML(p);
+  inn.innerHTML = dealHTML(p); cargarAltasDeal();
   const m = dm.querySelector('.dm-main'); if(m) m.scrollTop = top;
   const el = document.querySelector('.card[data-drag-id="'+dealOpenId+'"]'); if(el) el.style.visibility = 'hidden';
 }
