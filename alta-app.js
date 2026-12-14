@@ -88,7 +88,7 @@
 
   function kpi(lbl, html, sub, cls) { return '<div class="kpi ' + (cls || '') + '"><div class="l">' + lbl + '</div><div class="v">' + html + '</div>' + (sub ? '<div class="s">' + sub + '</div>' : '') + '</div>'; }
   function vResumen() {
-    const mon = cur(), costs = [['Consultoría', 'C6', '#1E5BB8'], ['Terceros', 'C7', '#22A6D6'], ['Provisiones', 'C8', '#7C5CFC'], ['Viáticos', 'C9', '#F59E0B'], ['Valores añadidos', 'C14', '#10B981']];
+    const mon = cur(), costs = [['Consultoría', 'C6', '#1E5BB8'], ['Terceros', 'C7', '#22A6D6'], ['Provisiones de terceros (neto)', 'C11', '#7C5CFC'], ['Garantía y multas', 'C8', '#A78BFA'], ['Viáticos', 'C9', '#F59E0B'], ['Valores añadidos', 'C14', '#10B981']];
     const tot = costs.reduce((a, c) => a + num(get(ME, c[1])), 0) || 1;
     const bar = costs.map(c => { const v = num(get(ME, c[1])); return v > 0 ? '<i style="width:' + (v / tot * 100) + '%;background:' + c[2] + '" title="' + c[0] + '"></i>' : ''; }).join('');
     const leg = costs.map(c => '<div><b style="background:' + c[2] + '"></b>' + c[0] + '<span>' + live(ME, c[1], 'm') + '</span></div>').join('');
