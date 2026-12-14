@@ -65,7 +65,7 @@
     const cu = () => cur();
     TABLES.pr = { id: 'pr', s: PR, r0: 7, r1: 24, key: ['A', 'B', 'C', 'D', 'E'], min: 4, add: 'Agregar servicio',
       cols: [{ c: 'A', h: 'Servicio', k: 'in', w: 180 }, { c: 'B', h: 'Empresa', k: 'in', sel: 'dv', w: 150 }, { c: 'C', h: 'Jorn. gestión', k: 'in', t: 'n', w: 80 }, { c: 'D', h: 'Jorn. func./téc.', k: 'in', t: 'n', w: 80 },
-        { c: 'E', h: 'Precio recibido', k: 'in', t: 'n', w: 100 }, { c: 'F', h: 'Moneda', k: 'in', sel: ['USD', 'MXN', 'EUR', 'UF'], w: 70 }, { c: 'G', h: 'Tipo', k: 'ro' }, { c: 'H', h: 'Costo ' + cu(), k: 'ro', f: 'n0' }, { c: 'I', h: 'Provisión', k: 'ro', f: 'n0' }, { c: 'J', h: 'Neto', k: 'ro', f: 'n0' }, { c: 'T', h: 'Margen emb.', k: 'ro', f: 'p0' }],
+        { c: 'E', h: 'Precio recibido', k: 'in', t: 'n', w: 100 }, { c: 'F', h: 'Moneda', k: 'in', sel: ['USD', 'MXN', 'EUR', 'UF'], w: 70 }, { c: 'G', h: 'Tipo', k: 'ro' }, { c: 'H', h: 'Costo ' + cu(), k: 'ro', f: 'n0' }, { c: 'I', h: 'Provisión sin margen', k: 'ro', f: 'n0' }, { c: 'J', h: 'Provisión neta (costo)', k: 'ro', f: 'n0' }, { c: 'T', h: 'Margen emb.', k: 'ro', f: 'p0' }],
       foot: () => '<td colspan="7">Totales</td><td class="r">' + live(PR, 'H25', 'n0') + '</td><td class="r">' + live(PR, 'I25', 'n0') + '</td><td class="r">' + live(PR, 'J25', 'n0') + '</td><td></td>' };
     TABLES.va = { id: 'va', s: VA, r0: 6, r1: 20, key: ['A', 'B', 'I', 'D'], min: 3, add: 'Agregar valor añadido',
       cols: [{ c: 'A', h: 'Concepto', k: 'in', w: 190 }, { c: 'B', h: 'Tipo', k: 'in', sel: 'dv', w: 110 }, { c: 'C', h: 'Rol (si es esfuerzo)', k: 'in', sel: 'dv', w: 190 }, { c: 'D', h: 'Personas (FTE)', k: 'in', t: 'n', w: 70 }, { c: 'E', h: 'Cantidad', k: 'in', t: 'n', w: 70 }, { c: 'F', h: 'Unidad', k: 'in', sel: 'dv', w: 60 },
@@ -103,7 +103,7 @@
     const tl = todo.map(t => '<li class="' + (t[0] ? 'done' : '') + '" data-go="' + t[2] + '"><b>' + (t[0] ? '✓' : '○') + '</b>' + t[1] + '</li>').join('');
     return '<div class="kpis">' +
       kpi('Precio de venta', '<span class="lv" data-v="' + ME + '!N6" data-f="m">' + FM.m(get(ME, 'N6')) + '</span>', mon + ' · servicios', 'main') +
-      kpi('Costo directo', live(ME, 'C10', 'm'), 'Costo del proyecto ' + live(ME, 'C13', 'm')) +
+      kpi('Costo del proyecto', live(ME, 'C13', 'm'), 'Directo ' + live(ME, 'C10', 'm') + ' + provisiones netas ' + live(ME, 'C11', 'm')) +
       kpi('Margen directo', live(ME, 'N14', 'p1'), 'sobre Valor Añadido') +
       kpi('Valor añadido', live(ME, 'N12', 'm'), 'con CCF') +
       kpi('EBITDA', live(ME, 'N16', 'm'), live(ME, 'N17', 'p1') + ' del VA') +
@@ -216,7 +216,7 @@
     const cat = '<details><summary>Catálogo de proveedores y margen embebido</summary><div class="tw"><table class="ap-t"><thead><tr><th>Empresa</th><th>Clasificación</th><th>Margen embebido</th><th>Qué trae el precio</th></tr></thead><tbody>' +
       Array.from({ length: 10 }, (_, k) => { const r = 6 + k; return '<tr><td>' + inp(PR, 'Y' + r) + '</td><td>' + inp(PR, 'Z' + r, { sel: ['Provisión', 'Tercero', 'Integrado'] }) + '</td><td>' + inp(PR, 'AA' + r, { t: 'p' }) + '</td><td class="mute">' + live(PR, 'AB' + r) + '</td></tr>'; }).join('') + '</tbody></table></div></details>';
     return card('Proveedores, servicios internos y terceros', table(TABLES.pr), { sub: 'Solo servicios de terceros e internos; la garantía se define en Proyecto' }) +
-      '<div class="kpis sm">' + kpi('Costo terceros', live(PR, 'H25', 'm')) + kpi('Provisiones', live(PR, 'I25', 'm')) + kpi('Costo neto provisiones', live(PR, 'J25', 'm')) + kpi('Margen embebido (VA)', live(PR, 'W25', 'm')) + '</div>' + card(null, cat);
+      '<div class="kpis sm">' + kpi('Costo terceros', live(PR, 'H25', 'm')) + kpi('Provisiones sin margen', live(PR, 'I25', 'm')) + kpi('Provisiones netas (tu costo)', live(PR, 'J25', 'm')) + kpi('Margen embebido (VA)', live(PR, 'W25', 'm')) + '</div>' + card(null, cat);
   }
   function vValores() { return card('Valores añadidos (sin cargo al cliente)', table(TABLES.va), { sub: 'Costos que SEIDOR absorbe: esfuerzo en jornadas o costo directo' }); }
   function vViaticos() {
