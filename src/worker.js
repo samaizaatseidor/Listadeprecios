@@ -508,6 +508,7 @@ const RUTAS_PERMISO = {
   '/api/forecast-semanal': { modo:'datos', paginas:['forecast-semanal','forecast-semanal-ae'], escritura:['forecast-semanal','forecast-semanal-ae'] }, // el detalle (Sales Ops vs AE propio) se valida dentro
   '/api/wbr-finanzas': { modo:'datos', paginas:['wbr-finanzas'] },
   '/api/wbr-ventas': { modo:'datos', paginas:['wbr-ventas'] },
+  '/api/altas-seleccion': { modo:'datos', paginas:['pipeline','ficha','wbr-ventas'], escritura:['pipeline','ficha'] }, // qué altas cuentan para cada deal (las marca Presales en la ficha del CRM; Ventas WBR solo lee)
   '/api/wbr-ventas-margenes': { modo:'datos', paginas:['wbr-ventas'], escritura:['wbr-ventas'] }, // margen directo, margen bruto y EBITDA por deal (se editan después de cargar el Excel)
   '/api/wbr-cultura-talento': { modo:'datos', paginas:['wbr-cultura-talento'], escritura:['wbr-cultura-talento'] },
   '/api/wbr-operaciones': { modo:'datos', paginas:['wbr-operaciones'] },
@@ -2105,13 +2106,29 @@ ${texto && String(texto).trim() ? 'MÉTRICAS A EXPLICAR (una por línea o separa
 
     // Margen directo / margen bruto / EBITDA por deal (WBR Ventas). Se guardan aparte del Excel semanal, por llave
     // cliente|línea, para que sobrevivan a las cargas siguientes. El permiso (lectura/escritura) lo valida RUTAS_PERMISO.
+    if (url.pathname === '/api/altas-seleccion') {
+      const JH = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' };
+      const j = (o, st) => new Response(JSON.stringify(o), { status: st || 200, headers: JH });
+      let sel = {}; try { sel = JSON.parse(await env.PM_KV.get('altas_sel') || '{}') || {}; } catch (e) { sel = {}; }
+      if (request.method === 'GET') return j({ ok: true, sel });
+      if (request.method !== 'POST') return j({ ok: false, error: 'Método no permitido' }, 405);
+      let body; try { body = await request.json(); } catch (e) { return j({ ok: false, error: 'JSON inválido' }, 400); }
+      const id = String(body.id || '').toUpperCase().slice(0, 40);
+      if (!id || typeof body.cuenta !== 'boolean') return j({ ok: false, error: 'Faltan datos.' }, 400);
+      if (!(await env.PM_KV.get('alta:' + id))) return j({ ok: false, error: 'No existe una alta con ese ID.' }, 404);
+      sel[id] = body.cuenta;
+      await env.PM_KV.put('altas_sel', JSON.stringify(sel));
+      return j({ ok: true, id, cuenta: body.cuenta });
+    }
+
     if (url.pathname === '/api/wbr-ventas-margenes') {
       const JH = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' };
       const j = (o, s) => new Response(JSON.stringify(o), { status: s || 200, headers: JH });
       let mg = {}; try { const r = await env.PM_KV.get('wbr_ventas_margenes'); if (r) mg = JSON.parse(r) || {}; } catch (e) { mg = {}; }
       if (request.method === 'GET') {
         let altas = []; try { const ix = JSON.parse(await env.PM_KV.get('altas_idx') || '[]'); altas = ix.filter(a => a.res).map(a => ({ id: a.id, tipo: a.tipo, cliente: a.cliente, proyecto: a.proyecto, estado: a.estado || 'borrador', u: a.u, res: a.res })); } catch (e) { altas = []; }
-        return j({ ok: true, margenes: mg, altas });
+        let sel = {}; try { sel = JSON.parse(await env.PM_KV.get('altas_sel') || '{}') || {}; } catch (e) { sel = {}; }
+        return j({ ok: true, margenes: mg, altas, sel });
       }
       if (request.method !== 'POST') return j({ ok: false, error: 'Método no permitido' }, 405);
       let body; try { body = await request.json(); } catch (e) { return j({ ok: false, error: 'JSON inválido' }, 400); }

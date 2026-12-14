@@ -338,15 +338,19 @@ const COLS_OPS = [
    (no por semana), así el dato sigue ahí cuando el deal aparece en cortes posteriores. */
 let MARG = {}, MARG_OK = false;
 const llaveDeal = o => WK.norm(String(o.cliente||'').trim()) + '|' + WK.norm(String(o.lineaSAP||'').trim());
-let ALTAS_RES = {};
-/* Si el deal tiene alta con resultados, Ventas los usa solos; lo capturado a mano gana. Se busca por cliente
-   (aprobada > en revisión > borrador; a igual estado, la más reciente). */
-const ESTADO_PESO = { aprobada:3, revision:2, borrador:1 };
+let ALTAS_RES = {}, ALTAS_SEL = {};
+/* Qué altas cuentan lo define Presales en la ficha del deal (CRM). Por defecto cuentan las aprobadas. Se suman las marcadas:
+   VA y EBITDA se suman; margen directo y bruto se ponderan por VA. Se buscan por cliente. */
 function altaDe(o){
   const c = WK.norm(String(o.cliente||'').trim()); if(!c) return null;
   let l = ALTAS_RES[c];
   if(!l){ const ks = Object.keys(ALTAS_RES).filter(k => k.length >= 5 && c.length >= 5 && (k.includes(c) || c.includes(k))); if(ks.length === 1) l = ALTAS_RES[ks[0]]; }
-  return l ? l[0] : null;
+  if(!l) return null;
+  const L = l.filter(a => a.res && (typeof ALTAS_SEL[a.id] === 'boolean' ? ALTAS_SEL[a.id] : a.estado === 'aprobada')); if(!L.length) return null;
+  const w = a => Number(a.res.precio) || 0;
+  const pond = k => { const X = L.filter(a => a.res[k] != null); if(!X.length) return null; const tx = X.reduce((t,a) => t + w(a), 0); return tx ? X.reduce((t,a) => t + a.res[k]*w(a), 0)/tx : X.reduce((t,a) => t + a.res[k], 0)/X.length; };
+  const sm = k => { const X = L.filter(a => a.res[k] != null); return X.length ? X.reduce((t,a) => t + a.res[k], 0) : null; };
+  return { id:L.map(a => a.id).join(', '), estado:(L.length > 1 ? L.length + ' altas' : L[0].estado), res:{ md:pond('md'), mb:pond('mb'), ebitda:sm('ebitda'), precio:sm('precio') } };
 }
 function valMarg(o, campo){
   const m = (MARG[llaveDeal(o)] || {})[campo]; if(m != null) return { v:m, auto:null };
@@ -354,14 +358,14 @@ function valMarg(o, campo){
   return v != null ? { v, auto:a } : { v:null, auto:null };
 }
 async function cargarMargenes(){ try{ const r = await fetch('/api/wbr-ventas-margenes'); const d = await r.json(); if(d.ok){ MARG = d.margenes || {}; MARG_OK = true;
-  ALTAS_RES = {}; (d.altas||[]).forEach(a => { const k = WK.norm(String(a.cliente||'').trim()); if(k) (ALTAS_RES[k] = ALTAS_RES[k] || []).push(a); });
-  Object.keys(ALTAS_RES).forEach(k => ALTAS_RES[k].sort((x,y) => (ESTADO_PESO[y.estado]||0) - (ESTADO_PESO[x.estado]||0) || (y.u||0) - (x.u||0))); } }catch(e){} }
+  ALTAS_RES = {}; ALTAS_SEL = d.sel || {}; (d.altas||[]).forEach(a => { const k = WK.norm(String(a.cliente||'').trim()); if(k) (ALTAS_RES[k] = ALTAS_RES[k] || []).push(a); });
+  } }catch(e){} }
 const fmtN = (n, dec) => n == null ? '' : Number(n).toLocaleString('es-MX', { maximumFractionDigits: dec });
 function celdaMarg(o, campo){
   const gv = valMarg(o, campo), v = gv.v, au = gv.auto;
   const ro = (window.SOLO_LECTURA || snapshotVisto || !MARG_OK) ? ' disabled' : '';
   const ph = campo === 'ebitda' ? '0' : '—';
-  return '<span class="mg-w"><input class="mg-in' + (au ? ' mg-auto' : '') + '"' + (au ? ' title="Viene de la alta ' + WK.esc(au.id) + ' (' + WK.esc(au.estado) + '). Escribe para sustituirlo."' : '') + ' inputmode="decimal" data-key="' + WK.esc(llaveDeal(o)) + '" data-f="' + campo + '" value="' + WK.esc(fmtN(v, campo === 'ebitda' ? 0 : 1)) + '" placeholder="' + ph + '" aria-label="' + (campo === 'md' ? 'Margen directo %' : campo === 'mb' ? 'Margen bruto %' : 'EBITDA en USD') + '"' + ro + '>' + (campo === 'ebitda' ? '' : '<b>%</b>') + '</span>';
+  return '<span class="mg-w"><input class="mg-in' + (au ? ' mg-auto' : '') + '"' + (au ? ' title="Viene de: ' + WK.esc(au.id) + ' (' + WK.esc(au.estado) + '). Presales elige qué altas cuentan en la ficha del CRM. Escribe para sustituirlo."' : '') + ' inputmode="decimal" data-key="' + WK.esc(llaveDeal(o)) + '" data-f="' + campo + '" value="' + WK.esc(fmtN(v, campo === 'ebitda' ? 0 : 1)) + '" placeholder="' + ph + '" aria-label="' + (campo === 'md' ? 'Margen directo %' : campo === 'mb' ? 'Margen bruto %' : 'EBITDA en USD') + '"' + ro + '>' + (campo === 'ebitda' ? '' : '<b>%</b>') + '</span>';
 }
 function sumaTotal(lista){ return (lista||[]).reduce((a,o) => a + (Number(o.total)||0), 0); }
 function tablaOportunidades(lista){

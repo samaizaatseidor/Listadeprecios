@@ -216,6 +216,10 @@
   .dm-tl b{color:var(--ink);} .dm-tl small{display:block; color:var(--greyl); font-size:11px;}
   .dm-acts{display:grid; grid-template-columns:1fr; gap:9px;}
   .dm-act{display:flex; align-items:center; gap:13px; text-decoration:none; text-align:left; border:1px solid #E1E9F4; background:#fff; border-radius:14px; padding:11px 14px; cursor:pointer; color:var(--ink); font-family:inherit; transition:transform .15s ease, box-shadow .15s ease, border-color .15s;}
+  .dm-altaw{display:flex; align-items:stretch; gap:8px;} .dm-altaw .dm-act{flex:1; min-width:0;}
+  .dm-chk{display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; padding:0 8px; border:1px solid #E1E9F4; border-radius:14px; background:#fff; font:600 10.5px Poppins,sans-serif; color:#5B6B86; cursor:pointer;}
+  .dm-chk input{width:17px; height:17px; accent-color:#1E5BB8; cursor:pointer;} .dm-chk input:disabled{cursor:not-allowed;}
+  .dm-altasum{border-radius:12px; background:#EEF5FD; border:1px dashed #B9D3F0; padding:9px 13px; font:500 12px Poppins,sans-serif; color:#24354F; display:flex; flex-direction:column; gap:2px;} .dm-altasum b{font-weight:700; color:#0E1E3F;}
   .dm-act:hover{transform:translateX(4px); box-shadow:0 8px 20px rgba(30,60,110,.14); border-color:var(--cyan);}
   .dm-act .ic{width:38px; height:38px; border-radius:11px; background:linear-gradient(135deg,#E8F3FB,#D5E8F8); display:flex; align-items:center; justify-content:center; font-size:18px; flex:none;}
   .dm-act b{display:block; font-size:13.5px; font-weight:600; color:var(--navy2);} .dm-act span{display:block; font-size:11.5px; color:var(--greyl); margin-top:1px;}
@@ -1093,14 +1097,45 @@ function dealActions(p){
   if(p.ficha) html += `<button class="dm-act" onclick="closeDeal(true); viewFicha('${p.id}')"><span class="ic">📋</span><span><b>Ver ficha del cliente</b><span>Respuestas completas de la ficha recibida</span></span></button>`;
   return html;
 }
+/* Qué altas cuentan para el deal: las marca Presales aquí; Ventas WBR solo lee. Por defecto cuentan las aprobadas. */
+const cuentaAlta = (a, sel) => (sel && typeof sel[a.id] === 'boolean') ? sel[a.id] : a.estado === 'aprobada';
+function sumaAltas(lista){
+  const L = (lista||[]).filter(a => a.res); if(!L.length) return null;
+  const w = a => Number(a.res.precio) || 0;
+  const pond = k => { const X = L.filter(a => a.res[k] != null); if(!X.length) return null; const tx = X.reduce((t,a) => t + w(a), 0); return tx ? X.reduce((t,a) => t + a.res[k]*w(a), 0)/tx : X.reduce((t,a) => t + a.res[k], 0)/X.length; };
+  const sm = k => { const X = L.filter(a => a.res[k] != null); return X.length ? X.reduce((t,a) => t + a.res[k], 0) : null; };
+  return { md:pond('md'), mb:pond('mb'), ebitda:sm('ebitda'), precio:sm('precio'), n:L.length };
+}
+let __altasDeal = { id:null, altas:[], sel:{} };
+function pintarAltasDeal(){
+  const cur = document.getElementById('dmAltas'); if(!cur || cur.dataset.deal !== __altasDeal.id) return;
+  const ro = !!window.SOLO_LECTURA, { altas, sel } = __altasDeal;
+  const fm = n => n == null ? '—' : '$' + Math.round(n).toLocaleString('es-MX'), fp = n => n == null ? '—' : n.toFixed(1) + '%';
+  const filas = altas.map(a => {
+    const on = cuentaAlta(a, sel), sinDatos = !a.res;
+    return `<div class="dm-altaw"><label class="dm-chk" title="${sinDatos ? 'Guarda esta alta de nuevo para que traiga sus números.' : 'Cuenta para este deal (Ventas WBR suma las marcadas)'}"><input type="checkbox" data-aid="${esc(a.id)}" ${on?'checked':''} ${ro?'disabled':''}><span>Cuenta</span></label>`
+      + `<a class="dm-act primary" href="/alta-estimacion.html?id=${encodeURIComponent(a.id)}" target="_blank" rel="noopener"><span class="ic">📂</span><span><b>Abrir alta ${esc(a.id)}</b><span>${a.tipo==='ams'?'AMS':'Proyecto'}${a.proyecto?' · '+esc(a.proyecto):''} · ${a.estado==='revision'?'En revisión'+(a.revisor?' con '+esc(a.revisor):''):a.estado==='aprobada'?'Aprobada'+(a.aprobadoPor?' por '+esc(a.aprobadoPor):''):'Borrador'}${a.res && a.res.precio != null ? ' · VA ' + fm(a.res.precio) : ''}</span></span></a></div>`;
+  }).join('');
+  const marc = altas.filter(a => cuentaAlta(a, sel)), t = sumaAltas(marc);
+  const resumen = altas.length > 1 || (altas.length === 1 && t) ? `<div class="dm-altasum"><b>Suman ${marc.length} de ${altas.length} altas</b>${t ? `<span>VA ${fm(t.precio)} · Margen directo ${fp(t.md)} · Margen bruto ${fp(t.mb)} · EBITDA ${fm(t.ebitda)}</span>` : '<span>Marca al menos una alta con números (guárdala de nuevo si no los trae).</span>'}</div>` : '';
+  cur.innerHTML = filas + resumen;
+}
 async function cargarAltasDeal(){
   const box = document.getElementById('dmAltas'); if(!box) return; const id = box.dataset.deal;
   try{
-    const r = await fetch('/api/altas?deal='+encodeURIComponent(id)); if(!r.ok) return; const d = await r.json();
-    const cur = document.getElementById('dmAltas'); if(!cur || cur.dataset.deal !== id) return;
-    cur.innerHTML = (d.altas||[]).map(a=>`<a class="dm-act primary" href="/alta-estimacion.html?id=${encodeURIComponent(a.id)}" target="_blank" rel="noopener"><span class="ic">📂</span><span><b>Abrir alta ${esc(a.id)}</b><span>${a.tipo==='ams'?'AMS':'Proyecto'}${a.proyecto?' · '+esc(a.proyecto):''} · ${a.estado==='revision'?'En revisión'+(a.revisor?' con '+esc(a.revisor):''):a.estado==='aprobada'?'Aprobada'+(a.aprobadoPor?' por '+esc(a.aprobadoPor):''):'Borrador'}</span></span></a>`).join('');
+    const [r, r2] = await Promise.all([fetch('/api/altas?deal='+encodeURIComponent(id)), fetch('/api/altas-seleccion')]);
+    if(!r.ok) return; const d = await r.json(); let sel = {}; try{ const x = await r2.json(); if(x.ok) sel = x.sel || {}; }catch(e){}
+    __altasDeal = { id, altas:(d.altas||[]).slice().reverse(), sel }; pintarAltasDeal();
   }catch(e){}
 }
+document.addEventListener('change', async ev => {
+  const cb = ev.target.closest && ev.target.closest('.dm-chk input'); if(!cb) return;
+  const id = cb.dataset.aid, on = cb.checked, prev = __altasDeal.sel[id]; __altasDeal.sel[id] = on; pintarAltasDeal();
+  try{
+    const r = await fetch('/api/altas-seleccion', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ id, cuenta:on }) });
+    const d = await r.json().catch(() => ({})); if(!r.ok || !d.ok) throw new Error(r.status === 403 ? 'No tienes permiso para editar.' : (d.error || 'No se pudo guardar.'));
+  }catch(e){ if(prev === undefined) delete __altasDeal.sel[id]; else __altasDeal.sel[id] = prev; pintarAltasDeal(); alert(e.message || 'No se pudo guardar.'); }
+});
 function dealHTML(p){
   const ro = !!window.SOLO_LECTURA;
   const idx = STAGES.findIndex(s=>s.id===p.stage);
