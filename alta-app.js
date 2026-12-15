@@ -237,41 +237,72 @@
     const U12 = num(get(HI, 'U12')); const M = Math.min(36, Math.max(last, Math.ceil(U12) || 0, 1));
     return { cost: cost.slice(0, M + 1), bill: bill.slice(0, M + 1), M };
   }
-  function flujoSvg() {
+  let FL = null;
+  const monoPath = (xs, ys) => { // interpolación cúbica monótona (Fritsch-Carlson): suave y sin picos falsos
+    const n = xs.length; if (n < 3) return xs.map((x, i) => (i ? 'L' : 'M') + x + ',' + ys[i]).join(' ');
+    const dx = [], m = [], t = []; for (let i = 0; i < n - 1; i++) { dx[i] = xs[i + 1] - xs[i]; m[i] = (ys[i + 1] - ys[i]) / dx[i]; }
+    t[0] = m[0]; t[n - 1] = m[n - 2]; for (let i = 1; i < n - 1; i++) t[i] = m[i - 1] * m[i] <= 0 ? 0 : (m[i - 1] + m[i]) / 2;
+    for (let i = 0; i < n - 1; i++) { if (m[i] === 0) { t[i] = t[i + 1] = 0; continue; } const a = t[i] / m[i], b = t[i + 1] / m[i], h = Math.hypot(a, b); if (h > 3) { t[i] = 3 * a / h * m[i]; t[i + 1] = 3 * b / h * m[i]; } }
+    let d = 'M' + xs[0] + ',' + ys[0]; for (let i = 0; i < n - 1; i++) d += ' C' + (xs[i] + dx[i] / 3) + ',' + (ys[i] + t[i] * dx[i] / 3) + ' ' + (xs[i + 1] - dx[i] / 3) + ',' + (ys[i + 1] - t[i + 1] * dx[i] / 3) + ' ' + xs[i + 1] + ',' + ys[i + 1]; return d;
+  };
+  function flujoSvg(W) {
     const { cost, bill, M } = flujoData(); const mx0 = Math.max(...cost, ...bill);
-    if (!(mx0 > 0)) return '<p class="mute">Define las fases, el precio y los hitos para ver la gráfica.</p>';
-    const W = 760, H = 300, L = 62, R = 16, T = 14, B = 34, pw = W - L - R, ph = H - T - B;
+    if (!(mx0 > 0)) { FL = null; return '<p class="mute" style="color:#A5B4CE">Define las fases, el precio y los hitos para ver la gráfica.</p>'; }
+    W = Math.max(300, Math.min(960, W || 720)); const H = W < 520 ? 250 : 320, L = W < 520 ? 44 : 54, R = 14, T = 16, B = 30, pw = W - L - R, ph = H - T - B;
     const step = Math.pow(10, Math.floor(Math.log10(mx0 / 4))); const nice = [1, 2, 2.5, 5, 10].map(k => k * step).find(k => mx0 / k <= 5) || step * 10; const top = Math.ceil(mx0 / nice) * nice;
     const X = m => L + (M ? m / M * pw : 0), Y = v => T + ph - v / top * ph;
     const ab = v => { const a = Math.abs(v); return (v < 0 ? '-' : '') + '$' + (a >= 1e6 ? (a / 1e6).toFixed(a >= 1e7 ? 0 : 1) + 'M' : a >= 1e3 ? Math.round(a / 1e3) + 'K' : Math.round(a)); };
-    const fb = m => bill[Math.min(M, Math.floor(m + 1e-9))];                       // facturación: escalón (sube cuando hay hito)
-    const fc = m => { const i = Math.min(M - 1, Math.floor(m)); return M === 0 ? cost[0] : cost[i] + (cost[i + 1] - cost[i]) * (m - i); }; // costo: lineal
-    let grid = ''; for (let v = 0; v <= top + 1e-6; v += nice) grid += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(v) + '" y2="' + Y(v) + '" stroke="#E6ECF6"/><text x="' + (L - 8) + '" y="' + (Y(v) + 4) + '" text-anchor="end" font-size="11" fill="#7C8AA3">' + ab(v) + '</text>';
-    const everyX = M > 24 ? 3 : M > 12 ? 2 : 1; let xl = ''; for (let m = 0; m <= M; m += everyX) xl += '<text x="' + X(m) + '" y="' + (H - 12) + '" text-anchor="middle" font-size="11" fill="#7C8AA3">M' + m + '</text>';
-    // sombreado entre las dos curvas: verde si lo facturado cubre el costo, rojo si no
-    const N = Math.max(40, M * 16), pts = []; for (let k = 0; k <= N; k++) { const m = M * k / N; pts.push([m, fb(m), fc(m)]); }
+    const fb = m => bill[Math.min(M, Math.floor(m + 1e-9))];
+    const costXs = cost.map((_, m) => X(m)), costYs = cost.map(v => Y(v));
+    const cpath = monoPath(costXs, costYs);
+    // costo interpolado de forma lineal para el sombreado entre curvas
+    const fc = m => { const i = Math.min(M - 1, Math.floor(m)); return M === 0 ? cost[0] : cost[i] + (cost[i + 1] - cost[i]) * (m - i); };
+    let grid = ''; for (let v = 0; v <= top + 1e-6; v += nice) grid += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(v) + '" y2="' + Y(v) + '" stroke="rgba(255,255,255,' + (v === 0 ? '.22' : '.07') + ')"/><text x="' + (L - 8) + '" y="' + (Y(v) + 4) + '" text-anchor="end" font-size="11" fill="#8FA0BE">' + ab(v) + '</text>';
+    const ev = W < 520 ? (M > 12 ? 3 : 2) : (M > 24 ? 3 : M > 12 ? 2 : 1); let xl = ''; for (let m = 0; m <= M; m += ev) xl += '<text x="' + X(m) + '" y="' + (H - 9) + '" text-anchor="middle" font-size="11" fill="#8FA0BE">M' + m + '</text>';
+    const N = Math.max(48, M * 16), pts = []; for (let q = 0; q <= N; q++) { const m = M * q / N; pts.push([m, fb(m), fc(m)]); }
     let areas = '', seg = [], sg = 0;
-    const flush = () => { if (seg.length > 1) areas += '<polygon points="' + seg.map(q => X(q[0]) + ',' + Y(q[1])).join(' ') + ' ' + seg.slice().reverse().map(q => X(q[0]) + ',' + Y(q[2])).join(' ') + '" fill="' + (sg >= 0 ? '#10B981' : '#EF4444') + '" opacity=".16"/>'; seg = []; };
-    pts.forEach(q => { const d = q[1] - q[2], g = d >= -0.5 ? 1 : -1; if (seg.length && g !== sg) flush(); sg = g; seg.push(q); }); flush();
+    const flush = () => { if (seg.length > 1) areas += '<polygon points="' + seg.map(q => X(q[0]) + ',' + Y(q[1])).join(' ') + ' ' + seg.slice().reverse().map(q => X(q[0]) + ',' + Y(q[2])).join(' ') + '" fill="url(#' + (sg >= 0 ? 'fgP' : 'fgN') + ')"/>'; seg = []; };
+    pts.forEach(q => { const g = (q[1] - q[2]) >= -0.5 ? 1 : -1; if (seg.length && g !== sg) flush(); sg = g; seg.push(q); }); flush();
     let bp = 'M' + X(0) + ',' + Y(bill[0]); for (let m = 1; m <= M; m++) bp += ' H' + X(m) + ' V' + Y(bill[m]);
-    const cp = cost.map((v, m) => (m ? 'L' : 'M') + X(m) + ',' + Y(v)).join(' ');
+    const dots = bill.map((b, m) => (m === 0 ? b > 0 : b > bill[m - 1] + 0.5) ? '<circle cx="' + X(m) + '" cy="' + Y(b) + '" r="3.6" fill="#0A1226" stroke="#33B4DD" stroke-width="2"/>' : '').join('');
     const sal = bill.map((b, m) => b - cost[m]); let mi = 0; sal.forEach((v, m) => { if (v < sal[mi]) mi = m; });
-    const hit = bill.map((b, m) => '<rect x="' + (X(m) - (pw / Math.max(M, 1)) / 2) + '" y="' + T + '" width="' + (pw / Math.max(M, 1)) + '" height="' + ph + '" fill="transparent"><title>Mes ' + m + ' · Costo acumulado ' + ab(cost[m]) + ' · Facturado ' + ab(b) + ' · Saldo ' + ab(b - cost[m]) + '</title></rect>').join('');
-    const mark = sal[mi] < -0.5 ? '<circle cx="' + X(mi) + '" cy="' + Y(cost[mi]) + '" r="5" fill="#EF4444" stroke="#fff" stroke-width="2"/>' : '';
-    const kp = (l, v, c) => '<div class="fk"><i style="background:' + c + '"></i><span>' + l + '</span><b>' + v + '</b></div>';
-    const tot = (v) => FM.m(v);
-    return '<div class="fkp">' + kp('Costo acumulado final', tot(cost[M]), '#F59E0B') + kp('Facturado acumulado final', tot(bill[M]), '#1E5BB8') + kp('Saldo mínimo (facturado – costo)', tot(sal[mi]) + ' · M' + mi, sal[mi] < -0.5 ? '#EF4444' : '#10B981') + '</div>' +
-      '<svg class="fsvg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Costo acumulado contra facturación acumulada por mes">' + grid + areas + '<path d="' + bp + '" fill="none" stroke="#1E5BB8" stroke-width="2.6" stroke-linejoin="round"/><path d="' + cp + '" fill="none" stroke="#F59E0B" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>' + mark + xl + hit + '</svg>' +
-      '<div class="fleg"><span><i style="background:#F59E0B"></i>Costo acumulado</span><span><i style="background:#1E5BB8"></i>Facturación acumulada (hitos y recurrente)</span><span><i style="background:#10B981;opacity:.5"></i>Facturado cubre el costo</span><span><i style="background:#EF4444;opacity:.5"></i>Costo por encima de lo facturado</span></div>';
+    const bad = sal[mi] < -0.5, mcol = bad ? '#FF6B6B' : '#34D399';
+    const callout = '<line x1="' + X(mi) + '" x2="' + X(mi) + '" y1="' + Y(bill[mi]) + '" y2="' + Y(cost[mi]) + '" stroke="' + mcol + '" stroke-width="1.6" stroke-dasharray="3 3"/><circle cx="' + X(mi) + '" cy="' + Y(cost[mi]) + '" r="4.5" fill="' + mcol + '" stroke="#0A1226" stroke-width="2"/>';
+    const endY = (v) => Y(v);
+    FL = { L, T, pw, ph, M, cost, bill, sal, X, Y, ab, W, H };
+    const tile = (lab, val, col, sub) => '<div class="fk"><i style="background:' + col + '"></i><div><span>' + lab + '</span><b>' + val + '</b>' + (sub ? '<em>' + sub + '</em>' : '') + '</div></div>';
+    return '<div class="fkp">' + tile('Costo acumulado', FM.m(cost[M]), '#F5A623') + tile('Facturado acumulado', FM.m(bill[M]), '#33B4DD') + tile('Saldo mínimo', FM.m(sal[mi]), mcol, 'Mes ' + mi + (bad ? ' · el costo supera lo facturado' : ' · siempre por encima del costo')) + '</div>' +
+      '<div class="fwrap"><svg class="fsvg" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Costo acumulado contra facturación acumulada por mes">' +
+      '<defs><linearGradient id="fgP" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#34D399" stop-opacity=".42"/><stop offset="1" stop-color="#34D399" stop-opacity=".05"/></linearGradient><linearGradient id="fgN" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF6B6B" stop-opacity=".5"/><stop offset="1" stop-color="#FF6B6B" stop-opacity=".08"/></linearGradient></defs>' +
+      grid + '<g class="fl-area">' + areas + '</g>' +
+      '<path d="' + bp + '" fill="none" stroke="#33B4DD" stroke-opacity=".22" stroke-width="9" stroke-linejoin="round"/><path class="fl-draw" d="' + bp + '" fill="none" stroke="#33B4DD" stroke-width="2.8" stroke-linejoin="round"/>' +
+      '<path d="' + cpath + '" fill="none" stroke="#F5A623" stroke-opacity=".2" stroke-width="9" stroke-linecap="round"/><path class="fl-draw" d="' + cpath + '" fill="none" stroke="#F5A623" stroke-width="2.8" stroke-linecap="round"/>' +
+      dots + callout + xl +
+      '<g class="fl-hov" style="display:none"><line class="fh-l" y1="' + T + '" y2="' + (T + ph) + '" stroke="rgba(255,255,255,.35)" stroke-dasharray="2 4"/><circle class="fh-c" r="5" fill="#F5A623" stroke="#0A1226" stroke-width="2"/><circle class="fh-b" r="5" fill="#33B4DD" stroke="#0A1226" stroke-width="2"/></g>' +
+      '<rect class="fl-hit" x="' + L + '" y="' + T + '" width="' + pw + '" height="' + ph + '" fill="transparent"/></svg><div class="ftip" style="display:none"></div></div>' +
+      '<div class="fleg"><span><i style="background:#F5A623"></i>Costo acumulado</span><span><i style="background:#33B4DD"></i>Facturación acumulada <small>(los puntos son hitos de cobro)</small></span><span><i style="background:#34D399;opacity:.7"></i>Facturado cubre el costo</span><span><i style="background:#FF6B6B;opacity:.7"></i>Costo por encima de lo facturado</span></div>';
   }
-  function drawFlujo() { const el = host.querySelector('#flujoChart'); if (el) el.innerHTML = flujoSvg(); }
+  function drawFlujo(anim) {
+    const el = host.querySelector('#flujoChart'); if (!el) return;
+    el.innerHTML = flujoSvg(el.clientWidth - 36); const svg = el.querySelector('svg'); if (!svg || !FL) return;
+    const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (anim && !reduce) { svg.querySelectorAll('.fl-draw').forEach(p => { const n = p.getTotalLength(); p.style.setProperty('--len', n); p.classList.add('go'); }); svg.querySelector('.fl-area').classList.add('go'); }
+    const hov = svg.querySelector('.fl-hov'), tip = el.querySelector('.ftip'), wrap = el.querySelector('.fwrap');
+    const show = ev => { const r = svg.getBoundingClientRect(); const x = (ev.clientX - r.left) * (FL.W / r.width); const m = Math.max(0, Math.min(FL.M, Math.round((x - FL.L) / FL.pw * FL.M)));
+      hov.style.display = ''; hov.querySelector('.fh-l').setAttribute('x1', FL.X(m)); hov.querySelector('.fh-l').setAttribute('x2', FL.X(m)); hov.querySelector('.fh-c').setAttribute('cx', FL.X(m)); hov.querySelector('.fh-c').setAttribute('cy', FL.Y(FL.cost[m])); hov.querySelector('.fh-b').setAttribute('cx', FL.X(m)); hov.querySelector('.fh-b').setAttribute('cy', FL.Y(FL.bill[m]));
+      const sd = FL.sal[m]; tip.innerHTML = '<b>Mes ' + m + '</b><div><i style="background:#F5A623"></i>Costo <span>' + FM.m(FL.cost[m]) + '</span></div><div><i style="background:#33B4DD"></i>Facturado <span>' + FM.m(FL.bill[m]) + '</span></div><div class="' + (sd < -0.5 ? 'neg' : 'pos') + '">Saldo <span>' + FM.m(sd) + '</span></div>';
+      tip.style.display = ''; const tw = tip.offsetWidth, px = (FL.X(m) / FL.W) * r.width; tip.style.left = Math.max(4, Math.min(r.width - tw - 4, px + 12 > r.width - tw ? px - tw - 12 : px + 12)) + 'px'; tip.style.top = '14px'; };
+    const hide = () => { hov.style.display = 'none'; tip.style.display = 'none'; };
+    svg.addEventListener('pointermove', show); svg.addEventListener('pointerdown', show); svg.addEventListener('pointerleave', hide);
+  }
   function vFact() {
+    requestAnimationFrame(() => drawFlujo(true));
     const hd = card('Esquema de facturación', '<div class="fgrid">' + field('Monto total del proyecto', '<div class="ro big">' + live(HI, 'D6', 'm') + '</div>') + field('% al inicio', inp(HI, 'D7', { t: 'p' })) + field('% por hitos de proyecto', inp(HI, 'D8', { t: 'p' })) +
       field('% recurrente', '<div class="ro">' + live(HI, 'D9', 'p0') + '</div>') + field('Mes inicio recurrencia', inp(HI, 'D11', { sel: 'dv' })) + field('Mes término recurrencia', inp(HI, 'D12', { sel: 'dv' })) + '</div>');
     const n = Math.max(0, Math.min(37, Math.ceil(num(get(D, 'F16') + 2)) + 2)); let t = '<div class="tw"><table class="ap-t"><thead><tr><th>Mes</th><th>Hito propuesto</th><th>%</th><th>Monto</th><th>Recurrente</th><th>Hito final</th><th>Monto final</th></tr></thead><tbody>';
     for (let r = 17; r <= 17 + n; r++) t += '<tr><td><b>' + live(HI, 'A' + r) + '</b></td><td class="mute">' + live(HI, 'B' + r) + '</td><td class="r">' + live(HI, 'C' + r, 'p0') + '</td><td class="r">' + live(HI, 'D' + r, 'n0') + '</td><td class="r">' + live(HI, 'I' + r, 'n0') + '</td><td>' + inp(HI, 'L' + r, { ph: 'Descripción' }) + '</td><td>' + inp(HI, 'N' + r, { t: 'n' }) + '</td></tr>';
     t += '</tbody><tfoot><tr><td colspan="3">Totales</td><td class="r">' + live(HI, 'D15', 'n0') + '</td><td class="r">' + live(HI, 'I15', 'n0') + '</td><td></td><td class="r">' + live(HI, 'N15', 'n0') + '</td></tr></tfoot></table></div>';
-    return hd + card('Hitos de facturación', t, { sub: 'Los montos propuestos se calculan con el esquema; captura el hito final si es distinto' }) + card('Control de flujo: lo que cuesta vs lo que facturas', '<div id="flujoChart">' + flujoSvg() + '</div>', { sub: 'Acumulado por mes del proyecto' }) + card('Control de flujo', '<div class="fgrid">' + [9, 10, 11, 12, 13].map(r => field(String(val(HI, 'T' + r) || ''), '<div class="ro">' + live(HI, 'U' + r, r === 12 ? 'n0' : 'm') + '</div>')).join('') + field('Estatus', stat(HI, 'U14')) + '</div>');
+    return hd + card('Hitos de facturación', t, { sub: 'Los montos propuestos se calculan con el esquema; captura el hito final si es distinto' }) + card('Control de flujo: lo que cuesta vs lo que facturas', '<div id="flujoChart" class="fpan" style="min-height:380px"></div>', { sub: 'Acumulado por mes del proyecto' }) + card('Control de flujo', '<div class="fgrid">' + [9, 10, 11, 12, 13].map(r => field(String(val(HI, 'T' + r) || ''), '<div class="ro">' + live(HI, 'U' + r, r === 12 ? 'n0' : 'm') + '</div>')).join('') + field('Estatus', stat(HI, 'U14')) + '</div>');
   }
   function vRiesgos() {
     const mat = '<table class="ap-t mini"><thead><tr><th>Prob. \\ Impacto</th>' + ['L', 'M', 'N'].map(c => '<th>' + esc(val(RI, c + '5') || '') + '</th>').join('') + '</tr></thead><tbody>' + [6, 7, 8].map(r => '<tr><th>' + esc(val(RI, 'K' + r) || '') + '</th>' + ['L', 'M', 'N'].map(c => '<td><span class="chip ' + semCls(String(val(RI, c + r) || '')) + '">' + esc(val(RI, c + r) || '') + '</span></td>').join('') + '</tr>').join('') + '</tbody></table>';
@@ -307,8 +338,9 @@
       if (el.dataset.st) { el.classList.remove('ok', 'warn', 'bad'); const c = semCls(typeof v === 'string' ? v : ''); if (c) el.classList.add(c); } });
     host.querySelectorAll('input[data-jt],input[data-on]').forEach(i => { if (document.activeElement === i) return; const [r, p] = (i.dataset.jt || i.dataset.on).split('|'); const q = Q_PH[+p]; const v = get(Q, (i.dataset.jt ? q.jt : q.on) + r); i.value = isN(v) && v !== 0 ? Number(v.toFixed(2)) : ''; });
     if (active === 'crono') drawGantt();
-    if (active === 'fact') drawFlujo();
+    if (active === 'fact') drawFlujo(false);
   }
+  if (!window.__flRz) { window.__flRz = 1; let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (active === 'fact') drawFlujo(false); }, 150); }); }
   const splitKey = k => { const i = k.lastIndexOf('!'); return [k.slice(0, i), k.slice(i + 1)]; };
   const parse = s => { s = String(s).trim(); if (s === '') return null; const t = s.replace(/[,$\s]/g, ''); return /^[+-]?(\d+\.?\d*|\.\d+)$/.test(t) ? Number(t) : s; };
   function onChange(e) {
@@ -389,7 +421,7 @@
 .ap-t th.ph{border-top:3px solid;text-align:center}.ap-t th.sb{text-align:center;font-size:11px}.ap-t.eq .jn{width:66px}.ap-t.eq tr:not(.wkr) td:first-child{min-width:300px}.ap-t.eq tr:not(.wkr) td:first-child .ap-in{width:100%;min-width:280px}.gr .nm.tg{cursor:pointer;user-select:none}.gr .nm.tg:hover{color:#1E5BB8}.chev{display:inline-block;font-size:11px;color:#8A97AC;transition:transform .15s;width:12px}.chev.o{transform:rotate(90deg)}.ap-t.eq td:nth-child(2) select{min-width:190px}.ap-t.mini th,.ap-t.mini td{padding:6px 10px;text-align:center}
 .ap-add{margin-top:10px;border:1px dashed #B6C6E0;background:#fff;color:var(--b);padding:8px 16px;border-radius:10px;cursor:pointer;font:inherit;font-size:13px;font-weight:600}.ap-add:hover{background:#F2F7FF}.ap-add.s{padding:3px 10px;font-size:12px;margin:2px 0 6px;justify-self:start;grid-column:1/span 2}
 .ico{border:0;background:none;cursor:pointer;font-size:16px;opacity:.6}.ico:hover{opacity:1}
-.tw{container-type:inline-size}.fsvg{width:100%;height:auto;display:block;margin-top:6px}.fkp{display:flex;gap:10px;flex-wrap:wrap}.fk{flex:1;min-width:170px;display:grid;grid-template-columns:10px 1fr;column-gap:8px;align-items:center;background:#F6F9FF;border:1px solid var(--l);border-radius:12px;padding:9px 12px}.fk i{width:10px;height:10px;border-radius:50%;grid-row:span 2}.fk span{font-size:11.5px;color:var(--g)}.fk b{font-size:15px;color:var(--n);font-weight:700}.fleg{display:flex;gap:16px;flex-wrap:wrap;margin-top:8px;font-size:12px;color:var(--g)}.fleg i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.tw{container-type:inline-size}.fpan{background:radial-gradient(circle at 88% -10%,#1E5BB8 0,#0E1E3F 46%,#0A1226 100%);border-radius:18px;padding:18px;color:#fff}.fpan .fkp{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}.fpan .fk{flex:1;min-width:150px;display:flex;gap:10px;align-items:flex-start;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:11px 14px}.fk i{width:4px;align-self:stretch;border-radius:3px;flex:none}.fk span{display:block;font-size:11.5px;color:#A5B4CE;margin-bottom:1px}.fk b{display:block;font-size:21px;font-weight:700;letter-spacing:-.01em;color:#fff}.fk em{display:block;font-style:normal;font-size:11px;color:#A5B4CE;margin-top:2px}.fwrap{position:relative}.fsvg{display:block;max-width:100%;touch-action:pan-y;overflow:visible}.fl-hit{cursor:crosshair}.ftip{position:absolute;pointer-events:none;background:rgba(10,18,38,.96);border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:9px 12px;font-size:12px;color:#DCE6F7;min-width:150px;box-shadow:0 10px 28px rgba(0,0,0,.4)}.ftip b{display:block;color:#fff;margin-bottom:4px}.ftip div{display:flex;align-items:center;gap:7px;justify-content:space-between;padding:1px 0}.ftip i{width:8px;height:8px;border-radius:50%;flex:none}.ftip div span{margin-left:auto;font-weight:700;color:#fff}.ftip .pos span{color:#34D399}.ftip .neg span{color:#FF6B6B}.ftip div.pos,.ftip div.neg{border-top:1px solid rgba(255,255,255,.12);margin-top:4px;padding-top:5px}.fleg{display:flex;gap:6px 18px;flex-wrap:wrap;margin-top:10px;font-size:12px;color:#A5B4CE}.fleg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}.fleg small{opacity:.8}.fl-draw.go{stroke-dasharray:var(--len);stroke-dashoffset:var(--len);animation:fld 1.2s cubic-bezier(.3,.7,.2,1) forwards}.fl-area.go{opacity:0;animation:fla .8s .7s ease forwards}@keyframes fld{to{stroke-dashoffset:0}}@keyframes fla{to{opacity:1}}@media (prefers-reduced-motion:reduce){.fl-draw.go,.fl-area.go{animation:none;stroke-dashoffset:0;opacity:1}}
 .wkr td{background:#F6F9FF;padding:12px 16px!important}.wkr .wke{position:sticky;left:14px;width:calc(100cqw - 60px);max-width:100%}.wke b{font-size:12px;color:var(--g)}.wkg{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.wkg label{display:block;border-bottom:3px solid;border-radius:6px;background:#fff;width:54px;padding:2px 4px;box-sizing:border-box}.wkg .ap-in{min-width:0;width:100%}.wkg span{display:block;font-size:10px;color:#8A97AC;text-align:center}.wkg .ap-in{padding:3px 4px;background:#fff;text-align:center}
 details{margin-top:10px}summary{cursor:pointer;font-weight:600;color:var(--b);font-size:13.5px;padding:4px 0}
 .tcrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
