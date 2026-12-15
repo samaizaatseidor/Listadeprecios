@@ -104,7 +104,8 @@
     return '<div class="kpis">' +
       kpi('Precio de venta', '<span class="lv" data-v="' + ME + '!N6" data-f="m">' + FM.m(get(ME, 'N6')) + '</span>', mon + ' · servicios', 'main') +
       kpi('Costo del proyecto', live(ME, 'C13', 'm'), 'Directo ' + live(ME, 'C10', 'm') + ' + provisiones netas ' + live(ME, 'C11', 'm')) +
-      kpi('Margen directo', live(ME, 'N14', 'p1'), 'sobre Valor Añadido') +
+      kpi('Margen directo antes de CCF', live(ME, 'N10', 'p1'), live(ME, 'N9', 'm') + ' · sobre VA de servicios') +
+      kpi('Margen directo con CCF', live(ME, 'N14', 'p1'), live(ME, 'N13', 'm') + ' · sobre Valor Añadido') +
       kpi('Valor añadido', live(ME, 'N12', 'm'), 'con CCF') +
       kpi('EBITDA', live(ME, 'N16', 'm'), live(ME, 'N17', 'p1') + ' del VA') +
       kpi('Semáforo', stat(ME, 'N19'), 'Riesgo: ' + stat('Inicio', 'D14'), 'sem') + '</div>' +
