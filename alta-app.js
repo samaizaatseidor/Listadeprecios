@@ -327,8 +327,10 @@
     const res = [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17].map(r => { const l = String(val(ME, 'M' + r) || ''); const pct = /%/.test(l); return '<div class="kv"><span>' + esc(l) + '</span>' + live(ME, 'N' + r, pct ? 'p1' : 'm') + '</div>'; }).join('');
     const ccf = card('Suscripción SAP (CCF / C&S)', '<div class="fgrid">' + field('ACV — valor anual', inp(ME, 'C19', { t: 'n' })) + field('Años del contrato', inp(ME, 'C20', { t: 'n' })) + field('CCF % sobre TCV', inp(ME, 'C22', { t: 'p' })) + field('TCV', '<div class="ro">' + live(ME, 'C21', 'm') + '</div>') + field('Monto CCF', '<div class="ro">' + live(ME, 'C23', 'm') + '</div>') + field('Revenue total del deal', '<div class="ro">' + live(ME, 'C27', 'm') + '</div>') + '</div>');
     const jr = '<div class="tw"><table class="ap-t"><thead><tr><th></th>' + [0, 1, 2, 3, 4].map(i => '<th>' + esc(get(D, 'A' + (11 + i))) + '</th>').join('') + '<th>Total</th></tr></thead><tbody>' + [39, 40, 41, 42].map(r => '<tr><td>' + esc(val(ME, 'E' + r)) + '</td>' + ['F', 'G', 'H', 'J', 'K', 'L'].map(c => '<td class="r">' + live(ME, c + r, 'n1') + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>';
+    const simCard = card('Simulador de margen deal', '<p class="mute" style="margin:0 0 12px;font-size:13px">Simula cuánto del CCF cedes al cliente como descuento en servicios. No modifica el alta.</p><div class="fgrid">' + field('Descuento como % del CCF', '<input class="ap-in sim-in" data-sim="pct" type="number" min="0" max="100" step="1" value="' + SIM.pct + '">') + field('Descuento en monto (' + cur() + ')', '<input class="ap-in sim-in" data-sim="d" type="number" min="0" step="1000" value="' + SIM.d + '">') + '</div><div class="sim-q">' + [0, 25, 50, 75, 100].map(x => '<button type="button" class="btn btn-ghost" data-simq="' + x + '">' + x + '% del CCF</button>').join('') + '</div><div id="simOut"></div>', { sub: 'Descuento a servicios, no a licencias' });
+    requestAnimationFrame(simPaint);
     return '<div class="kpis sm">' + kpi('Semáforo (con CCF)', stat(ME, 'N19')) + kpi('Servicios solos', stat(ME, 'N18')) + kpi('Venta mínima de servicios', live(ME, 'N20', 'm')) + kpi('EBITDA % VA', live(ME, 'N17', 'p1')) + '</div>' +
-      precio + '<div class="g2">' + card('Resultado del proyecto (base: valor añadido)', '<div class="kvs">' + res + '</div>') + card('Costos', '<div class="kvs">' + filas + '</div>') + '</div>' + ccf + card('Distribución de jornadas', jr);
+      precio + '<div class="g2">' + card('Resultado del proyecto (base: valor añadido)', '<div class="kvs">' + res + '</div>') + card('Costos', '<div class="kvs">' + filas + '</div>') + '</div>' + ccf + simCard + card('Distribución de jornadas', jr);
   }
   const VIEWS = { resumen: vResumen, proyecto: vProyecto, crono: vCrono, equipo: vEquipo, terceros: vTerceros, valores: vValores, viaticos: vViaticos, fact: vFact, riesgos: vRiesgos, alcance: vAlcance, eco: vEco };
 
@@ -340,8 +342,36 @@
     host.querySelectorAll('input[data-jt],input[data-on]').forEach(i => { if (document.activeElement === i) return; const [r, p] = (i.dataset.jt || i.dataset.on).split('|'); const q = Q_PH[+p]; const v = get(Q, (i.dataset.jt ? q.jt : q.on) + r); i.value = isN(v) && v !== 0 ? Number(v.toFixed(2)) : ''; });
     if (active === 'crono') drawGantt();
     if (active === 'fact') drawFlujo(false);
+    if (active === 'eco') simPaint();
   }
   if (!window.__flRz) { window.__flRz = 1; let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (active === 'fact') drawFlujo(false); }, 150); }); }
+  const SIM = { pct: 0, d: 0 };
+  function simCalc() {
+    const g = r => num(get(ME, r)), d = SIM.d, q6 = g('Q6'), q7 = g('Q7'), q8 = g('Q8'), q10 = g('Q10'), q11 = g('Q11'), c10 = g('C10');
+    const f = dd => { const n6 = g('N6') - dd, n8 = g('N8') - dd, n9 = n8 - c10, va = g('N12') - dd, n13 = va - c10;
+      const mAnt = n8 > 0 ? n9 / n8 : 0, mDes = va > 0 ? n13 / va : 0, mb = va > 0 ? (n13 - va * q6) / va : 0, eb = n13 - va * (q6 + q7 + q8), ebp = va > 0 ? eb / va : 0;
+      const sA = n6 <= 0 ? 'Captura precio final' : n9 < 0 ? 'SERVICIOS EN NEGATIVO' : mAnt < q10 ? 'BAJO PISO, ARRIBA DE 0' : 'SERVICIOS OK';
+      const sT = n6 <= 0 ? 'Captura precio final' : mDes < q10 ? 'BAJO PISO' : mDes < q11 ? 'ACEPTABLE' : 'SALUDABLE';
+      return { n6, n9, va, n13, mAnt, mDes, mb, eb, ebp, sA, sT }; };
+    const mx = q => { const n12 = g('N12'), n13 = g('N13'); return q < 1 ? Math.max(0, (n13 - q * n12) / (1 - q)) : 0; };
+    return { a: f(0), b: f(d), ccf: g('N11'), maxPiso: mx(q10), maxObj: mx(q11), n6: g('N6') };
+  }
+  function simPaint() {
+    const out = host.querySelector('#simOut'); if (!out) return;
+    const r = simCalc(), A = r.a, B = r.b;
+    const dl = (x, y, p) => { const v = y - x; if (Math.abs(v) < 1e-9) return '<span class="mute">—</span>'; return '<span style="color:' + (v < 0 ? '#D9534F' : '#2FA37A') + '">' + (v > 0 ? '+' : '') + (p ? (v * 100).toFixed(1) + ' pts' : FM.m(v)) + '</span>'; };
+    const sem = t => '<span class="chip ' + semCls(t) + '">' + esc(t) + '</span>';
+    const row = (l, x, y, p) => '<tr><td>' + l + '</td><td class="r">' + (p ? FM.p1(x) : FM.m(x)) + '</td><td class="r"><b>' + (p ? FM.p1(y) : FM.m(y)) + '</b></td><td class="r">' + dl(x, y, p) + '</td></tr>';
+    out.innerHTML = '<div class="tw"><table class="ap-t"><thead><tr><th></th><th class="r">Actual</th><th class="r">Simulado</th><th class="r">Diferencia</th></tr></thead><tbody>' +
+      row('Precio de venta de servicios', A.n6, B.n6) + '<tr><td>CCF recibido</td><td class="r">' + FM.m(r.ccf) + '</td><td class="r"><b>' + FM.m(r.ccf) + '</b></td><td class="r"><span class="mute">—</span></td></tr>' +
+      row('Margen directo antes de CCF (monto)', A.n9, B.n9) + row('Margen directo antes de CCF %', A.mAnt, B.mAnt, 1) +
+      row('Valor añadido con CCF', A.va, B.va) + row('Margen directo con CCF (monto)', A.n13, B.n13) + row('Margen directo con CCF % VA', A.mDes, B.mDes, 1) +
+      row('Margen bruto % VA', A.mb, B.mb, 1) + row('EBITDA', A.eb, B.eb) + row('EBITDA % VA', A.ebp, B.ebp, 1) +
+      '<tr><td>Semáforo servicios solos</td><td class="r">' + sem(A.sA) + '</td><td class="r">' + sem(B.sA) + '</td><td></td></tr>' +
+      '<tr><td>Semáforo total (con CCF)</td><td class="r">' + sem(A.sT) + '</td><td class="r">' + sem(B.sT) + '</td><td></td></tr></tbody></table></div>' +
+      '<div class="sim-mx"><div class="kpi"><div class="l">Descuento máximo sin bajar del objetivo</div><div class="v">' + FM.m(r.maxObj) + '</div><div class="s">' + (r.ccf > 0 ? FM.p0(r.maxObj / r.ccf) + ' del CCF' : '') + '</div></div>' +
+      '<div class="kpi"><div class="l">Descuento máximo sin bajar del piso</div><div class="v">' + FM.m(r.maxPiso) + '</div><div class="s">' + (r.ccf > 0 ? FM.p0(r.maxPiso / r.ccf) + ' del CCF' : '') + ' · EBITDA = 0</div></div></div>';
+  }
   const splitKey = k => { const i = k.lastIndexOf('!'); return [k.slice(0, i), k.slice(i + 1)]; };
   const parse = s => { s = String(s).trim(); if (s === '') return null; const t = s.replace(/[,$\s]/g, ''); return /^[+-]?(\d+\.?\d*|\.\d+)$/.test(t) ? Number(t) : s; };
   function onChange(e) {
@@ -387,6 +417,10 @@
   }
   function mount(el, alta, h, core) {
     K = core; X = K.X; A = alta; hooks = h || {}; host = el; defTables(); injectCss();
+    if (!host.dataset.simw) { host.dataset.simw = 1;
+      host.addEventListener('input', e => { const t = e.target.closest && e.target.closest('.sim-in'); if (!t) return; const ccf = num(get(ME, 'N11')); let v = Math.max(0, parseFloat(t.value) || 0);
+        if (t.dataset.sim === 'pct') { SIM.pct = Math.min(100, v); SIM.d = Math.round(ccf * SIM.pct / 100); const o = host.querySelector('[data-sim=d]'); if (o) o.value = SIM.d; } else { SIM.d = v; SIM.pct = ccf > 0 ? Math.round(v / ccf * 1000) / 10 : 0; const o = host.querySelector('[data-sim=pct]'); if (o) o.value = SIM.pct; } simPaint(); });
+      host.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-simq]'); if (!b) return; const ccf = num(get(ME, 'N11')); SIM.pct = +b.dataset.simq; SIM.d = Math.round(ccf * SIM.pct / 100); host.querySelectorAll('.sim-in').forEach(i => i.value = i.dataset.sim === 'pct' ? SIM.pct : SIM.d); simPaint(); }); }
     if (!host.dataset.wired) { host.addEventListener('change', onChange); host.addEventListener('click', onClick); host.dataset.wired = 1; }
     if (root.AltaExtras) { root.AltaExtras.injectCss(); if (!host.dataset.xwired) { root.AltaExtras.wire(host, () => A, to => { if (typeof to === 'string') active = to; keepScroll(draw); }, () => hooks.dirty && hooks.dirty(), () => !!(hooks.ro && hooks.ro())); host.dataset.xwired = 1; } }
     host.classList.add('ap'); draw();
@@ -423,6 +457,7 @@
 .ap-add{margin-top:10px;border:1px dashed #B6C6E0;background:#fff;color:var(--b);padding:8px 16px;border-radius:10px;cursor:pointer;font:inherit;font-size:13px;font-weight:600}.ap-add:hover{background:#F2F7FF}.ap-add.s{padding:3px 10px;font-size:12px;margin:2px 0 6px;justify-self:start;grid-column:1/span 2}
 .ico{border:0;background:none;cursor:pointer;font-size:16px;opacity:.6}.ico:hover{opacity:1}
 .tw{container-type:inline-size}.fkp{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}.fwrap{position:relative}.fsvg{display:block;width:100%;max-width:100%;height:auto;touch-action:pan-y;overflow:visible}.fl-hit{cursor:crosshair}.ftip{position:absolute;pointer-events:none;background:#fff;border:1px solid var(--l);border-radius:12px;padding:9px 12px;font-size:12px;color:#5E6B82;min-width:150px;box-shadow:0 8px 24px rgba(14,30,63,.14)}.ftip b{display:block;color:#0E1E3F;margin-bottom:4px}.ftip div{display:flex;align-items:center;gap:7px;padding:1px 0}.ftip i{width:8px;height:8px;border-radius:50%;flex:none}.ftip div span{margin-left:auto;font-weight:600;color:#0E1E3F}.ftip .pos span{color:#2FA37A}.ftip .neg span{color:#D9534F}.ftip div.pos,.ftip div.neg{border-top:1px solid var(--l);margin-top:4px;padding-top:5px}.fleg{display:flex;gap:6px 18px;flex-wrap:wrap;margin-top:10px;font-size:12px;color:#5E6B82}.fleg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}.fleg small{opacity:.8}.fl-draw.go{stroke-dasharray:var(--len);stroke-dashoffset:var(--len);animation:fld 1.2s cubic-bezier(.3,.7,.2,1) forwards}.fl-area.go{opacity:0;animation:fla .8s .7s ease forwards}@keyframes fld{to{stroke-dashoffset:0}}@keyframes fla{to{opacity:1}}@media (prefers-reduced-motion:reduce){.fl-draw.go,.fl-area.go{animation:none;stroke-dashoffset:0;opacity:1}}
+.sim-q{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 14px}.sim-q .btn{padding:6px 12px;font-size:12.5px}.sim-mx{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:14px}.sim-mx .kpi .v{font-size:20px}
 .wkr td{background:#F6F9FF;padding:12px 16px!important}.wkr .wke{position:sticky;left:14px;width:calc(100cqw - 60px);max-width:100%}.wke b{font-size:12px;color:var(--g)}.wkg{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.wkg label{display:block;border-bottom:3px solid;border-radius:6px;background:#fff;width:54px;padding:2px 4px;box-sizing:border-box}.wkg .ap-in{min-width:0;width:100%}.wkg span{display:block;font-size:10px;color:#8A97AC;text-align:center}.wkg .ap-in{padding:3px 4px;background:#fff;text-align:center}
 details{margin-top:10px}summary{cursor:pointer;font-weight:600;color:var(--b);font-size:13.5px;padding:4px 0}
 .tcrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
