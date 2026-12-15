@@ -226,13 +226,52 @@
     return card('Viáticos', vi, { sub: 'Se calculan con las jornadas on/off-site del equipo' }) +
       card('Costo financiero y boletas de garantía', table(TABLES.cf) + '<div class="fgrid" style="margin-top:12px">' + field('Tasa anual boleta de seriedad', inp(DM, 'C66', { t: 'p' })) + field('Tasa anual boleta de fiel cumplimiento', inp(DM, 'C67', { t: 'p' })) + '</div>');
   }
+  // ---------- gráfica de control de flujo: costo acumulado vs facturación acumulada ----------
+  function flujoData() {
+    let cost = [], bill = [], acc = 0, last = 0;
+    for (let r = 17; r <= 53; r++) {
+      const m = r - 17, ab = get(HI, 'AB' + r), n = get(HI, 'N' + r), d = get(HI, 'D' + r), i = get(HI, 'I' + r);
+      const b = (isN(n) && n > 0 ? n : (isN(d) ? d : 0)) + (isN(i) ? i : 0);
+      acc += b; cost[m] = isN(ab) ? ab : (m ? cost[m - 1] : 0); bill[m] = acc; if (b > 0) last = m;
+    }
+    const U12 = num(get(HI, 'U12')); const M = Math.min(36, Math.max(last, Math.ceil(U12) || 0, 1));
+    return { cost: cost.slice(0, M + 1), bill: bill.slice(0, M + 1), M };
+  }
+  function flujoSvg() {
+    const { cost, bill, M } = flujoData(); const mx0 = Math.max(...cost, ...bill);
+    if (!(mx0 > 0)) return '<p class="mute">Define las fases, el precio y los hitos para ver la gráfica.</p>';
+    const W = 760, H = 300, L = 62, R = 16, T = 14, B = 34, pw = W - L - R, ph = H - T - B;
+    const step = Math.pow(10, Math.floor(Math.log10(mx0 / 4))); const nice = [1, 2, 2.5, 5, 10].map(k => k * step).find(k => mx0 / k <= 5) || step * 10; const top = Math.ceil(mx0 / nice) * nice;
+    const X = m => L + (M ? m / M * pw : 0), Y = v => T + ph - v / top * ph;
+    const ab = v => { const a = Math.abs(v); return (v < 0 ? '-' : '') + '$' + (a >= 1e6 ? (a / 1e6).toFixed(a >= 1e7 ? 0 : 1) + 'M' : a >= 1e3 ? Math.round(a / 1e3) + 'K' : Math.round(a)); };
+    const fb = m => bill[Math.min(M, Math.floor(m + 1e-9))];                       // facturación: escalón (sube cuando hay hito)
+    const fc = m => { const i = Math.min(M - 1, Math.floor(m)); return M === 0 ? cost[0] : cost[i] + (cost[i + 1] - cost[i]) * (m - i); }; // costo: lineal
+    let grid = ''; for (let v = 0; v <= top + 1e-6; v += nice) grid += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(v) + '" y2="' + Y(v) + '" stroke="#E6ECF6"/><text x="' + (L - 8) + '" y="' + (Y(v) + 4) + '" text-anchor="end" font-size="11" fill="#7C8AA3">' + ab(v) + '</text>';
+    const everyX = M > 24 ? 3 : M > 12 ? 2 : 1; let xl = ''; for (let m = 0; m <= M; m += everyX) xl += '<text x="' + X(m) + '" y="' + (H - 12) + '" text-anchor="middle" font-size="11" fill="#7C8AA3">M' + m + '</text>';
+    // sombreado entre las dos curvas: verde si lo facturado cubre el costo, rojo si no
+    const N = Math.max(40, M * 16), pts = []; for (let k = 0; k <= N; k++) { const m = M * k / N; pts.push([m, fb(m), fc(m)]); }
+    let areas = '', seg = [], sg = 0;
+    const flush = () => { if (seg.length > 1) areas += '<polygon points="' + seg.map(q => X(q[0]) + ',' + Y(q[1])).join(' ') + ' ' + seg.slice().reverse().map(q => X(q[0]) + ',' + Y(q[2])).join(' ') + '" fill="' + (sg >= 0 ? '#10B981' : '#EF4444') + '" opacity=".16"/>'; seg = []; };
+    pts.forEach(q => { const d = q[1] - q[2], g = d >= -0.5 ? 1 : -1; if (seg.length && g !== sg) flush(); sg = g; seg.push(q); }); flush();
+    let bp = 'M' + X(0) + ',' + Y(bill[0]); for (let m = 1; m <= M; m++) bp += ' H' + X(m) + ' V' + Y(bill[m]);
+    const cp = cost.map((v, m) => (m ? 'L' : 'M') + X(m) + ',' + Y(v)).join(' ');
+    const sal = bill.map((b, m) => b - cost[m]); let mi = 0; sal.forEach((v, m) => { if (v < sal[mi]) mi = m; });
+    const hit = bill.map((b, m) => '<rect x="' + (X(m) - (pw / Math.max(M, 1)) / 2) + '" y="' + T + '" width="' + (pw / Math.max(M, 1)) + '" height="' + ph + '" fill="transparent"><title>Mes ' + m + ' · Costo acumulado ' + ab(cost[m]) + ' · Facturado ' + ab(b) + ' · Saldo ' + ab(b - cost[m]) + '</title></rect>').join('');
+    const mark = sal[mi] < -0.5 ? '<circle cx="' + X(mi) + '" cy="' + Y(cost[mi]) + '" r="5" fill="#EF4444" stroke="#fff" stroke-width="2"/>' : '';
+    const kp = (l, v, c) => '<div class="fk"><i style="background:' + c + '"></i><span>' + l + '</span><b>' + v + '</b></div>';
+    const tot = (v) => FM.m(v);
+    return '<div class="fkp">' + kp('Costo acumulado final', tot(cost[M]), '#F59E0B') + kp('Facturado acumulado final', tot(bill[M]), '#1E5BB8') + kp('Saldo mínimo (facturado – costo)', tot(sal[mi]) + ' · M' + mi, sal[mi] < -0.5 ? '#EF4444' : '#10B981') + '</div>' +
+      '<svg class="fsvg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Costo acumulado contra facturación acumulada por mes">' + grid + areas + '<path d="' + bp + '" fill="none" stroke="#1E5BB8" stroke-width="2.6" stroke-linejoin="round"/><path d="' + cp + '" fill="none" stroke="#F59E0B" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>' + mark + xl + hit + '</svg>' +
+      '<div class="fleg"><span><i style="background:#F59E0B"></i>Costo acumulado</span><span><i style="background:#1E5BB8"></i>Facturación acumulada (hitos y recurrente)</span><span><i style="background:#10B981;opacity:.5"></i>Facturado cubre el costo</span><span><i style="background:#EF4444;opacity:.5"></i>Costo por encima de lo facturado</span></div>';
+  }
+  function drawFlujo() { const el = host.querySelector('#flujoChart'); if (el) el.innerHTML = flujoSvg(); }
   function vFact() {
     const hd = card('Esquema de facturación', '<div class="fgrid">' + field('Monto total del proyecto', '<div class="ro big">' + live(HI, 'D6', 'm') + '</div>') + field('% al inicio', inp(HI, 'D7', { t: 'p' })) + field('% por hitos de proyecto', inp(HI, 'D8', { t: 'p' })) +
       field('% recurrente', '<div class="ro">' + live(HI, 'D9', 'p0') + '</div>') + field('Mes inicio recurrencia', inp(HI, 'D11', { sel: 'dv' })) + field('Mes término recurrencia', inp(HI, 'D12', { sel: 'dv' })) + '</div>');
     const n = Math.max(0, Math.min(37, Math.ceil(num(get(D, 'F16') + 2)) + 2)); let t = '<div class="tw"><table class="ap-t"><thead><tr><th>Mes</th><th>Hito propuesto</th><th>%</th><th>Monto</th><th>Recurrente</th><th>Hito final</th><th>Monto final</th></tr></thead><tbody>';
     for (let r = 17; r <= 17 + n; r++) t += '<tr><td><b>' + live(HI, 'A' + r) + '</b></td><td class="mute">' + live(HI, 'B' + r) + '</td><td class="r">' + live(HI, 'C' + r, 'p0') + '</td><td class="r">' + live(HI, 'D' + r, 'n0') + '</td><td class="r">' + live(HI, 'I' + r, 'n0') + '</td><td>' + inp(HI, 'L' + r, { ph: 'Descripción' }) + '</td><td>' + inp(HI, 'N' + r, { t: 'n' }) + '</td></tr>';
     t += '</tbody><tfoot><tr><td colspan="3">Totales</td><td class="r">' + live(HI, 'D15', 'n0') + '</td><td class="r">' + live(HI, 'I15', 'n0') + '</td><td></td><td class="r">' + live(HI, 'N15', 'n0') + '</td></tr></tfoot></table></div>';
-    return hd + card('Hitos de facturación', t, { sub: 'Los montos propuestos se calculan con el esquema; captura el hito final si es distinto' }) + card('Control de flujo', '<div class="fgrid">' + [9, 10, 11, 12, 13].map(r => field(String(val(HI, 'T' + r) || ''), '<div class="ro">' + live(HI, 'U' + r, r === 12 ? 'n0' : 'm') + '</div>')).join('') + field('Estatus', stat(HI, 'U14')) + '</div>');
+    return hd + card('Hitos de facturación', t, { sub: 'Los montos propuestos se calculan con el esquema; captura el hito final si es distinto' }) + card('Control de flujo: lo que cuesta vs lo que facturas', '<div id="flujoChart">' + flujoSvg() + '</div>', { sub: 'Acumulado por mes del proyecto' }) + card('Control de flujo', '<div class="fgrid">' + [9, 10, 11, 12, 13].map(r => field(String(val(HI, 'T' + r) || ''), '<div class="ro">' + live(HI, 'U' + r, r === 12 ? 'n0' : 'm') + '</div>')).join('') + field('Estatus', stat(HI, 'U14')) + '</div>');
   }
   function vRiesgos() {
     const mat = '<table class="ap-t mini"><thead><tr><th>Prob. \\ Impacto</th>' + ['L', 'M', 'N'].map(c => '<th>' + esc(val(RI, c + '5') || '') + '</th>').join('') + '</tr></thead><tbody>' + [6, 7, 8].map(r => '<tr><th>' + esc(val(RI, 'K' + r) || '') + '</th>' + ['L', 'M', 'N'].map(c => '<td><span class="chip ' + semCls(String(val(RI, c + r) || '')) + '">' + esc(val(RI, c + r) || '') + '</span></td>').join('') + '</tr>').join('') + '</tbody></table>';
@@ -268,6 +307,7 @@
       if (el.dataset.st) { el.classList.remove('ok', 'warn', 'bad'); const c = semCls(typeof v === 'string' ? v : ''); if (c) el.classList.add(c); } });
     host.querySelectorAll('input[data-jt],input[data-on]').forEach(i => { if (document.activeElement === i) return; const [r, p] = (i.dataset.jt || i.dataset.on).split('|'); const q = Q_PH[+p]; const v = get(Q, (i.dataset.jt ? q.jt : q.on) + r); i.value = isN(v) && v !== 0 ? Number(v.toFixed(2)) : ''; });
     if (active === 'crono') drawGantt();
+    if (active === 'fact') drawFlujo();
   }
   const splitKey = k => { const i = k.lastIndexOf('!'); return [k.slice(0, i), k.slice(i + 1)]; };
   const parse = s => { s = String(s).trim(); if (s === '') return null; const t = s.replace(/[,$\s]/g, ''); return /^[+-]?(\d+\.?\d*|\.\d+)$/.test(t) ? Number(t) : s; };
@@ -349,7 +389,8 @@
 .ap-t th.ph{border-top:3px solid;text-align:center}.ap-t th.sb{text-align:center;font-size:11px}.ap-t.eq .jn{width:66px}.ap-t.eq tr:not(.wkr) td:first-child{min-width:300px}.ap-t.eq tr:not(.wkr) td:first-child .ap-in{width:100%;min-width:280px}.gr .nm.tg{cursor:pointer;user-select:none}.gr .nm.tg:hover{color:#1E5BB8}.chev{display:inline-block;font-size:11px;color:#8A97AC;transition:transform .15s;width:12px}.chev.o{transform:rotate(90deg)}.ap-t.eq td:nth-child(2) select{min-width:190px}.ap-t.mini th,.ap-t.mini td{padding:6px 10px;text-align:center}
 .ap-add{margin-top:10px;border:1px dashed #B6C6E0;background:#fff;color:var(--b);padding:8px 16px;border-radius:10px;cursor:pointer;font:inherit;font-size:13px;font-weight:600}.ap-add:hover{background:#F2F7FF}.ap-add.s{padding:3px 10px;font-size:12px;margin:2px 0 6px;justify-self:start;grid-column:1/span 2}
 .ico{border:0;background:none;cursor:pointer;font-size:16px;opacity:.6}.ico:hover{opacity:1}
-.tw{container-type:inline-size}.wkr td{background:#F6F9FF;padding:12px 16px!important}.wkr .wke{position:sticky;left:14px;width:calc(100cqw - 60px);max-width:100%}.wke b{font-size:12px;color:var(--g)}.wkg{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.wkg label{display:block;border-bottom:3px solid;border-radius:6px;background:#fff;width:54px;padding:2px 4px;box-sizing:border-box}.wkg .ap-in{min-width:0;width:100%}.wkg span{display:block;font-size:10px;color:#8A97AC;text-align:center}.wkg .ap-in{padding:3px 4px;background:#fff;text-align:center}
+.tw{container-type:inline-size}.fsvg{width:100%;height:auto;display:block;margin-top:6px}.fkp{display:flex;gap:10px;flex-wrap:wrap}.fk{flex:1;min-width:170px;display:grid;grid-template-columns:10px 1fr;column-gap:8px;align-items:center;background:#F6F9FF;border:1px solid var(--l);border-radius:12px;padding:9px 12px}.fk i{width:10px;height:10px;border-radius:50%;grid-row:span 2}.fk span{font-size:11.5px;color:var(--g)}.fk b{font-size:15px;color:var(--n);font-weight:700}.fleg{display:flex;gap:16px;flex-wrap:wrap;margin-top:8px;font-size:12px;color:var(--g)}.fleg i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.wkr td{background:#F6F9FF;padding:12px 16px!important}.wkr .wke{position:sticky;left:14px;width:calc(100cqw - 60px);max-width:100%}.wke b{font-size:12px;color:var(--g)}.wkg{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.wkg label{display:block;border-bottom:3px solid;border-radius:6px;background:#fff;width:54px;padding:2px 4px;box-sizing:border-box}.wkg .ap-in{min-width:0;width:100%}.wkg span{display:block;font-size:10px;color:#8A97AC;text-align:center}.wkg .ap-in{padding:3px 4px;background:#fff;text-align:center}
 details{margin-top:10px}summary{cursor:pointer;font-weight:600;color:var(--b);font-size:13.5px;padding:4px 0}
 .tcrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
 .kvs{display:grid;gap:2px}.kv{display:flex;justify-content:space-between;gap:14px;padding:7px 4px;border-bottom:1px solid #EEF2F9;font-size:13.5px}.kv span:first-child{color:var(--g)}.kv .lv{font-weight:600;color:var(--n)}
