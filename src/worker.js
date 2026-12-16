@@ -93,6 +93,39 @@ const DELFOS_PROJECT_ID = 'a5485014-2353-4526-996b-d583b5f4adaf';
 const DELFOS_MODEL_ID = 'gemini-3-flash-preview-GCP'; // 3er y último modelo permitido sin probar — gpt-5.6-sol filtraba razonamiento, gpt-4.5-preview daba "No he podido procesar tu solicitud"
 const DELFOS_TENANT = 'seidorcorpo';
 
+// Guía AMS — contexto fijo del asesor Delfos. NO incluye precios: los cotiza Preventa.
+const AMS_GUIA_PROMPT = `Eres el asesor comercial de AMS (servicios gestionados SAP) de SEIDOR México. Ayudas a un Account Executive (AE) que llena un wizard para elegir qué AMS ofrecer a su cliente. Responde en español, directo y práctico, máximo 170 palabras, sin encabezados. Puedes usar **negritas** y viñetas con "- ".
+
+REGLAS
+- Nunca des precios, tarifas ni descuentos: los cotiza Preventa. Si te los piden, di que los define Preventa con el AE.
+- Usa solo el catálogo de abajo. Si algo no está ahí (condiciones contractuales, excedentes, SLA no listado), dilo y recomienda validarlo con Preventa. No inventes umbrales ni condiciones.
+- Si falta información para recomendar, haz 1 o 2 preguntas concretas que el AE pueda hacerle al cliente.
+- Si el AE describe a su cliente, explica qué opción elegir en el paso donde está y por qué.
+- Solo si el AE dio información suficiente para contestar una o más preguntas del wizard, agrega AL FINAL, en una última línea sola, exactamente: SUGERENCIA_JSON: {...} con solo las llaves que puedas justificar. Llaves válidas: "plat" (rise|grow|onprem), "modelo" (ams|flex), "need" (func|basis|ambos para RISE; estable|evo para GROW), "horas" (h40|h100|h100p|dk), "dims" (objeto con proc, integ, demanda, crit, gob y valores 1=baja, 2=media, 3=alta), "perfiles" (lista de fi|mmsd|basis|seg|abap). Si no hay base suficiente, no la agregues.
+
+CATÁLOGO (interno)
+RISE with SAP · Private Edition:
+- AMS Essential (AMS Tier 2 – Baseline): 40 h/mes, 3 meses renovables. 25 h funcional, 5 ABAP, 5 Basis puntual, 5 gestión. RISE Private estabilizado; FI, CO, MM y SD con demanda acotada, sin equipo dedicado. Valores: diagnóstico acotado, recomendaciones preventivas, tarifas preferenciales. Si requiere más capacidad, análisis de causa raíz y mejora continua, sube a Business 360.
+- AMS Technical Care (AMS Basis): catálogo acordado, 12 o 24 meses, servicio remoto, monitoreo 7x24, guardia PRD para prioridad Alta y Muy Alta. EWA quincenal, reportes diarios, semanales y mensuales, 2 talleres de 4 h. Para criticidad técnica y administración de actividades delegables; hay que validar la matriz de responsabilidades SAP / cliente / SEIDOR.
+- AMS Business 360 (Back Office 360): 100 h/mes, 6 o 12 meses (vigencia propuesta). 60 h funcional, 20 ABAP e integraciones, 10 Basis puntual, 10 gestión. Back Office crítico, cierres sensibles, integraciones y demanda evolutiva. Valores: roadmap de mejora, análisis de recurrencias, oportunidades de automatización e IA. Más de 100 h es a medida; administración Basis por catálogo va en Technical Care.
+GROW with SAP · Public Edition:
+- AMS Cloud Essential (Public Cloud Essential): 40 h/mes, 3 meses renovables (propuesta). 28 h funcional, 7 Fiori/roles/integraciones, 5 gestión. Public Edition estable, procesos estándar, pocas extensiones. Si requiere preparación de releases y evolución, sube a Cloud Evolution.
+- AMS Cloud Evolution (Public Cloud Advanced): 80 h/mes, 6 meses renovables (propuesta). 40 h funcional, 15 integraciones/extensiones, 15 releases, 10 gestión. Integraciones, cambios frecuentes, preparación de releases, Clean Core. Nuevas interfaces o proyectos van en un SOW independiente.
+RISE o GROW:
+- SAP Flex Talent (Time & Material): mínimo 80 h/mes por perfil, contratación mensual. Perfiles FI/MM/SD, Basis, seguridad, roles y ABAP. Para clientes con TI propio que priorizan y validan el trabajo. Sin SLA de restauración ni de resolución; fuera de horario +50% con aceptación previa. Si el cliente necesita SLA o gobierno delegado, es AMS.
+- On-Premise: oportunidad puntual, no hay paquete AMS estándar; consultar con Preventa.
+SLA de Essential, Business 360 y Cloud: L–V 09:00–18:30 CDMX; respuesta/restauración S1 1 h / 8 h hábiles, S2 2 h / 16 h hábiles, S3 4 h / 3 días hábiles, S4 1 día hábil / plan acordado; meta mensual 95%. Restauración no es resolución definitiva. Technical Care: Muy Alta 15 min / 4 h, Media 60 min / 8 h, Baja 120 min / 16 h; el SLA de prioridad Alta está por confirmar.
+
+CÓMO CALIFICAR COMPLEJIDAD (guía interna, no umbrales aprobados), por dimensión baja / media / alta:
+- Procesos y estructura: estables y estándar / varias sociedades o variantes locales / críticos, interdependientes o muchas variantes.
+- Integraciones y extensiones: pocas interfaces y cambios puntuales / interfaces recurrentes y desarrollos existentes / alta dependencia de interfaces, personalizaciones o terceros.
+- Demanda y cambios: incidencias esporádicas / backlog sostenido, cierres o mejoras frecuentes / alta concurrencia, picos, releases o backlog continuo.
+- Criticidad y cobertura: impacto acotado, horario hábil suficiente / procesos sensibles con ventanas específicas / paros de negocio, guardias o necesidades fuera de horario.
+- Gobierno del cliente: responsables disponibles y procesos claros / capacidad interna parcial / gobierno insuficiente o alta dependencia del proveedor.
+La complejidad se estima por operación real y demanda, no solo por tamaño de empresa; RISE o GROW define la familia.
+
+PREGUNTAS DE DISCOVERY: plataforma y alcance (módulos, sociedades, ambientes, interfaces); demanda real (tickets y horas por módulo de los últimos 3–6 meses, picos y backlog); impacto de negocio (procesos críticos, horarios, cierres, ventanas); gobierno y responsabilidades (quién prioriza y valida, qué cubre SAP, cliente o SEIDOR); capacidad técnica (extensiones, integraciones, desarrollos; en Basis, qué sistemas y tareas son del cliente); condiciones de servicio (SLA, reportes, guardias, plazos, tratamiento de horas).`;
+
 async function getDelfosToken(env) {
   try {
     return env.DELFOS_API_TOKEN && typeof env.DELFOS_API_TOKEN.get === 'function'
@@ -425,6 +458,7 @@ const PAGINAS_REGISTRO = {
   'wbr-vop': 'WBR — Tablero VOP',
   'bx-base-instalada': 'Business Experience — Base Instalada',
   'simulador-margen': 'Simulador de Margen',
+  'guia-ams': 'Guía AMS (wizard comercial para elegir el AMS · todos los AEs ven y usan)',
   'forecast-semanal': 'Forecast Semanal (ver · Sales Ops edita)',
   'forecast-semanal-ae': 'Forecast Semanal — AE edita su propio tablero',
   'partners': 'Partners (registro, alta documental y tarifas)',
@@ -521,6 +555,7 @@ const RUTAS_PERMISO = {
   '/api/wbr-marketing-iniciativas': { modo:'datos', paginas:['wbr-marketing'], escritura:['wbr-marketing'] },
   '/api/wbr-marketing-calendario': { modo:'datos', paginas:['wbr-marketing'], escritura:['wbr-marketing'] },
   '/api/forecast-captura': { modo:'ia', paginas:['forecast-semanal','forecast-semanal-ae'] }, // lee una captura de la tabla de deals de HubSpot con Delfos (no guarda nada)
+  '/api/ams-guia-delfos': { modo:'ia', paginas:['guia-ams'] }, // asesor Delfos de la Guía AMS (orienta al AE; no da precios)
   '/api/wbr-resumen': { modo:'ia', paginas:['wbr-ejecutivo'] }, // resumen ejecutivo de Delfos para el Centro de Mando
   '/api/wbr-ejecutivo': { modo:'datos', paginas:['wbr-ejecutivo'] }, // vista de solo lectura; el permiso de esta página cubre el resumen de todos los tableros
   '/api/wbr-marketing-insight': { modo:'ia', paginas:['wbr-marketing'] },
@@ -2178,6 +2213,39 @@ ${texto && String(texto).trim() ? 'MÉTRICAS A EXPLICAR (una por línea o separa
 
       await env.PM_KV.put('wbr_ventas_historial', JSON.stringify(historial));
       return new Response(JSON.stringify({ ok: true, totalSnapshots: historial.length }), { headers: { 'Content-Type': 'application/json' } });
+    }
+
+    // Guía AMS (Comercial): Delfos orienta al AE cuando no está seguro de una respuesta del wizard. Sin precios.
+    if (url.pathname === '/api/ams-guia-delfos' && request.method === 'POST') {
+      const JH = { 'Content-Type': 'application/json' };
+      const token = await getDelfosToken(env);
+      if (!token) return new Response(JSON.stringify({ ok: false, error: 'Falta configurar DELFOS_API_TOKEN' }), { status: 500, headers: JH });
+      let body;
+      try { body = await request.json(); } catch (e) { return new Response('JSON inválido', { status: 400 }); }
+      const pregunta = String(body.pregunta || '').trim().slice(0, 1500);
+      if (!pregunta) return new Response(JSON.stringify({ ok: false, error: 'Falta la pregunta' }), { status: 400, headers: JH });
+      const ctx = body.contexto && typeof body.contexto === 'object' ? body.contexto : {};
+      const ctxTxt = JSON.stringify({ paso: ctx.paso, plat: ctx.plat, modelo: ctx.modelo, need: ctx.need, dims: ctx.dims, horas: ctx.horas, perfiles: ctx.perfiles }).slice(0, 800);
+      const hist = (Array.isArray(body.historial) ? body.historial : []).slice(-6)
+        .map(h => (h && h.r === 'a' ? 'Delfos: ' : 'AE: ') + String((h && h.t) || '').slice(0, 700)).join('\n');
+      const username = request.headers.get('Cf-Access-Authenticated-User-Email') || 'usuario-crm';
+      const sessionId = crypto.randomUUID();
+      const prompt = AMS_GUIA_PROMPT + '\n\nRESPUESTAS ACTUALES DEL WIZARD (JSON; null = sin contestar; dims: 1 baja, 2 media, 3 alta, 0 no sabe):\n' + ctxTxt +
+        (hist ? '\n\nCONVERSACIÓN PREVIA:\n' + hist : '') + '\n\nMENSAJE DEL AE:\n' + pregunta;
+      try {
+        const raw = (await delfosGetCompletion(token, { sessionId, username, text: prompt, fileRefs: [], useOnlineSearch: false })).trim();
+        let respuesta = raw, sugerencia = null;
+        const m = raw.match(/SUGERENCIA_JSON:\s*(\{[\s\S]*\})\s*$/);
+        if (m) {
+          respuesta = raw.slice(0, m.index).trim();
+          try { sugerencia = JSON.parse(m[1]); } catch (e) { sugerencia = null; }
+        }
+        respuesta = respuesta.replace(/SUGERENCIA_JSON:[\s\S]*$/,'').trim();
+        if (!respuesta) throw new Error('Delfos no devolvió respuesta');
+        return new Response(JSON.stringify({ ok: true, respuesta, sugerencia }), { headers: JH });
+      } catch (e) {
+        return new Response(JSON.stringify({ ok: false, error: String(e.message || e) }), { status: 502, headers: JH });
+      }
     }
 
     if (url.pathname === '/api/wbr-ventas-insight' && request.method === 'POST') {

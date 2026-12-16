@@ -34,7 +34,8 @@
       ['/kyc.html','Formularios KYC / Diligencia Debida'],
       ['/contactos-sap.html','Contactos importantes'],
       ['/forecast-semanal.html','Forecast Semanal'],
-      ['/simulador-margen.html','Simulador de Margen']
+      ['/simulador-margen.html','Simulador de Margen'],
+      ['/guia-ams.html','Guía AMS']
     ]},
     { id:'presales', titulo:'Presales', icono:'target', items:[
       ['/alta-estimacion.html','Alta de Estimación (AMS / Proyecto)'],

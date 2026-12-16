@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#0A1226">
+<link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/assets/icons/favicon-16.png">
+<title>Guía AMS · SEIDOR México</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#0A1226; --navy2:#0E1E3F; --blue:#1E5BB8;
+    --cyan:#33B4DD; --cyan-l:#6FD3F0;
+    --ink:#16223A; --grey:#5E6B82; --greyl:#8A97AC;
+    --line:#D8E2EE; --card:#F4F8FC;
+    --rise:#1E5BB8; --grow:#12A087; --flex:#C77A12;
+    --shadow: 0 3px 9px rgba(159,179,204,0.35);
+    --shadow-lg: 0 18px 44px rgba(10,18,38,0.16);
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{margin:0; font-family:'Poppins',"Segoe UI",sans-serif; color:var(--ink); background:var(--card); min-height:100vh;}
+
+  /* ---------- Hero ---------- */
+  header.hero{position:relative; overflow:hidden; background:radial-gradient(circle at 88% -20%, #2D74D6 0%, var(--navy2) 46%, var(--navy) 100%); color:#fff; padding:34px 28px 30px;}
+  header.hero::before,header.hero::after{content:""; position:absolute; border-radius:50%; pointer-events:none; filter:blur(2px);}
+  header.hero::before{width:380px; height:380px; right:-90px; top:-150px; border:1px solid rgba(111,211,240,.25); animation:float 9s ease-in-out infinite;}
+  header.hero::after{width:240px; height:240px; right:140px; top:60px; border:1px solid rgba(111,211,240,.16); animation:float 11s ease-in-out infinite reverse;}
+  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(14px)}}
+  .hero-in{position:relative; z-index:1; display:flex; align-items:flex-end; justify-content:space-between; gap:20px; flex-wrap:wrap;}
+  .eyebrow{font-size:11.5px; letter-spacing:2.4px; text-transform:uppercase; color:var(--cyan-l); font-weight:600; margin-bottom:8px;}
+  header.hero h1{margin:0 0 6px; font-size:30px; font-weight:800; letter-spacing:-.4px;}
+  header.hero p{margin:0; color:#C9D8EE; font-size:14px; max-width:680px; line-height:1.55;}
+  .hero-chips{display:flex; gap:8px; flex-wrap:wrap;}
+  .hchip{background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.16); border-radius:999px; padding:7px 13px; font-size:12px; color:#E7F1FF; backdrop-filter:blur(4px);}
+  .hchip b{color:var(--cyan-l); font-weight:700;}
+
+  /* ---------- Layout (ancho completo) ---------- */
+  .layout{display:grid; grid-template-columns:minmax(0,1fr) 410px; gap:22px; padding:20px 24px 60px; align-items:start;}
+  @media(max-width:1180px){.layout{grid-template-columns:1fr;}}
+  .layout.wide{grid-template-columns:1fr;} .layout.wide .dl{position:static; max-height:none;}
+  .tabs{display:flex; gap:6px; margin-bottom:16px; flex-wrap:wrap; background:#fff; border-radius:14px; padding:6px; box-shadow:var(--shadow); width:fit-content; max-width:100%;}
+  .tabs button{border:none; background:transparent; font-family:inherit; font-size:13.5px; font-weight:600; color:var(--grey); padding:10px 18px; border-radius:10px; cursor:pointer; transition:all .18s;}
+  .tabs button:hover{color:var(--blue); background:var(--card);}
+  .tabs button.active{background:var(--navy2); color:#fff; box-shadow:0 4px 12px rgba(14,30,63,.28);}
+  .pane{display:none; animation:fadeUp .35s ease both;}
+  .pane.active{display:block;}
+  @keyframes fadeUp{from{opacity:0; transform:translateY(10px)}to{opacity:1; transform:none}}
+  @keyframes slideIn{from{opacity:0; transform:translateX(28px)}to{opacity:1; transform:none}}
+  @keyframes pop{0%{transform:scale(.94); opacity:0}100%{transform:scale(1); opacity:1}}
+
+  /* ---------- Wizard ---------- */
+  .stage{background:#fff; border-radius:20px; box-shadow:var(--shadow); padding:26px 30px 24px; min-height:520px; display:flex; flex-direction:column;}
+  .prog{display:flex; align-items:center; gap:0; margin-bottom:22px; flex-wrap:wrap; row-gap:8px;}
+  .pdot{display:flex; align-items:center; gap:8px; font-size:12px; font-weight:600; color:var(--greyl);}
+  .pdot i{width:26px; height:26px; border-radius:50%; background:#E6EDF6; color:var(--grey); display:grid; place-items:center; font-style:normal; font-size:12px; transition:all .3s;}
+  .pdot.done i{background:var(--cyan); color:#fff;}
+  .pdot.cur i{background:var(--navy2); color:#fff; box-shadow:0 0 0 5px rgba(30,91,184,.15);}
+  .pdot.cur{color:var(--navy2);}
+  .pline{width:34px; height:2px; background:#E6EDF6; margin:0 10px; position:relative; overflow:hidden; border-radius:2px;}
+  .pline::after{content:""; position:absolute; inset:0; background:var(--cyan); transform:scaleX(0); transform-origin:left; transition:transform .5s;}
+  .pline.done::after{transform:scaleX(1);}
+  .step{flex:1; animation:slideIn .38s cubic-bezier(.2,.8,.2,1) both;}
+  .step .kick{font-size:12px; font-weight:700; letter-spacing:1.8px; text-transform:uppercase; color:var(--blue); margin-bottom:6px;}
+  .step h2{margin:0 0 6px; font-size:26px; font-weight:800; color:var(--navy2); letter-spacing:-.3px; line-height:1.2;}
+  .step .sub{margin:0 0 20px; color:var(--grey); font-size:14px; max-width:760px; line-height:1.55;}
+  .opts{display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:14px;}
+  .opt{position:relative; text-align:left; border:2px solid var(--line); background:#fff; border-radius:16px; padding:18px 18px 16px; cursor:pointer; font-family:inherit; transition:transform .18s, box-shadow .18s, border-color .18s;}
+  .opt:hover{transform:translateY(-4px); box-shadow:var(--shadow-lg); border-color:var(--cyan);}
+  .opt.sel{border-color:var(--blue); background:linear-gradient(160deg,#EEF5FF,#fff); box-shadow:0 10px 26px rgba(30,91,184,.18);}
+  .opt.sel::after{content:"✓"; position:absolute; top:12px; right:14px; width:24px; height:24px; border-radius:50%; background:var(--blue); color:#fff; font-size:13px; display:grid; place-items:center; animation:pop .25s;}
+  .opt .ic{width:46px; height:46px; border-radius:13px; display:grid; place-items:center; font-size:23px; margin-bottom:12px; background:var(--card);}
+  .opt.rise .ic{background:#E6EFFC;} .opt.grow .ic{background:#DDF4EE;} .opt.flex .ic{background:#FBEFD9;}
+  .opt h3{margin:0 0 4px; font-size:15.5px; color:var(--navy2); font-weight:700;}
+  .opt p{margin:0; font-size:12.8px; color:var(--grey); line-height:1.5;}
+  .opt .tag{display:inline-block; margin-top:10px; font-size:11px; font-weight:600; color:var(--blue); background:#E6EFFC; padding:3px 9px; border-radius:999px;}
+  .opt.multi.sel::after{content:"✓";}
+  .stuck{margin-top:18px; display:flex; align-items:center; gap:10px; flex-wrap:wrap; font-size:12.8px; color:var(--grey);}
+  .linkbtn{border:1px dashed var(--cyan); background:#F0FAFE; color:var(--blue); font-family:inherit; font-size:12.8px; font-weight:600; border-radius:999px; padding:7px 14px; cursor:pointer; transition:all .18s;}
+  .linkbtn:hover{background:var(--cyan); color:#fff; border-style:solid;}
+  .wnav{display:flex; justify-content:space-between; align-items:center; margin-top:22px; padding-top:16px; border-top:1px solid #EEF3F9;}
+  .btn{border:1px solid var(--line); background:#fff; border-radius:10px; padding:10px 18px; font-family:inherit; font-size:13.5px; font-weight:600; cursor:pointer; color:var(--navy2); transition:all .18s;}
+  .btn:hover{border-color:var(--blue); color:var(--blue);}
+  .btn.primary{background:var(--blue); border-color:var(--blue); color:#fff; box-shadow:0 6px 16px rgba(30,91,184,.28);}
+  .btn.primary:hover{background:#174A96; color:#fff;}
+  .btn[disabled]{opacity:.4; cursor:not-allowed; box-shadow:none;}
+  .btn.ghost{border-color:transparent; background:transparent; color:var(--grey);}
+
+  /* dimensiones de complejidad */
+  .dims{display:flex; flex-direction:column; gap:10px;}
+  .dim{border:1.5px solid var(--line); border-radius:14px; padding:12px 14px; display:grid; grid-template-columns:200px minmax(0,1fr); gap:12px; align-items:center; transition:border-color .2s;}
+  .dim.ok{border-color:#BFE3F2; background:#FAFDFF;}
+  @media(max-width:820px){.dim{grid-template-columns:1fr;}}
+  .dim .dn{font-size:13.5px; font-weight:700; color:var(--navy2);}
+  .dim .dn small{display:block; font-size:11.5px; color:var(--greyl); font-weight:500; margin-top:2px;}
+  .seg{display:grid; grid-template-columns:repeat(4,1fr); gap:6px;}
+  @media(max-width:640px){.seg{grid-template-columns:1fr 1fr;}}
+  .seg button{border:1.5px solid var(--line); background:#fff; border-radius:10px; padding:8px 8px; font-family:inherit; font-size:12px; color:var(--grey); cursor:pointer; text-align:left; line-height:1.35; transition:all .16s; min-height:58px;}
+  .seg button b{display:block; font-size:12.5px; color:var(--navy2); margin-bottom:2px;}
+  .seg button:hover{border-color:var(--cyan);}
+  .seg button.sel{border-color:var(--blue); background:#EEF5FF;}
+  .seg button.sel b{color:var(--blue);}
+  .seg button.dk{min-height:0; display:flex; align-items:center; justify-content:center; text-align:center;}
+  .seg button.dk.sel{border-color:var(--flex); background:#FDF3E2;}
+
+  /* ---------- Resultado ---------- */
+  .res-hero{border-radius:20px; color:#fff; padding:26px 28px; position:relative; overflow:hidden; animation:pop .5s cubic-bezier(.2,.8,.2,1) both;}
+  .res-hero.rise{background:linear-gradient(135deg,#0E1E3F,#1E5BB8);}
+  .res-hero.grow{background:linear-gradient(135deg,#0B3B3A,#12A087);}
+  .res-hero.flex{background:linear-gradient(135deg,#4A2C08,#C77A12);}
+  .res-hero.punt{background:linear-gradient(135deg,#27324A,#5E6B82);}
+  .res-hero::after{content:""; position:absolute; width:260px; height:260px; border-radius:50%; right:-70px; top:-90px; background:rgba(255,255,255,.07);}
+  .res-hero .fam{font-size:11.5px; letter-spacing:2px; text-transform:uppercase; opacity:.8; font-weight:600;}
+  .step .res-hero h2,.res-hero h2{margin:6px 0 2px; font-size:34px; font-weight:800; letter-spacing:-.5px; position:relative; color:#fff;}
+  .res-hero .alias{font-size:14px; opacity:.85;}
+  .res-hero .big{display:flex; gap:12px; flex-wrap:wrap; margin-top:18px; position:relative; z-index:1;}
+  .bigp{background:rgba(255,255,255,.13); border:1px solid rgba(255,255,255,.2); border-radius:14px; padding:10px 16px;}
+  .bigp b{display:block; font-size:21px; font-weight:800;}
+  .bigp span{font-size:11.5px; opacity:.85;}
+  .rgrid{display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:14px; margin-top:14px;}
+  .rc{background:#fff; border:1px solid var(--line); border-radius:16px; padding:16px 18px; animation:fadeUp .5s ease both;}
+  .rc h4{margin:0 0 8px; font-size:12px; letter-spacing:1.4px; text-transform:uppercase; color:var(--blue); font-weight:700;}
+  .rc ul{margin:0; padding-left:18px; font-size:13.2px; color:var(--ink); line-height:1.6;}
+  .rc p{margin:0; font-size:13.2px; line-height:1.6; color:var(--ink);}
+  .rc.warn{background:#FFF8EA; border-color:#F2D9A4;} .rc.warn h4{color:#9A6A10;}
+  .rc.price{background:linear-gradient(135deg,#EEF5FF,#F7FBFF); border-color:#BFD6F4;}
+  .cap{display:flex; height:14px; border-radius:8px; overflow:hidden; margin:6px 0 10px; background:#E6EDF6;}
+  .cap span{display:block; height:100%; transform-origin:left; animation:grow 0.9s cubic-bezier(.2,.8,.2,1) both;}
+  @keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+  .capleg{display:flex; flex-wrap:wrap; gap:6px 14px; font-size:12px; color:var(--grey);}
+  .capleg i{display:inline-block; width:9px; height:9px; border-radius:3px; margin-right:5px;}
+  .acts{display:flex; gap:10px; flex-wrap:wrap; margin-top:16px;}
+  .toast{position:fixed; left:50%; bottom:26px; transform:translateX(-50%); background:var(--navy2); color:#fff; padding:11px 20px; border-radius:999px; font-size:13px; font-weight:600; box-shadow:var(--shadow-lg); z-index:90; animation:fadeUp .25s;}
+
+  /* ---------- Tablas ---------- */
+  .card{background:#fff; border-radius:16px; padding:18px 20px; margin-bottom:16px; box-shadow:var(--shadow);}
+  .card h2{font-size:17px; color:var(--navy2); margin:0 0 4px;}
+  .card .sub{font-size:12.8px; color:var(--greyl); margin:0 0 14px;}
+  .twrap{overflow-x:auto;}
+  table.cmp{width:100%; border-collapse:separate; border-spacing:0; font-size:12.8px; min-width:980px;}
+  table.cmp th,table.cmp td{padding:11px 12px; border-bottom:1px solid #EEF3F9; vertical-align:top; text-align:left; line-height:1.5;}
+  table.cmp thead th{position:sticky; top:0; color:#fff; font-size:13px; font-weight:700; border-bottom:none;}
+  table.cmp thead th small{display:block; font-weight:500; opacity:.8; font-size:11px;}
+  table.cmp th.rise{background:var(--rise);} table.cmp th.grow{background:var(--grow);} table.cmp th.flex{background:var(--flex);} table.cmp th.lbl{background:var(--navy2);}
+  table.cmp td.lbl{font-weight:700; color:var(--navy2); background:#F7FAFD; width:140px;}
+  table.cmp tr:hover td:not(.lbl){background:#FAFDFF;}
+  table.cmp thead th:first-child{border-radius:12px 0 0 0;} table.cmp thead th:last-child{border-radius:0 12px 0 0;}
+  table.sla{width:100%; border-collapse:collapse; font-size:13px;}
+  table.sla th{background:var(--navy2); color:#fff; text-align:left; padding:9px 12px; font-size:12px; letter-spacing:.3px;}
+  table.sla td{padding:9px 12px; border-bottom:1px solid #EEF3F9;}
+  .badge{display:inline-block; font-size:11px; font-weight:700; padding:2px 9px; border-radius:999px; background:#FDF3E2; color:#9A6A10; margin-left:6px;}
+  .slagrid{display:grid; grid-template-columns:repeat(auto-fit,minmax(340px,1fr)); gap:16px;}
+  .note{font-size:12px; color:var(--greyl); margin-top:10px; line-height:1.55;}
+  .dq{display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:14px;}
+  .dqi{border:1.5px solid var(--line); border-radius:16px; padding:16px 18px; background:#fff; cursor:pointer; transition:all .18s; display:flex; gap:14px;}
+  .dqi:hover{border-color:var(--cyan); transform:translateY(-2px);}
+  .dqi.chk{border-color:var(--grow); background:#F3FBF9;}
+  .dqi .n{flex:0 0 38px; height:38px; border-radius:12px; background:var(--navy2); color:#fff; font-weight:800; display:grid; place-items:center; font-size:14px;}
+  .dqi.chk .n{background:var(--grow);}
+  .dqi h3{margin:0 0 4px; font-size:15px; color:var(--navy2);} .dqi p{margin:0; font-size:13px; color:var(--grey); line-height:1.55;}
+
+  /* ---------- Delfos ---------- */
+  .dl{position:sticky; top:14px; background:#fff; border-radius:20px; box-shadow:var(--shadow-lg); overflow:hidden; display:flex; flex-direction:column; max-height:calc(100vh - 28px); border:1px solid var(--line);}
+  @media(max-width:1180px){.dl{position:static; max-height:none;}}
+  .dl-h{background:linear-gradient(135deg,var(--navy2),var(--blue)); color:#fff; padding:16px 18px; display:flex; gap:12px; align-items:center;}
+  .dl-av{width:42px; height:42px; border-radius:13px; background:rgba(255,255,255,.14); display:grid; place-items:center; font-size:22px; flex:0 0 42px;}
+  .dl-h b{font-size:15px; display:block;} .dl-h small{font-size:11.8px; opacity:.85; line-height:1.4; display:block;}
+  .dl-ctx{padding:10px 16px; background:#F4F8FC; border-bottom:1px solid var(--line); display:flex; gap:6px; flex-wrap:wrap; font-size:11.5px; color:var(--grey); align-items:center; min-height:42px;}
+  .dl-ctx span.c{background:#fff; border:1px solid var(--line); padding:2px 9px; border-radius:999px; color:var(--navy2); font-weight:600;}
+  .dl-msgs{padding:14px 16px; overflow-y:auto; flex:1; display:flex; flex-direction:column; gap:10px; min-height:220px; max-height:440px;}
+  @media(max-width:1180px){.dl-msgs{max-height:380px;}}
+  .m{max-width:94%; padding:10px 13px; border-radius:14px; font-size:13px; line-height:1.55; animation:fadeUp .25s;}
+  .m.u{align-self:flex-end; background:var(--blue); color:#fff; border-bottom-right-radius:4px;}
+  .m.a{align-self:flex-start; background:#F1F6FC; color:var(--ink); border-bottom-left-radius:4px;}
+  .m.a ul{margin:6px 0; padding-left:18px;} .m.a p{margin:0 0 6px;} .m.a p:last-child{margin:0;}
+  .m.err{background:#FBEAE6; color:#9C3A22;}
+  .typing{display:inline-flex; gap:4px; padding:4px 0;}
+  .typing i{width:7px; height:7px; border-radius:50%; background:var(--cyan); animation:blink 1s infinite;}
+  .typing i:nth-child(2){animation-delay:.15s} .typing i:nth-child(3){animation-delay:.3s}
+  @keyframes blink{0%,80%,100%{opacity:.25; transform:scale(.8)}40%{opacity:1; transform:scale(1)}}
+  .apply{margin-top:8px; border:none; background:var(--grow); color:#fff; font-family:inherit; font-weight:600; font-size:12.5px; padding:7px 13px; border-radius:9px; cursor:pointer;}
+  .apply:hover{filter:brightness(.92);}
+  .quick{padding:0 16px 8px; display:flex; flex-wrap:wrap; gap:6px;}
+  .quick button{border:1px solid var(--line); background:#fff; border-radius:999px; font-family:inherit; font-size:11.8px; color:var(--blue); padding:5px 11px; cursor:pointer; transition:all .15s; text-align:left;}
+  .quick button:hover{border-color:var(--cyan); background:#F0FAFE;}
+  .dl-in{padding:12px 14px 14px; border-top:1px solid var(--line); display:flex; gap:8px; align-items:flex-end;}
+  .dl-in textarea{flex:1; resize:none; border:1.5px solid var(--line); border-radius:12px; padding:9px 12px; font-family:inherit; font-size:13px; min-height:44px; max-height:140px; outline:none; color:var(--ink);}
+  .dl-in textarea:focus{border-color:var(--blue);}
+  .dl-in button{border:none; background:var(--blue); color:#fff; width:44px; height:44px; border-radius:12px; cursor:pointer; font-size:18px; flex:0 0 44px;}
+  .dl-in button[disabled]{opacity:.45; cursor:not-allowed;}
+  .dl-n{padding:0 16px 12px; font-size:11px; color:var(--greyl);}
+  .dl.flash{animation:flash .8s;}
+  @keyframes flash{0%{box-shadow:0 0 0 0 rgba(51,180,221,.7)}100%{box-shadow:0 0 0 22px rgba(51,180,221,0)}}
+  @media (prefers-reduced-motion: reduce){*{animation:none !important; transition:none !important;}}
+</style>
+</head>
+<body>
+<script>
+(async function(){
+  const m = location.pathname.match(/\/([a-z0-9-]+)\.html$/i);
+  if(!m) return;
+  try{
+    const r = await fetch('/api/mi-permiso?page=' + m[1]);
+    const d = await r.json();
+    if(!d.ok) return;
+    window.ES_ADMIN = !!d.esAdmin;
+    if(d.permiso === 'ninguno'){
+      const overlay = document.createElement('div');
+      overlay.style.cssText = 'position:fixed; inset:0; background:#F4F8FC; z-index:99999; display:flex; align-items:center; justify-content:center; flex-direction:column; font-family:Poppins,sans-serif; text-align:center; padding:20px;';
+      overlay.innerHTML = '<div style="font-size:40px; margin-bottom:12px;">🔒</div><h2 style="color:#0E1E3F; margin:0 0 8px; font-size:18px;">No tienes acceso a esta página</h2><p style="color:#8A97AC; font-size:13.5px; max-width:380px; margin:0;">Si crees que deberías verla, pide a un Administrador que revise tu rol en Roles y Permisos.</p><a href="/index.html" style="margin-top:16px; color:#1E5BB8; font-weight:600; text-decoration:none; font-size:13.5px;">← Volver al inicio</a>';
+      document.body.appendChild(overlay);
+      document.body.style.overflow = 'hidden';
+    }
+  }catch(e){ /* si falla el chequeo, no bloqueamos */ }
+})();
+</script>
+
+<script src="/nav.js?v=6"></script>
+
+<header class="hero">
+  <div class="hero-in">
+    <div>
+      <div class="eyebrow">Comercial · Servicios gestionados SAP</div>
+      <h1>Guía AMS</h1>
+      <p>Responde unas preguntas sobre el cliente y te digo qué AMS ofrecerle, qué incluye y cuándo escalarlo. ¿Dudas? Delfos te acompaña en cada paso.</p>
+    </div>
+    <div class="hero-chips">
+      <span class="hchip"><b>6</b> servicios</span>
+      <span class="hchip"><b>RISE</b> · <b>GROW</b> · Flex Talent</span>
+      <span class="hchip">Precio: lo cotiza <b>Preventa</b></span>
+    </div>
+  </div>
+</header>
+
+<div class="layout" id="layout">
+  <main>
+    <div class="tabs" id="tabs">
+      <button data-t="wizard" class="active">🧭 Encuentra el AMS ideal</button>
+      <button data-t="comp">📊 Comparativo</button>
+      <button data-t="sla">⏱️ SLA y límites</button>
+      <button data-t="disc">🔎 Discovery</button>
+    </div>
+
+    <section class="pane active" id="p-wizard"><div class="stage" id="stage"></div></section>
+
+    <section class="pane" id="p-comp">
+      <div class="card">
+        <h2>Los seis servicios, lado a lado</h2>
+        <p class="sub">Orientación comercial. Los precios los cotiza Preventa contigo.</p>
+        <div class="twrap"><table class="cmp" id="cmp"></table></div>
+        <p class="note">* Basis puntual: actividades fuera de la responsabilidad SAP; no sustituye el servicio gestionado. Vigencias de Cloud y Business 360 son propuestas. La complejidad es una segmentación sugerida, no un límite contractual.</p>
+      </div>
+    </section>
+
+    <section class="pane" id="p-sla">
+      <div class="slagrid">
+        <div class="card"><h2>AMS Essential · Business 360 · Cloud</h2><p class="sub">Aplica a los dos paquetes RISE funcionales y a los dos de Cloud.</p>
+          <table class="sla"><thead><tr><th>Prioridad</th><th>Respuesta</th><th>Restauración*</th></tr></thead><tbody>
+            <tr><td>S1 Crítica</td><td>1 h hábil</td><td>8 h hábiles</td></tr>
+            <tr><td>S2 Alta</td><td>2 h hábiles</td><td>16 h hábiles</td></tr>
+            <tr><td>S3 Media</td><td>4 h hábiles</td><td>3 días hábiles</td></tr>
+            <tr><td>S4 Baja</td><td>1 día hábil</td><td>Plan acordado</td></tr></tbody></table>
+          <p class="note">Meta mensual propuesta: 95% · L–V 09:00–18:30 CDMX. Respuesta y restauración se miden por separado.<br>* Restauración ≠ resolución definitiva. Pausas documentadas por dependencias externas.</p></div>
+        <div class="card"><h2>AMS Technical Care <span class="badge">Por confirmar</span></h2><p class="sub">Servicio por catálogo, 7×24 con guardia PRD.</p>
+          <table class="sla"><thead><tr><th>Prioridad</th><th>Respuesta</th><th>Restauración / plan</th></tr></thead><tbody>
+            <tr><td>Muy Alta</td><td>15 min</td><td>4 h</td></tr>
+            <tr><td>Media</td><td>60 min</td><td>8 h</td></tr>
+            <tr><td>Baja</td><td>120 min</td><td>16 h</td></tr></tbody></table>
+          <p class="note">Informe crítico ≤ 72 h. Guardia PRD para prioridad Alta y Muy Alta; horario 09:00–18:00. Falta confirmar el SLA de prioridad Alta (Operaciones) antes de prometerlo al cliente.</p></div>
+        <div class="card"><h2>SAP Flex Talent</h2><p class="sub">Capacidad por perfil, no SLA de resolución.</p>
+          <ul style="margin:0; padding-left:18px; font-size:13.2px; line-height:1.7; color:var(--ink)">
+            <li>Acuse objetivo: 1 día hábil.</li><li>Sin SLA de restauración ni de resolución.</li><li>El cliente gestiona las prioridades.</li><li>Fuera de horario: +50%, previa aceptación del cliente.</li></ul>
+          <p class="note">Si el cliente exige SLA de restauración o gobierno delegado, el camino es un AMS.</p></div>
+        <div class="card"><h2>Antes de prometer algo</h2><p class="sub">Reglas de la promesa comercial.</p>
+          <ul style="margin:0; padding-left:18px; font-size:13.2px; line-height:1.7; color:var(--ink)">
+            <li>La promesa debe corresponder al tipo de contratación y a la capacidad validada.</li>
+            <li>No ofrezcas SLA de Technical Care hasta que Operaciones confirme la prioridad Alta.</li>
+            <li>La disponibilidad del 99,7% depende de la matriz RISE; no la prometas sin validarla.</li>
+            <li>Precios y condiciones de vigencia, excedentes y renovación: con Preventa y Legal.</li></ul></div>
+      </div>
+    </section>
+
+    <section class="pane" id="p-disc">
+      <div class="card">
+        <h2>Preguntas que califican la oportunidad</h2>
+        <p class="sub">Valídalas con el cliente antes de pedir cotización. Toca una para marcarla como lista.</p>
+        <div class="dq" id="dq"></div>
+        <div class="acts"><button class="btn" id="dqcopy">📋 Copiar checklist</button><button class="btn" id="dqask">💬 Prepárame un guion con Delfos</button></div>
+        <p class="note">Salida esperada: paquete recomendado + brecha de cobertura + dimensionamiento + supuestos de cotización.</p>
+      </div>
+    </section>
+  </main>
+
+  <aside class="dl" id="dl" aria-label="Delfos, asesor AMS">
+    <div class="dl-h"><div class="dl-av">🧠</div><div><b>Pregúntale a Delfos</b><small>¿No estás seguro de qué contestar? Cuéntame del cliente y te oriento.</small></div></div>
+    <div class="dl-ctx" id="dlctx"></div>
+    <div class="dl-msgs" id="msgs"></div>
+    <div class="quick" id="quick"></div>
+    <div class="dl-in"><textarea id="q" rows="1" placeholder="Describe a tu cliente o haz tu pregunta…" maxlength="1500"></textarea><button id="send" title="Enviar">➤</button></div>
+    <div class="dl-n">Delfos orienta con el catálogo AMS; no da precios. Valida con Preventa antes de comprometer algo con el cliente.</div>
+  </aside>
+</div>
+
+<script>
+/* =====================================================================
+   Guía AMS — catálogo (sin precios: los cotiza Preventa) y wizard
+   Fuente: "Portafolio SAP — Revisión RISE / GROW / Basis" (Preventa, nov 2026)
+   ===================================================================== */
+var PKG = {
+  essential:{ id:'essential', fam:'rise', famTxt:'RISE with SAP · Private Edition', nombre:'AMS Essential', alias:'AMS Tier 2 – Baseline', icon:'🛟',
+    horas:'40 h/mes', vig:'3 meses renovables', complejidad:'Baja a media · demanda acotada', sla:'estándar',
+    cap:[['Funcional',25],['ABAP',5],['Basis puntual*',5],['Gestión',5]],
+    valores:['Diagnóstico acotado','Recomendaciones preventivas','Tarifas preferenciales'],
+    cuando:'RISE Private Edition estabilizado; FI, CO, MM y SD con demanda acotada y sin equipo dedicado.',
+    escalar:'Si requiere más capacidad, análisis de causa raíz y mejora continua → AMS Business 360.' },
+  techcare:{ id:'techcare', fam:'rise', famTxt:'RISE with SAP · Private Edition + Basis', nombre:'AMS Technical Care', alias:'AMS Basis', icon:'🛡️',
+    horas:'Por catálogo', vig:'12 o 24 meses', complejidad:'Media a alta · criticidad técnica', sla:'Technical Care',
+    cap:null, capTxt:'Servicio remoto: atención, monitoreo 7×24 y operación. Guardia PRD para prioridad Alta y Muy Alta.',
+    valores:['EWA quincenal','Reportes diarios, semanales y mensuales','2 talleres de 4 h'],
+    cuando:'RISE Private Edition y plataformas SAP bajo catálogo; criticidad técnica y necesidad de administración.',
+    escalar:'Dimensionar plataforma y catálogo; validar la matriz de responsabilidades SAP / cliente / SEIDOR con Operaciones.' },
+  b360:{ id:'b360', fam:'rise', famTxt:'RISE with SAP · Private Edition', nombre:'AMS Business 360', alias:'AMS Back Office 360', icon:'🧩',
+    horas:'100 h/mes', vig:'6 o 12 meses*', complejidad:'Media a alta · demanda integral', sla:'estándar',
+    cap:[['Funcional',60],['ABAP / integraciones',20],['Basis puntual*',10],['Gestión',10]],
+    valores:['Roadmap de mejora','Análisis de recurrencias','Oportunidades de automatización e IA'],
+    cuando:'RISE Private Edition con Back Office crítico, cierres sensibles, integraciones y demanda evolutiva recurrente multidisciplinaria.',
+    escalar:'Si pasa de 100 h → a medida. Si necesita administración Basis por catálogo → Technical Care.' },
+  cloudEss:{ id:'cloudEss', fam:'grow', famTxt:'GROW with SAP · Public Edition', nombre:'AMS Cloud Essential', alias:'Public Cloud Essential', icon:'☁️',
+    horas:'40 h/mes', vig:'3 meses renovables*', complejidad:'Baja a media · Public estable', sla:'estándar',
+    cap:[['Funcional',28],['Fiori / roles / integr.',7],['Gestión',5]],
+    valores:['Calendario de releases','Novedades SAP','Recomendaciones de adopción'],
+    cuando:'GROW with SAP: Public Edition estable, procesos estándar y pocas extensiones; soporte y triage de integraciones.',
+    escalar:'Si requiere preparación de releases y evolución → AMS Cloud Evolution.' },
+  cloudEvo:{ id:'cloudEvo', fam:'grow', famTxt:'GROW with SAP · Public Edition', nombre:'AMS Cloud Evolution', alias:'Public Cloud Advanced', icon:'🚀',
+    horas:'80 h/mes', vig:'6 meses renovables*', complejidad:'Media a alta · evolución cloud', sla:'estándar',
+    cap:[['Funcional',40],['Integr. / extensiones',15],['Releases',15],['Gestión',10]],
+    valores:['Impacto preliminar de releases','Roadmap','Recomendaciones Clean Core'],
+    cuando:'GROW with SAP: Public Edition con integraciones, cambios frecuentes, preparación de releases y regresión planificada.',
+    escalar:'Si exige nuevas interfaces o proyectos → SOW independiente.' },
+  flex:{ id:'flex', fam:'flex', famTxt:'RISE o GROW · Professional Services', nombre:'SAP Flex Talent', alias:'Time & Material', icon:'🧑‍💻',
+    horas:'80 h/mes mín. por perfil', vig:'Mensual', complejidad:'Variable · TI propio y maduro', sla:'Flex Talent',
+    cap:null, capTxt:'Perfiles FI/MM/SD, Basis, seguridad, roles y ABAP según la plataforma. Capacidad por perfil, sin SLA de resolución.',
+    valores:['Flexibilidad de perfiles','Continuidad del conocimiento','Beneficios por volumen'],
+    cuando:'RISE o GROW con TI propio, prioridades definidas, backlog y capacidad de validar el trabajo.',
+    escalar:'Si requiere SLA de restauración o gobierno delegado → AMS.' }
+};
+var ORDEN = ['essential','techcare','b360','cloudEss','cloudEvo','flex'];
+var COLORS = ['#0E1E3F','#1E5BB8','#33B4DD','#6FD3F0'];
+
+var DIMS = [
+  {k:'proc', n:'Procesos y estructura', q:'¿Qué tan complejo es su negocio en SAP?',
+   l:['Estables, estándar; pocas variantes.','Varias sociedades o variantes locales.','Críticos, muy interdependientes o con muchas variantes.']},
+  {k:'integ', n:'Integraciones y extensiones', q:'¿Cuánto depende de interfaces y desarrollos?',
+   l:['Pocas interfaces y cambios puntuales.','Interfaces recurrentes y desarrollos existentes.','Alta dependencia de interfaces, personalizaciones o terceros.']},
+  {k:'demanda', n:'Demanda y cambios', q:'¿Cuánto cambian y piden soporte?',
+   l:['Incidencias esporádicas o acotadas.','Backlog sostenido, cierres o mejoras frecuentes.','Alta concurrencia, picos, releases o backlog continuo.']},
+  {k:'crit', n:'Criticidad y cobertura', q:'¿Qué pasa si SAP se detiene?',
+   l:['Impacto acotado; horario hábil suficiente.','Procesos sensibles con ventanas específicas.','Paros de negocio, guardias o necesidades fuera de horario.']},
+  {k:'gob', n:'Gobierno del cliente', q:'¿Qué tan fuerte es su equipo interno?',
+   l:['Responsables disponibles y procesos claros.','Capacidad interna parcial; requiere coordinación.','Gobierno insuficiente o alta dependencia del proveedor.']}
+];
+var NIV = ['Baja','Media','Alta'];
+
+var DISC = [
+  ['Plataforma y alcance','¿RISE Private Edition o GROW Public Edition? ¿Qué módulos, sociedades, ambientes e interfaces están activos?'],
+  ['Demanda real','¿Cuántos tickets y horas por módulo en los últimos 3–6 meses? ¿Qué picos, backlog y mejoras se esperan?'],
+  ['Impacto de negocio','¿Qué procesos son críticos? ¿Cuáles son los horarios, cierres y ventanas de mantenimiento?'],
+  ['Gobierno y responsabilidades','¿Quién prioriza y valida? ¿Qué actividades cubre SAP y cuáles corresponden al cliente o a SEIDOR?'],
+  ['Capacidad técnica','¿Qué extensiones, integraciones o desarrollos existen? Para Basis: ¿qué sistemas y tareas están bajo responsabilidad del cliente?'],
+  ['Condiciones de servicio','¿Qué SLA, reportes, guardias, plazos y tratamiento de horas exige el cliente?']
+];
+
+/* ---------- Estado ---------- */
+var S = { step:'plat', plat:null, modelo:null, need:null, dims:{}, horas:null, perfiles:[] };
+var HIST = [];            // conversación con Delfos (últimos turnos)
+var DISCCHK = {};
+
+function $(s,r){ return (r||document).querySelector(s); }
+function esc(t){ return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+
+/* ---------- Pasos según las respuestas ---------- */
+function stepList(){
+  var l = ['plat'];
+  if(S.plat === 'onprem') return l.concat(['res']);
+  l.push('modelo');
+  if(S.modelo === 'flex') return l.concat(['perfiles','res']);
+  return l.concat(['need','dims','horas','res']);
+}
+var STEP_LBL = { plat:'Plataforma', modelo:'Modelo', perfiles:'Perfiles', need:'Necesidad', dims:'Complejidad', horas:'Demanda', res:'Resultado' };
+function answered(step){
+  switch(step){
+    case 'plat': return !!S.plat;
+    case 'modelo': return !!S.modelo;
+    case 'perfiles': return S.perfiles.length>0;
+    case 'need': return !!S.need;
+    case 'dims': return DIMS.every(function(d){ return S.dims[d.k]!=null; });
+    case 'horas': return !!S.horas;
+  }
+  return true;
+}
+
+/* ---------- Recomendación ---------- */
+function nivelComplejidad(){
+  var sum=0, n=0, dk=0;
+  DIMS.forEach(function(d){ var v=S.dims[d.k]; if(v==null) return; if(v===0){ dk++; v=2; } sum+=v; n++; });
+  var avg = n? sum/n : 2;
+  var nivel = avg < 1.7 ? 0 : (avg < 2.4 ? 1 : 2);   // 0 baja, 1 media, 2 alta  (guía orientativa)
+  return { nivel:nivel-0, avg:avg, dk:dk, alta:S.dims };
+}
+function dimVal(k){ var v=S.dims[k]; return v==null?null:v; }
+
+function recomendar(){
+  var r = { pkgs:[], why:[], flags:[], alt:null, escala:[] };
+  var famRise = S.plat==='rise';
+  if(S.plat==='onprem'){
+    r.tipo='puntual';
+    r.why.push('On-Premise es una oportunidad puntual: no hay un paquete AMS estándar para esta plataforma.');
+    r.flags.push('Háblalo con Preventa para definir alcance y si aplica Technical Care por catálogo o capacidad con Flex Talent.');
+    return r;
+  }
+  if(S.modelo==='flex'){
+    r.pkgs=['flex'];
+    r.why.push('El cliente tiene TI propio y prioriza el trabajo: lo que necesita es capacidad, no gobierno delegado.');
+    r.why.push('Perfiles solicitados: '+S.perfiles.map(function(p){return PERFIL[p];}).join(', ')+'.');
+    r.why.push('Se contrata por perfil (mínimo 80 h/mes cada uno), con renovación mensual.');
+    r.flags.push('Sin SLA de restauración ni de resolución. Si el cliente lo exige, el camino es un AMS.');
+    r.flags.push('Confirma que el cliente puede priorizar y validar el trabajo de cada perfil.');
+    return r;
+  }
+  var c = nivelComplejidad();
+  var nivTxt = NIV[c.nivel].toLowerCase();
+  var h = S.horas;
+  if(famRise){
+    if(S.need==='basis'){
+      r.pkgs=['techcare'];
+      r.why.push('La necesidad principal es administración técnica de la plataforma (monitoreo, guardia, operación).');
+      r.why.push('Technical Care se contrata por catálogo acordado, con monitoreo 7×24 y guardia PRD.');
+      r.flags.push('Dimensionar plataforma y catálogo: validar con Operaciones qué actividades son delegables y la matriz SAP / cliente / SEIDOR.');
+      r.flags.push('El SLA de prioridad Alta de Technical Care está por confirmar: no lo prometas todavía.');
+    } else if(S.need==='ambos'){
+      r.pkgs=['b360','techcare'];
+      r.why.push('Necesita soporte funcional recurrente y administración técnica a la vez.');
+      r.why.push('Business 360 cubre el Back Office funcional; Technical Care, la administración Basis por catálogo.');
+      r.flags.push('Valida con Preventa y Operaciones cómo se combinan los dos servicios y sus SLA antes de cotizar.');
+    } else {
+      var essentialOk = c.nivel<2 && (h==='h40' || h==='dk');
+      if(essentialOk){
+        r.pkgs=['essential'];
+        r.why.push('Complejidad estimada '+nivTxt+' y demanda dentro de 40 h/mes: encaja con un RISE Private estabilizado.');
+        r.alt='b360';
+        if(h==='dk') r.flags.push('Falta la línea base de horas: pide 3–6 meses de tickets y horas por módulo para confirmar que caben en 40 h.');
+      } else {
+        r.pkgs=['b360'];
+        if(h==='h100p'){
+          r.why.push('La demanda supera las 100 h/mes: Business 360 es el paquete de partida y se dimensiona a medida.');
+          r.flags.push('Más de 100 h/mes → propuesta a medida: pásalo a Preventa con el histórico.');
+        } else if(h==='h100') r.why.push('Demanda de 41 a 100 h/mes: rebasa Essential y se acomoda en Business 360.');
+        if(c.nivel===2) r.why.push('Complejidad estimada alta: requiere análisis de causa raíz y mejora continua, no solo soporte.');
+        if(h==='dk') r.flags.push('Falta la línea base de horas: pide 3–6 meses de tickets y horas por módulo.');
+        r.alt='essential';
+      }
+    }
+  } else { // GROW
+    var evoNeed = S.need==='evo';
+    if(evoNeed || c.nivel===2 || h==='h100' || h==='h100p'){
+      r.pkgs=['cloudEvo'];
+      if(evoNeed) r.why.push('El cliente necesita evolución: integraciones, cambios frecuentes y preparación de releases.');
+      if(c.nivel===2) r.why.push('Complejidad estimada alta para un Public Edition.');
+      if(h==='h100'||h==='h100p') r.why.push('La demanda rebasa las 40 h/mes de Cloud Essential.');
+      r.alt='cloudEss';
+      if(h==='h100p') r.flags.push('La demanda supera la capacidad de Cloud Evolution (80 h/mes): consulta con Preventa una propuesta a medida.');
+      r.flags.push('Si el cliente exige nuevas interfaces o proyectos, van en un SOW independiente.');
+    } else {
+      r.pkgs=['cloudEss'];
+      r.why.push('Public Edition estable, procesos estándar y pocas extensiones; la demanda cabe en 40 h/mes.');
+      r.why.push('Complejidad estimada '+nivTxt+'.');
+      r.alt='cloudEvo';
+      if(h==='dk') r.flags.push('Falta la línea base de horas: pide 3–6 meses de tickets y horas por módulo.');
+    }
+  }
+  if(c.dk) r.flags.push('Contestaste "No sé" en '+c.dk+' dimensión(es) de complejidad: se tomaron como media. Confírmalas en la llamada de discovery.');
+  r.flags.push('Los criterios de complejidad son una guía interna en validación, no umbrales aprobados.');
+  return r;
+}
+var PERFIL = { fi:'Funcional FI/CO', mmsd:'Funcional MM/SD', basis:'Basis', seg:'Seguridad y roles', abap:'ABAP' };
+
+/* ---------- Render del wizard ---------- */
+var stage = $('#stage');
+function progHTML(){
+  var l = stepList(), idx = l.indexOf(S.step);
+  var h = '<div class="prog">';
+  l.forEach(function(s,i){
+    var cls = i<idx?'done':(i===idx?'cur':'');
+    h += (i? '<span class="pline '+(i<=idx?'done':'')+'"></span>':'')+'<span class="pdot '+cls+'"><i>'+(i<idx?'✓':(i+1))+'</i>'+(i===idx||window.innerWidth>760?STEP_LBL[s]:'')+'</span>';
+  });
+  return h+'</div>';
+}
+function optHTML(o, sel, multi){
+  return '<button class="opt '+(o.cls||'')+(sel?' sel':'')+(multi?' multi':'')+'" data-v="'+o.v+'"><div class="ic">'+o.ic+'</div><h3>'+esc(o.t)+'</h3><p>'+esc(o.d)+'</p>'+(o.tag?'<span class="tag">'+esc(o.tag)+'</span>':'')+'</button>';
+}
+function stuckHTML(prompt){
+  return '<div class="stuck">¿No estás seguro?<button class="linkbtn" data-ask="'+esc(prompt)+'">🧠 Pregúntale a Delfos</button></div>';
+}
+function render(){
+  var l = stepList(), idx = l.indexOf(S.step);
+  if(idx<0){ S.step = l[l.length-1]; idx = l.length-1; }
+  var h = progHTML(), body='', canNext = answered(S.step);
+  switch(S.step){
+    case 'plat':
+      body = '<div class="kick">Paso 1</div><h2>¿Qué plataforma SAP tiene el cliente?</h2><p class="sub">Define la familia de servicios. El resto de las preguntas se adapta a tu respuesta.</p><div class="opts">'+
+        [{v:'rise',cls:'rise',ic:'🏢',t:'RISE with SAP',d:'S/4HANA Private Edition: ERP a la medida, con SAP operando la infraestructura.',tag:'Private Edition'},
+         {v:'grow',cls:'grow',ic:'☁️',t:'GROW with SAP',d:'S/4HANA Cloud Public Edition: SaaS estándar, con releases trimestrales.',tag:'Public Edition'},
+         {v:'onprem',cls:'',ic:'🖥️',t:'On-Premise u otra',d:'Instalación propia del cliente o plataforma distinta a RISE y GROW.',tag:'Caso puntual'}]
+        .map(function(o){return optHTML(o,S.plat===o.v);}).join('')+'</div>'+stuckHTML('No estoy seguro de qué plataforma SAP tiene el cliente (RISE Private, GROW Public u On-Premise). ¿Cómo lo confirmo? Qué le puedo preguntar o dónde lo reviso?');
+      break;
+    case 'modelo':
+      body = '<div class="kick">Paso 2</div><h2>¿Quién gestiona y prioriza el trabajo?</h2><p class="sub">Esto separa un AMS (SEIDOR atiende y resuelve con SLA) de capacidad por perfil (el cliente dirige).</p><div class="opts">'+
+        [{v:'ams',cls:'rise',ic:'🤝',t:'SEIDOR atiende y resuelve',d:'El cliente quiere un servicio gestionado con SLA, reportes y gobierno compartido.',tag:'AMS'},
+         {v:'flex',cls:'flex',ic:'🧑‍💻',t:'El cliente dirige, nosotros ponemos talento',d:'Tiene TI propio, prioridades definidas y capacidad de validar. Solo necesita perfiles SAP.',tag:'SAP Flex Talent'}]
+        .map(function(o){return optHTML(o,S.modelo===o.v);}).join('')+'</div>'+stuckHTML('No sé si mi cliente necesita un AMS con SLA o solo capacidad de perfiles (Flex Talent). ¿Qué debo preguntarle para decidir?');
+      break;
+    case 'perfiles':
+      body = '<div class="kick">Paso 3</div><h2>¿Qué perfiles necesita?</h2><p class="sub">Elige uno o varios. Cada perfil se contrata con un mínimo de 80 h/mes y renovación mensual.</p><div class="opts">'+
+        [{v:'fi',cls:'flex',ic:'📒',t:'Funcional FI/CO',d:'Finanzas y costos.'},
+         {v:'mmsd',cls:'flex',ic:'📦',t:'Funcional MM/SD',d:'Compras, inventarios y ventas.'},
+         {v:'basis',cls:'flex',ic:'⚙️',t:'Basis',d:'Administración técnica de la plataforma.'},
+         {v:'seg',cls:'flex',ic:'🔐',t:'Seguridad y roles',d:'Autorizaciones y control de accesos.'},
+         {v:'abap',cls:'flex',ic:'💻',t:'ABAP',d:'Desarrollo y extensiones.'}]
+        .map(function(o){return optHTML(o,S.perfiles.indexOf(o.v)>=0,true);}).join('')+'</div>'+stuckHTML('Mi cliente quiere capacidad de perfiles SAP (Flex Talent) pero no sé qué perfiles pedirle. Te cuento su situación y me ayudas a definirlos.');
+      break;
+    case 'need':
+      if(S.plat==='rise'){
+        body = '<div class="kick">Paso 3</div><h2>¿Qué necesita más el cliente?</h2><p class="sub">En RISE Private Edition la necesidad define entre soporte funcional y administración técnica.</p><div class="opts">'+
+          [{v:'func',cls:'rise',ic:'📑',t:'Soporte funcional',d:'Incidencias y mejoras en FI, CO, MM, SD y Back Office.'},
+           {v:'basis',cls:'rise',ic:'🛡️',t:'Administración técnica',d:'Monitoreo 7×24, guardia PRD, operación de plataforma por catálogo.'},
+           {v:'ambos',cls:'rise',ic:'🧩',t:'Las dos cosas',d:'Back Office crítico y además administración Basis.'}]
+          .map(function(o){return optHTML(o,S.need===o.v);}).join('')+'</div>'+stuckHTML('Mi cliente RISE Private Edition no tiene claro si necesita soporte funcional, administración técnica Basis o ambos. ¿Cómo lo distingo?');
+      } else {
+        body = '<div class="kick">Paso 3</div><h2>¿Qué necesita el cliente en su Public Cloud?</h2><p class="sub">GROW se actualiza con releases de SAP: la pregunta es si solo quiere estabilidad o también evolucionar.</p><div class="opts">'+
+          [{v:'estable',cls:'grow',ic:'🧘',t:'Mantenerse estable',d:'Procesos estándar, pocas extensiones; soporte y triage de integraciones.'},
+           {v:'evo',cls:'grow',ic:'🚀',t:'Evolucionar',d:'Integraciones, cambios frecuentes y preparación de releases.'}]
+          .map(function(o){return optHTML(o,S.need===o.v);}).join('')+'</div>'+stuckHTML('Mi cliente GROW Public Edition: no sé si solo necesita soporte estable o también evolución (releases, integraciones). ¿Qué le pregunto?');
+      }
+      break;
+    case 'dims':
+      body = '<div class="kick">Paso 4</div><h2>¿Qué tan compleja es su operación?</h2><p class="sub">Califica cada dimensión como baja, media o alta. Se estima por operación real y demanda, no solo por el tamaño de la empresa.</p><div class="dims">'+
+        DIMS.map(function(d){
+          var v = S.dims[d.k];
+          return '<div class="dim '+(v!=null?'ok':'')+'"><div class="dn">'+d.n+'<small>'+d.q+'</small></div><div class="seg">'+
+            [1,2,3].map(function(n){ return '<button data-d="'+d.k+'" data-n="'+n+'" class="'+(v===n?'sel':'')+'"><b>'+NIV[n-1]+'</b>'+esc(d.l[n-1])+'</button>'; }).join('')+
+            '<button data-d="'+d.k+'" data-n="0" class="dk '+(v===0?'sel':'')+'">No sé</button></div></div>';
+        }).join('')+'</div>'+stuckHTML('Ayúdame a calificar la complejidad del cliente (procesos, integraciones, demanda, criticidad y gobierno). Te describo su operación y me dices cómo calificar cada dimensión.');
+      break;
+    case 'horas':
+      body = '<div class="kick">Paso 5</div><h2>¿Cuánta demanda mensual tiene hoy?</h2><p class="sub">Horas por mes de soporte en los últimos 3 a 6 meses (tickets, mejoras, cierres). Si no hay histórico, elige "No lo sé" y pídelo al cliente.</p><div class="opts">'+
+        [{v:'h40',cls:'rise',ic:'⏳',t:'Hasta 40 h/mes',d:'Demanda acotada y predecible.'},
+         {v:'h100',cls:'rise',ic:'⌛',t:'De 41 a 100 h/mes',d:'Demanda sostenida; mejoras y cierres frecuentes.'},
+         {v:'h100p',cls:'rise',ic:'📈',t:'Más de 100 h/mes',d:'Alta concurrencia o backlog continuo.'},
+         {v:'dk',cls:'',ic:'❓',t:'No lo sé todavía',d:'Sin histórico de tickets. Lo marcamos como supuesto por validar.'}]
+        .map(function(o){return optHTML(o,S.horas===o.v);}).join('')+'</div>'+stuckHTML('No sé cuántas horas mensuales de soporte tiene el cliente. ¿Cómo las estimo con la información que tengo (tickets, módulos, usuarios)?');
+      break;
+    case 'res':
+      stage.innerHTML = h + resultHTML(); bindResult(); return;
+  }
+  var back = idx>0;
+  var next = l[idx+1]==='res' ? 'Ver recomendación →' : 'Continuar →';
+  var showNext = (S.step==='perfiles'||S.step==='dims');
+  body += '<div class="wnav">'+(back?'<button class="btn ghost" id="back">← Atrás</button>':'<span></span>')+
+          (showNext?'<button class="btn primary" id="next" '+(canNext?'':'disabled')+'>'+next+'</button>':'<span style="font-size:12px;color:var(--greyl)">'+(canNext?'':'Elige una opción para continuar')+'</span>')+'</div>';
+  stage.innerHTML = h + '<div class="step" id="stepbox">'+body+'</div>';
+  bindStep();
+  ctxChips();
+}
+
+function setStep(s){ S.step = s; render(); window.scrollTo({top:0,behavior:'smooth'}); }
+function nextStep(){ var l=stepList(), i=l.indexOf(S.step); if(i<l.length-1) setStep(l[i+1]); }
+function prevStep(){ var l=stepList(), i=l.indexOf(S.step); if(i>0) setStep(l[i-1]); }
+
+function bindStep(){
+  stage.querySelectorAll('.opt').forEach(function(b){
+    b.addEventListener('click', function(){
+      var v = b.getAttribute('data-v');
+      if(S.step==='perfiles'){
+        var i = S.perfiles.indexOf(v); if(i>=0) S.perfiles.splice(i,1); else S.perfiles.push(v);
+        b.classList.toggle('sel'); var n=$('#next'); if(n) n.disabled = !S.perfiles.length; ctxChips(); return;
+      }
+      if(S.step==='plat'){ if(S.plat!==v){ S.need=null; } S.plat=v; }
+      else if(S.step==='modelo') S.modelo=v;
+      else if(S.step==='need') S.need=v;
+      else if(S.step==='horas') S.horas=v;
+      stage.querySelectorAll('.opt').forEach(function(x){x.classList.remove('sel');}); b.classList.add('sel'); ctxChips();
+      setTimeout(nextStep, 260);
+    });
+  });
+  stage.querySelectorAll('.seg button').forEach(function(b){
+    b.addEventListener('click', function(){
+      S.dims[b.getAttribute('data-d')] = parseInt(b.getAttribute('data-n'),10);
+      var row = b.closest('.dim'); row.classList.add('ok');
+      row.querySelectorAll('button').forEach(function(x){x.classList.remove('sel');}); b.classList.add('sel');
+      var n=$('#next'); if(n) n.disabled = !answered('dims'); ctxChips();
+    });
+  });
+  var bk=$('#back'); if(bk) bk.addEventListener('click', prevStep);
+  var nx=$('#next'); if(nx) nx.addEventListener('click', nextStep);
+  stage.querySelectorAll('[data-ask]').forEach(function(b){ b.addEventListener('click', function(){ preguntar(b.getAttribute('data-ask'), true); }); });
+}
+
+/* ---------- Resultado ---------- */
+function capHTML(p){
+  if(!p.cap) return '<p>'+esc(p.capTxt)+'</p>';
+  var tot = p.cap.reduce(function(a,c){return a+c[1];},0);
+  var bar = '<div class="cap">'+p.cap.map(function(c,i){ return '<span style="width:'+(c[1]/tot*100)+'%;background:'+COLORS[i%4]+';animation-delay:'+(i*.12)+'s" title="'+esc(c[0])+'"></span>'; }).join('')+'</div>';
+  var leg = '<div class="capleg">'+p.cap.map(function(c,i){ return '<span><i style="background:'+COLORS[i%4]+'"></i>'+esc(c[0])+' · <b>'+c[1]+' h</b></span>'; }).join('')+'</div>';
+  return bar+leg;
+}
+function resultHTML(){
+  var r = recomendar(), h='';
+  if(r.tipo==='puntual'){
+    h += '<div class="res-hero punt"><div class="fam">Recomendación</div><h2>Caso puntual</h2><div class="alias">On-Premise u otra plataforma</div></div>';
+    h += '<div class="rgrid"><div class="rc"><h4>Por qué</h4><ul>'+r.why.map(function(w){return '<li>'+esc(w)+'</li>';}).join('')+'</ul></div>'+
+         '<div class="rc warn"><h4>Qué sigue</h4><ul>'+r.flags.map(function(w){return '<li>'+esc(w)+'</li>';}).join('')+'</ul></div></div>';
+  } else {
+    var p = PKG[r.pkgs[0]];
+    h += '<div class="res-hero '+p.fam+'"><div class="fam">'+esc(p.famTxt)+'</div><h2>'+p.icon+' '+esc(p.nombre)+(r.pkgs.length>1?' <span style="font-weight:600;font-size:22px;opacity:.85">+ '+esc(PKG[r.pkgs[1]].nombre)+'</span>':'')+'</h2><div class="alias">'+esc(p.alias)+'</div>'+
+         '<div class="big"><div class="bigp"><b>'+esc(p.horas)+'</b><span>Capacidad</span></div><div class="bigp"><b>'+esc(p.vig)+'</b><span>Vigencia</span></div><div class="bigp"><b>'+esc(p.sla)+'</b><span>Modelo de SLA</span></div></div></div>';
+    h += '<div class="rgrid">';
+    h += '<div class="rc" style="animation-delay:.05s"><h4>Por qué lo recomiendo</h4><ul>'+r.why.map(function(w){return '<li>'+esc(w)+'</li>';}).join('')+'</ul></div>';
+    r.pkgs.forEach(function(id,i){
+      var q = PKG[id];
+      h += '<div class="rc" style="animation-delay:'+(.1+i*.05)+'s"><h4>'+(r.pkgs.length>1?esc(q.nombre)+' · ':'')+'Capacidad y alcance</h4>'+capHTML(q)+'<p style="margin-top:8px"><b>Valores agregados:</b> '+q.valores.map(esc).join(' · ')+'.</p></div>';
+    });
+    h += '<div class="rc" style="animation-delay:.2s"><h4>Cuándo ofrecerlo</h4><p>'+esc(p.cuando)+'</p></div>';
+    h += '<div class="rc" style="animation-delay:.25s"><h4>Cuándo escalar o ajustar</h4><p>'+r.pkgs.map(function(id){return esc(PKG[id].escalar);}).join('<br><br>')+'</p>'+(r.alt?'<p style="margin-top:8px"><b>Alternativa a considerar:</b> '+esc(PKG[r.alt].nombre)+' ('+esc(PKG[r.alt].horas)+').</p>':'')+'</div>';
+    if(r.flags.length) h += '<div class="rc warn" style="animation-delay:.3s"><h4>Supuestos por validar</h4><ul>'+r.flags.map(function(w){return '<li>'+esc(w)+'</li>';}).join('')+'</ul></div>';
+    h += '<div class="rc price" style="animation-delay:.35s"><h4>Precio y cotización</h4><p>El precio lo define <b>Preventa</b> contigo. Copia el resumen y compártelo para iniciar la cotización.</p></div>';
+    h += '</div>';
+  }
+  h += '<div class="acts"><button class="btn primary" id="copy">📋 Copiar resumen para Preventa</button><button class="btn" id="askres">🧠 Preguntar a Delfos sobre este resultado</button><button class="btn" id="goComp">📊 Ver comparativo</button><button class="btn ghost" id="restart">↺ Empezar de nuevo</button><button class="btn ghost" id="backres">← Cambiar respuestas</button></div>';
+  return '<div class="step" id="stepbox">'+h+'</div>';
+}
+function resumenTexto(){
+  var r = recomendar(), L=[];
+  L.push('GUÍA AMS · Resumen para Preventa');
+  L.push('Plataforma: '+({rise:'RISE with SAP · Private Edition',grow:'GROW with SAP · Public Edition',onprem:'On-Premise / otra'}[S.plat]||'—'));
+  if(r.tipo==='puntual'){ L.push('Recomendación: caso puntual (sin paquete estándar)'); }
+  else {
+    L.push('Modelo: '+(S.modelo==='flex'?'Capacidad por perfil (cliente dirige)':'AMS (SEIDOR atiende con SLA)'));
+    L.push('Paquete recomendado: '+r.pkgs.map(function(id){return PKG[id].nombre+' ('+PKG[id].alias+')';}).join(' + '));
+    r.pkgs.forEach(function(id){ var p=PKG[id]; L.push('  · '+p.nombre+': '+p.horas+', '+p.vig); });
+    if(S.modelo!=='flex'){
+      var c=nivelComplejidad(); L.push('Complejidad estimada: '+NIV[c.nivel]);
+      L.push('  '+DIMS.map(function(d){var v=S.dims[d.k]; return d.n+': '+(v?NIV[v-1]:'No sé');}).join(' | '));
+      L.push('Demanda mensual: '+({h40:'hasta 40 h',h100:'41 a 100 h',h100p:'más de 100 h',dk:'sin línea base'}[S.horas]||'—'));
+    } else L.push('Perfiles: '+S.perfiles.map(function(p){return PERFIL[p];}).join(', '));
+    if(r.alt) L.push('Alternativa: '+PKG[r.alt].nombre);
+  }
+  if(r.flags.length){ L.push('Supuestos por validar:'); r.flags.forEach(function(f){L.push('  - '+f);}); }
+  L.push('Precio: pendiente de cotización por Preventa.');
+  return L.join('\n');
+}
+function toast(t){ var x=document.createElement('div'); x.className='toast'; x.textContent=t; document.body.appendChild(x); setTimeout(function(){x.remove();},2200); }
+function copiar(txt, ok){
+  function fin(){ toast(ok||'Copiado'); }
+  if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(fin, function(){ fb(); }); } else fb();
+  function fb(){ var t=document.createElement('textarea'); t.value=txt; document.body.appendChild(t); t.select(); try{document.execCommand('copy'); fin();}catch(e){toast('No se pudo copiar');} t.remove(); }
+}
+function bindResult(){
+  $('#copy').addEventListener('click', function(){ copiar(resumenTexto(),'Resumen copiado ✓'); });
+  $('#askres').addEventListener('click', function(){ preguntar('Revisa mi recomendación y dime si tiene sentido, qué riesgos ves y qué debo validar con el cliente antes de pedir cotización.', true); });
+  $('#goComp').addEventListener('click', function(){ tab('comp'); });
+  $('#restart').addEventListener('click', function(){ S={step:'plat',plat:null,modelo:null,need:null,dims:{},horas:null,perfiles:[]}; render(); window.scrollTo({top:0,behavior:'smooth'}); });
+  $('#backres').addEventListener('click', function(){ var l=stepList(); setStep(l[l.length-2]); });
+  ctxChips();
+}
+
+/* ---------- Pestañas ---------- */
+function tab(t){
+  document.querySelectorAll('#tabs button').forEach(function(b){ b.classList.toggle('active', b.getAttribute('data-t')===t); });
+  document.querySelectorAll('.pane').forEach(function(p){ p.classList.toggle('active', p.id==='p-'+t); });
+  $('#layout').classList.toggle('wide', t==='comp');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+document.querySelectorAll('#tabs button').forEach(function(b){ b.addEventListener('click', function(){ tab(b.getAttribute('data-t')); }); });
+
+/* ---------- Comparativo ---------- */
+(function(){
+  var rows = [
+    ['Familia', function(p){return p.famTxt;}],
+    ['Complejidad', function(p){return p.complejidad;}],
+    ['Capacidad', function(p){return p.horas;}],
+    ['Vigencia', function(p){return p.vig;}],
+    ['Distribución', function(p){return p.cap? p.cap.map(function(c){return c[0]+' '+c[1]+' h';}).join(' · ') : p.capTxt;}],
+    ['Cuándo ofrecer', function(p){return p.cuando;}],
+    ['Cuándo escalar', function(p){return p.escalar;}],
+    ['Valores agregados', function(p){return p.valores.join(' · ');}],
+    ['Modelo de SLA', function(p){return p.sla;}]
+  ];
+  var t = '<thead><tr><th class="lbl"></th>'+ORDEN.map(function(id){var p=PKG[id]; return '<th class="'+p.fam+'">'+p.icon+' '+esc(p.nombre)+'<small>'+esc(p.alias)+'</small></th>';}).join('')+'</tr></thead><tbody>'+
+    rows.map(function(r){ return '<tr><td class="lbl">'+r[0]+'</td>'+ORDEN.map(function(id){return '<td>'+esc(r[1](PKG[id]))+'</td>';}).join('')+'</tr>'; }).join('')+'</tbody>';
+  $('#cmp').innerHTML = t;
+})();
+
+/* ---------- Discovery ---------- */
+function renderDisc(){
+  $('#dq').innerHTML = DISC.map(function(d,i){ return '<div class="dqi '+(DISCCHK[i]?'chk':'')+'" data-i="'+i+'"><div class="n">'+(DISCCHK[i]?'✓':('0'+(i+1)))+'</div><div><h3>'+esc(d[0])+'</h3><p>'+esc(d[1])+'</p></div></div>'; }).join('');
+  document.querySelectorAll('.dqi').forEach(function(e){ e.addEventListener('click', function(){ var i=e.getAttribute('data-i'); DISCCHK[i]=!DISCCHK[i]; renderDisc(); }); });
+}
+$('#dqcopy').addEventListener('click', function(){ copiar('DISCOVERY AMS\n'+DISC.map(function(d,i){return (DISCCHK[i]?'[x] ':'[ ] ')+(i+1)+'. '+d[0]+': '+d[1];}).join('\n'),'Checklist copiado ✓'); });
+$('#dqask').addEventListener('click', function(){ preguntar('Prepárame un guion corto para la llamada de discovery de AMS con mi cliente: qué preguntar primero, en qué orden y cómo conseguir el histórico de tickets y horas.', true); });
+renderDisc();
+
+/* =====================================================================
+   Delfos — asesor del wizard
+   ===================================================================== */
+var msgs = $('#msgs'), qEl = $('#q'), sendBtn = $('#send'), busy = false;
+var ETQ = { rise:'RISE Private', grow:'GROW Public', onprem:'On-Premise', ams:'AMS con SLA', flex:'Flex Talent', func:'Funcional', basis:'Técnica / Basis', ambos:'Funcional + Basis', estable:'Estable', evo:'Evolución', h40:'≤ 40 h', h100:'41–100 h', h100p:'> 100 h', dk:'Sin línea base' };
+function ctxChips(){
+  var c=[];
+  if(S.plat) c.push(ETQ[S.plat]); if(S.modelo) c.push(ETQ[S.modelo]); if(S.need) c.push(ETQ[S.need]);
+  var nd = DIMS.filter(function(d){return S.dims[d.k]!=null;}).length; if(nd) c.push('Complejidad '+nd+'/5');
+  if(S.horas) c.push(ETQ[S.horas]); if(S.perfiles.length) c.push(S.perfiles.length+' perfil(es)');
+  $('#dlctx').innerHTML = c.length ? '<span>Delfos ve:</span>'+c.map(function(x){return '<span class="c">'+esc(x)+'</span>';}).join('') : '<span>Aún no hay respuestas: puedes describirme al cliente y te sugiero por dónde empezar.</span>';
+}
+function mdLite(t){
+  var s = esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
+  var lines = s.split(/\n/), out=[], inUl=false;
+  lines.forEach(function(l){
+    var m = l.match(/^\s*[-•*]\s+(.*)$/);
+    if(m){ if(!inUl){ out.push('<ul>'); inUl=true; } out.push('<li>'+m[1]+'</li>'); }
+    else { if(inUl){ out.push('</ul>'); inUl=false; } if(l.trim()) out.push('<p>'+l+'</p>'); }
+  });
+  if(inUl) out.push('</ul>');
+  return out.join('');
+}
+function addMsg(who, html, extra){
+  var d=document.createElement('div'); d.className='m '+who+(extra?' '+extra:''); d.innerHTML=html; msgs.appendChild(d); msgs.scrollTop=msgs.scrollHeight; return d;
+}
+function saludo(){
+  addMsg('a','<p>Hola, soy <b>Delfos</b>. Cuéntame del cliente (plataforma, módulos, tickets al mes, qué le duele) y te digo qué AMS encaja, o ayudo con la pregunta donde te atores.</p>');
+  $('#quick').innerHTML = [
+    'Te describo a mi cliente y me dices qué AMS ofrecerle',
+    '¿En qué se diferencia Essential de Business 360?',
+    '¿Cómo sé si necesita Technical Care?',
+    '¿Qué le pregunto en discovery?'
+  ].map(function(t){return '<button>'+esc(t)+'</button>';}).join('');
+  $('#quick').querySelectorAll('button').forEach(function(b,i){ b.addEventListener('click', function(){
+    if(i===0){ qEl.value='Mi cliente: '; qEl.focus(); qEl.setSelectionRange(qEl.value.length,qEl.value.length); }
+    else preguntar(b.textContent, true);
+  }); });
+}
+function contexto(){
+  return { paso:S.step, plat:S.plat, modelo:S.modelo, need:S.need, dims:S.dims, horas:S.horas, perfiles:S.perfiles };
+}
+function validarSug(s){
+  if(!s || typeof s!=='object') return null;
+  var o={}, ok=false;
+  if(['rise','grow','onprem'].indexOf(s.plat)>=0){o.plat=s.plat; ok=true;}
+  if(['ams','flex'].indexOf(s.modelo)>=0){o.modelo=s.modelo; ok=true;}
+  if(['func','basis','ambos','estable','evo'].indexOf(s.need)>=0){o.need=s.need; ok=true;}
+  if(['h40','h100','h100p','dk'].indexOf(s.horas)>=0){o.horas=s.horas; ok=true;}
+  if(s.dims && typeof s.dims==='object'){
+    o.dims={}; DIMS.forEach(function(d){ var v=s.dims[d.k]; if(v===1||v===2||v===3){o.dims[d.k]=v; ok=true;} });
+  }
+  if(Array.isArray(s.perfiles)){ var pf=s.perfiles.filter(function(p){return PERFIL[p];}); if(pf.length){o.perfiles=pf; ok=true;} }
+  return ok?o:null;
+}
+function aplicarSug(sug){
+  if(sug.plat) S.plat=sug.plat;
+  if(sug.modelo) S.modelo=sug.modelo;
+  if(sug.need) S.need=sug.need;
+  if(sug.horas) S.horas=sug.horas;
+  if(sug.dims) Object.keys(sug.dims).forEach(function(k){S.dims[k]=sug.dims[k];});
+  if(sug.perfiles) S.perfiles=sug.perfiles;
+  // coherencia: el "need" depende de la plataforma
+  if(S.plat==='rise' && ['estable','evo'].indexOf(S.need)>=0) S.need=null;
+  if(S.plat==='grow' && ['func','basis','ambos'].indexOf(S.need)>=0) S.need=null;
+  var l=stepList(), first=l.filter(function(s){return s!=='res' && !answered(s);})[0];
+  S.step = first || 'res'; tab('wizard'); render(); toast('Sugerencia aplicada · revísala y ajusta');
+}
+async function preguntar(texto, enfocar){
+  texto = (texto||'').trim(); if(!texto || busy) return;
+  if(enfocar){ var dl=$('#dl'); dl.classList.remove('flash'); void dl.offsetWidth; dl.classList.add('flash'); if(window.innerWidth<=1180) dl.scrollIntoView({behavior:'smooth',block:'start'}); }
+  busy=true; sendBtn.disabled=true;
+  addMsg('u', esc(texto).replace(/\n/g,'<br>'));
+  var typing = addMsg('a','<span class="typing"><i></i><i></i><i></i></span>');
+  try{
+    var r = await fetch('/api/ams-guia-delfos', { method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ pregunta:texto, contexto:contexto(), historial:HIST.slice(-6) }) });
+    var d = await r.json().catch(function(){return null;});
+    if(!r.ok || !d || !d.ok) throw new Error((d && d.error) || ('Error '+r.status));
+    typing.innerHTML = mdLite(d.respuesta);
+    HIST.push({r:'u',t:texto}); HIST.push({r:'a',t:d.respuesta});
+    var sug = validarSug(d.sugerencia);
+    if(sug){ var b=document.createElement('button'); b.className='apply'; b.textContent='✨ Aplicar sugerencia al wizard'; b.addEventListener('click', function(){ aplicarSug(sug); b.disabled=true; b.textContent='✓ Aplicada'; }); typing.appendChild(b); }
+  }catch(e){
+    typing.className='m a err'; typing.textContent='Delfos no pudo responder ahora. Intenta de nuevo en un momento.';
+  }
+  busy=false; sendBtn.disabled=false; msgs.scrollTop=msgs.scrollHeight;
+}
+sendBtn.addEventListener('click', function(){ var t=qEl.value; qEl.value=''; qEl.style.height=''; preguntar(t); });
+qEl.addEventListener('keydown', function(e){ if(e.key==='Enter' && !e.shiftKey){ e.preventDefault(); sendBtn.click(); } });
+qEl.addEventListener('input', function(){ qEl.style.height='auto'; qEl.style.height=Math.min(qEl.scrollHeight,140)+'px'; });
+
+saludo(); ctxChips(); render();
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function(){
+    navigator.serviceWorker.register('/sw.js').catch(function(){});
+  });
+}
+</script>
+</body>
+</html>
