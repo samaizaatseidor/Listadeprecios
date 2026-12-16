@@ -66,7 +66,7 @@
   }
   async function load() {
     if (MODEL) return;
-    MODEL = await (await fetch('/templates/alta-modelo.json?v=2')).json(); prepararModelo();
+    MODEL = await (await fetch('/templates/alta-modelo.json?v=3')).json(); prepararModelo();
     const sheets = {}; for (const n in MODEL.cells) { sheets[n] = {}; for (const r in MODEL.cells[n]) { const c = MODEL.cells[n][r]; if (c.f !== undefined) sheets[n][r] = { f: c.f }; else if (c.v !== undefined) sheets[n][r] = { v: c.v }; } }
     M = new X.XlModel(sheets);
   }
@@ -262,7 +262,7 @@
     return xml.replace('</sheetData>', out + '</sheetData>').replace(/<dimension ref="A1:([A-Z]+)\d+"\/>/, (m, c) => '<dimension ref="A1:' + c + (eq ? EQ_T0 + EQ_N - 1 : EQ_T0 + 62 + EQ_N - 1) + '"/>');
   }
   async function buildXlsx() {
-    const buf = await (await fetch('/templates/Alta_2026_Diciembre.xlsx?v=1')).arrayBuffer(); const z = await JSZip.loadAsync(buf);
+    const buf = await (await fetch('/templates/Alta_2026_Diciembre.xlsx?v=2')).arrayBuffer(); const z = await JSZip.loadAsync(buf);
     applyAll(); M.clear(); let faltan = 0;
     for (const S of MODEL.sheets) {
       const path = MODEL.file[S.name]; if (!path) continue; let xml = await z.file(path).async('string'); const orig = xml; const cells = MODEL.cells[S.name];
