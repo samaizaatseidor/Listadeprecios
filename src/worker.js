@@ -126,6 +126,91 @@ La complejidad se estima por operación real y demanda, no solo por tamaño de e
 
 PREGUNTAS DE DISCOVERY: plataforma y alcance (módulos, sociedades, ambientes, interfaces); demanda real (tickets y horas por módulo de los últimos 3–6 meses, picos y backlog); impacto de negocio (procesos críticos, horarios, cierres, ventanas); gobierno y responsabilidades (quién prioriza y valida, qué cubre SAP, cliente o SEIDOR); capacidad técnica (extensiones, integraciones, desarrollos; en Basis, qué sistemas y tareas son del cliente); condiciones de servicio (SLA, reportes, guardias, plazos, tratamiento de horas).`;
 
+// Ficha del cliente — rúbrica MEDDPICC. Única fuente: la ficha la lee por GET /api/meddpicc-evaluar y Delfos la usa para sugerir el nivel.
+const MEDDPICC_RUBRICA = {
+  metrics: { label:'Metrics', pregunta:'¿Qué impacto medible busca el cliente?',
+    debil:'El cliente habla de beneficios en general, sin números.',
+    parcial:'Hay un KPI identificado, pero sin línea base ni meta.',
+    fuerte:'KPI con línea base, meta y valor en pesos, validado por el cliente.',
+    ejemplo:'Quieren bajar el cierre contable de 12 a 5 días; hoy cuesta 3 personas de tiempo completo y el CFO validó la meta.' },
+  economicBuyer: { label:'Economic Buyer', pregunta:'¿Quién tiene el presupuesto y la autoridad final de compra?',
+    debil:'No sabemos quién decide.',
+    parcial:'Sabemos quién es, pero no hemos hablado con él.',
+    fuerte:'Hemos hablado con él y confirmó presupuesto o autoridad.',
+    ejemplo:'Reunión con el CFO el 10/12; confirmó que tiene presupuesto 2027 aprobado para el proyecto.' },
+  decisionCriteria: { label:'Decision Criteria', pregunta:'¿Con qué criterios evaluará al proveedor?',
+    debil:'Solo hemos oído "precio" o "que funcione".',
+    parcial:'Tenemos criterios, pero no escritos ni validados (sin RFP).',
+    fuerte:'Criterios documentados (RFP o scorecard) y alineados a nuestra propuesta.',
+    ejemplo:'Nos compartieron el RFP con 5 criterios ponderados: experiencia en su industria, equipo local, costo total, tiempo y soporte.' },
+  decisionProcess: { label:'Decision Process', pregunta:'¿Cuáles son los pasos, fechas y personas del proceso de decisión?',
+    debil:'No hay proceso claro.',
+    parcial:'Conocemos los pasos, pero no fechas ni responsables.',
+    fuerte:'Pasos, fechas y personas confirmados por escrito.',
+    ejemplo:'Comité de TI evalúa el 20/01, Dirección decide el 5/02 y firma el 15/02; calendario enviado por correo.' },
+  paperProcess: { label:'Paper Process', pregunta:'¿Cómo es el proceso legal / de compras para firmar?',
+    debil:'No se ha tocado el tema.',
+    parcial:'Sabemos que existe proceso legal o de compras, sin detalle.',
+    fuerte:'Conocemos pasos, tiempos y contacto de legal o compras.',
+    ejemplo:'Legal revisa contratos en 2 semanas, compras exige 3 cotizaciones y alta de proveedor; contacto: Laura Pérez.' },
+  identifyPain: { label:'Identify Pain', pregunta:'¿Cuál es el dolor de negocio que motiva el proyecto?',
+    debil:'Dolor genérico o solo técnico.',
+    parcial:'Dolor de negocio claro, pero solo lo reconoce un área.',
+    fuerte:'Dolor con costo o impacto cuantificado, reconocido por el decisor.',
+    ejemplo:'ECC sale de soporte en 2027; paros por fallas cuestan ~$800 mil al mes y el director general lo ve como riesgo del negocio.' },
+  champion: { label:'Champion', pregunta:'¿Quién nos apoya internamente y tiene influencia real?',
+    debil:'Solo contacto operativo.',
+    parcial:'Nos apoya, pero con poca influencia o sin acceso al decisor.',
+    fuerte:'Tiene influencia real, nos da información interna y nos abre al decisor.',
+    ejemplo:'El director de TI nos pasó el presupuesto, nos presentó al CFO y defiende nuestra propuesta en el comité.' },
+  competition: { label:'Competition', pregunta:'¿Quién más compite y cómo vamos contra ellos?',
+    debil:'No sabemos quién compite.',
+    parcial:'Conocemos a los competidores, pero no cómo vamos contra ellos.',
+    fuerte:'Sabemos quién, cómo vamos y tenemos un diferenciador validado.',
+    ejemplo:'Compiten Partner X y Y; el cliente valida nuestra experiencia en su industria y el champion confirma que vamos arriba.' }
+};
+
+async function meddpiccEvaluar(request, env) {
+  const JH = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' };
+  if (request.method === 'GET') return new Response(JSON.stringify({ ok: true, rubrica: MEDDPICC_RUBRICA }), { headers: JH });
+  const token = await getDelfosToken(env);
+  if (!token) return new Response(JSON.stringify({ ok: false, error: 'Falta configurar DELFOS_API_TOKEN' }), { status: 500, headers: JH });
+  let body;
+  try { body = await request.json(); } catch (e) { return new Response(JSON.stringify({ ok: false, error: 'JSON inválido' }), { status: 400, headers: JH }); }
+  const r = MEDDPICC_RUBRICA[String(body.key || '')];
+  if (!r) return new Response(JSON.stringify({ ok: false, error: 'Criterio no válido' }), { status: 400, headers: JH });
+  const notas = String(body.notas || '').trim().slice(0, 2000);
+  if (!notas) return new Response(JSON.stringify({ ok: false, error: 'Falta el detalle a evaluar' }), { status: 400, headers: JH });
+  const username = request.headers.get('Cf-Access-Authenticated-User-Email') || 'usuario-crm';
+  const prompt = `Eres un evaluador de calificación de oportunidades (MEDDPICC) de SEIDOR México. Clasificas qué tanto sabemos HOY de un criterio, solo con lo que escribió el AE.
+
+CRITERIO: ${r.label} — ${r.pregunta}
+- Débil (1): ${r.debil}
+- Parcial (2): ${r.parcial}
+- Fuerte (3): ${r.fuerte}
+- Sin info (0): el texto no aporta ningún hecho sobre este criterio.
+
+REGLAS
+- Cuenta solo hechos escritos. "Buena relación", "creo que tienen presupuesto" o "seguro nos lo dan" NO suben el nivel.
+- Sé estricto: para Fuerte el texto debe cumplir TODO lo de Fuerte con evidencia concreta (nombres, fechas, cifras, documentos). Si dudas entre dos niveles, elige el más bajo.
+- Responde SOLO un JSON en una línea, sin texto extra ni bloques de código:
+{"nivel":0,"motivo":"una frase de máximo 25 palabras","falta":"qué dato concreto le falta para subir un nivel (vacío si ya es Fuerte)"}
+
+TEXTO DEL AE:
+"""${notas}"""`;
+  try {
+    const raw = (await delfosGetCompletion(token, { sessionId: crypto.randomUUID(), username, text: prompt, fileRefs: [], useOnlineSearch: false })).trim();
+    const m = raw.match(/\{[\s\S]*?\}/);
+    if (!m) throw new Error('Delfos no devolvió una evaluación válida');
+    const o = JSON.parse(m[0]);
+    const nivel = Math.max(0, Math.min(3, parseInt(o.nivel, 10)));
+    if (!Number.isFinite(nivel)) throw new Error('Delfos no devolvió un nivel válido');
+    return new Response(JSON.stringify({ ok: true, nivel, motivo: String(o.motivo || '').slice(0, 300), falta: String(o.falta || '').slice(0, 300) }), { headers: JH });
+  } catch (e) {
+    return new Response(JSON.stringify({ ok: false, error: String(e.message || e) }), { status: 502, headers: JH });
+  }
+}
+
 async function getDelfosToken(env) {
   try {
     return env.DELFOS_API_TOKEN && typeof env.DELFOS_API_TOKEN.get === 'function'
@@ -556,6 +641,7 @@ const RUTAS_PERMISO = {
   '/api/wbr-marketing-calendario': { modo:'datos', paginas:['wbr-marketing'], escritura:['wbr-marketing'] },
   '/api/forecast-captura': { modo:'ia', paginas:['forecast-semanal','forecast-semanal-ae'] }, // lee una captura de la tabla de deals de HubSpot con Delfos (no guarda nada)
   '/api/ams-guia-delfos': { modo:'ia', paginas:['guia-ams'] }, // asesor Delfos de la Guía AMS (orienta al AE; no da precios)
+  '/api/meddpicc-evaluar': { modo:'ia', paginas:['ficha'] }, // GET: rúbrica MEDDPICC; POST: Delfos sugiere el nivel de un criterio de la ficha
   '/api/wbr-resumen': { modo:'ia', paginas:['wbr-ejecutivo'] }, // resumen ejecutivo de Delfos para el Centro de Mando
   '/api/wbr-ejecutivo': { modo:'datos', paginas:['wbr-ejecutivo'] }, // vista de solo lectura; el permiso de esta página cubre el resumen de todos los tableros
   '/api/wbr-marketing-insight': { modo:'ia', paginas:['wbr-marketing'] },
@@ -2213,6 +2299,11 @@ ${texto && String(texto).trim() ? 'MÉTRICAS A EXPLICAR (una por línea o separa
 
       await env.PM_KV.put('wbr_ventas_historial', JSON.stringify(historial));
       return new Response(JSON.stringify({ ok: true, totalSnapshots: historial.length }), { headers: { 'Content-Type': 'application/json' } });
+    }
+
+    // Ficha del cliente: rúbrica MEDDPICC (GET) y sugerencia de nivel por Delfos (POST)
+    if (url.pathname === '/api/meddpicc-evaluar' && (request.method === 'GET' || request.method === 'POST')) {
+      return meddpiccEvaluar(request, env);
     }
 
     // Guía AMS (Comercial): Delfos orienta al AE cuando no está seguro de una respuesta del wizard. Sin precios.
