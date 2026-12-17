@@ -447,7 +447,7 @@ function renderDashboard(d){
 
   const acciones = '<div class="p-actions wk-nosend"><button class="p-btn sec" onclick="investigar(true)">Volver a investigar</button></div>';
 
-  return chips + '<div id="p-bx"></div>' + hero + gauges + encajeSec + contSec + senSec + fuSec + acciones;
+  return chips + '<div id="p-bx"></div><div id="p-ver"></div>' + hero + gauges + encajeSec + contSec + senSec + fuSec + acciones;
 }
 
 /* Respaldo si Delfos no devolvió JSON */
@@ -625,10 +625,55 @@ function filtrarHist(){
   });
 }
 
+/* ---- Versiones: qué cambió frente a la investigación anterior de la misma empresa ---- */
+function instantaneaActual(d){
+  const t = v => { v = val(v); return v == null ? null : String(v).trim().slice(0, 80); };
+  return {
+    encaje: encajeTotal(d), madurez: madurezTotal(d), nivel: t((d.madurezTI || {}).nivel) || madurezNivel(madurezTotal(d)),
+    erp: t((d.madurezTI || {}).erpActual), ingresos: t((d.empresa || {}).ingresos),
+    soluciones: arr(d.portafolioSap).map(p => ({ s: t(p.solucion), e: solucionEncaje(p) })).filter(x => x.s)
+  };
+}
+const normSol = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+function cambiosVersion(ant, act){
+  const cambios = [];
+  const num = (nombre, a, b) => { if(a != null && b != null && a !== b) cambios.push({ k:'num', nombre, a, b, delta: b - a }); };
+  num('Encaje', ant.encaje, act.encaje); num('Madurez', ant.madurez, act.madurez);
+  const txt = (nombre, a, b) => { if(a && b && normSol(a) !== normSol(b)) cambios.push({ k:'txt', nombre, a, b }); };
+  txt('Nivel de madurez', ant.nivel, act.nivel); txt('ERP actual', ant.erp, act.erp); txt('Ingresos', ant.ingresos, act.ingresos);
+  const mapA = new Map(arr(ant.soluciones).map(x => [normSol(x.s), x])), mapB = new Map(act.soluciones.map(x => [normSol(x.s), x]));
+  const nuevas = [...mapB].filter(([k]) => !mapA.has(k)).map(([, x]) => x);
+  const fuera = [...mapA].filter(([k]) => !mapB.has(k)).map(([, x]) => x);
+  const movidas = [...mapB].filter(([k, x]) => mapA.has(k) && mapA.get(k).e != null && x.e != null && Math.abs(x.e - mapA.get(k).e) >= 5).map(([k, x]) => ({ s: x.s, a: mapA.get(k).e, b: x.e }));
+  return { cambios, nuevas, fuera, movidas, igual: !cambios.length && !nuevas.length && !fuera.length && !movidas.length };
+}
+function flecha(a, b){ const d = b - a; return '<b style="color:var(--wk-' + (d > 0 ? 'green' : 'red') + ');">' + (d > 0 ? '▲ +' : '▼ ') + d + '</b>'; }
+function llenarVersiones(data, versiones){
+  const cont = document.getElementById('p-ver'); if(!cont) return;
+  versiones = arr(versiones);
+  if(!versiones.length){ cont.innerHTML = ''; return; }
+  const act = instantaneaActual(data), ant = versiones[0], c = cambiosVersion(ant, act);
+  const li = t => '<li style="margin:4px 0;">' + t + '</li>';
+  let lista = '';
+  c.cambios.forEach(x => { lista += li('<b>' + esc(x.nombre) + ':</b> ' + (x.k === 'num' ? x.a + ' → ' + x.b + ' ' + flecha(x.a, x.b) : esc(x.a) + ' → ' + esc(x.b))); });
+  c.nuevas.forEach(x => { lista += li('🟢 <b>Nueva solución:</b> ' + esc(x.s) + (x.e != null ? ' (' + x.e + '%)' : '')); });
+  c.fuera.forEach(x => { lista += li('⚪ <b>Ya no aparece:</b> ' + esc(x.s) + (x.e != null ? ' (antes ' + x.e + '%)' : '')); });
+  c.movidas.forEach(x => { lista += li('<b>' + esc(x.s) + ':</b> ' + x.a + '% → ' + x.b + '% ' + flecha(x.a, x.b)); });
+  const dias = diasDesde(ant.en);
+  const cuerpoCambios = c.igual ? '<p style="margin:0;font-size:13px;">Sin cambios relevantes: encaje, madurez y soluciones se mantienen.</p>' : '<ul style="margin:0;padding-left:20px;font-size:13px;line-height:1.5;">' + lista + '</ul>';
+  const hist = '<details style="margin-top:12px;"><summary style="cursor:pointer;font-size:12.5px;font-weight:600;">Ver versiones anteriores (' + versiones.length + ')</summary><div style="margin-top:8px;">' +
+    versiones.map(v => '<div style="font-size:12.5px;padding:6px 0;border-top:1px solid var(--wk-line,#e5e7eb);"><b>' + esc(fechaCorta(v.en)) + '</b> · ' + esc(quien(v.por)) + ' · Encaje ' + (v.encaje == null ? '—' : v.encaje) + ' · Madurez ' + (v.madurez == null ? '—' : v.madurez) +
+      (arr(v.soluciones).length ? '<div style="color:var(--wk-grey,#6b7280);margin-top:2px;">' + arr(v.soluciones).slice(0, 6).map(x => esc(x.s) + (x.e != null ? ' ' + x.e + '%' : '')).join(' · ') + '</div>' : '') + '</div>').join('') + '</div></details>';
+  cont.innerHTML = WK.card({ ico:'🕘', titulo:'Qué cambió desde la versión anterior', sub:'Comparado con la del ' + fechaCorta(ant.en) + (dias != null ? ' (hace ' + dias + (dias === 1 ? ' día' : ' días') + ')' : '') + ' · ' + quien(ant.por), body: cuerpoCambios + hist });
+}
+
 async function guardarInv(company, data){
   try{
     const r = await fetch('/api/prospecto-historial', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ empresa: company, data }) });
-    if(r.ok) cargarHistorial();
+    if(r.ok){
+      cargarHistorial();
+      try{ const d = await r.json(); if(lastData === data) llenarVersiones(data, d.versiones); }catch(e){ /* sin versiones que mostrar */ }
+    }
   }catch(e){ /* guardar es opcional: si falla, el tablero ya se muestra */ }
 }
 
@@ -646,6 +691,7 @@ async function abrirInv(id){
     const inp = document.getElementById('companyInput'); inp.value = reg.empresa; document.getElementById('goBtn').disabled = false;
     resultBody.innerHTML = renderDashboard(reg.data);
     llenarBx(reg.data, reg.empresa);
+    llenarVersiones(reg.data, reg.versiones);
     document.getElementById('fechaBadge').innerHTML = '<span style="display:inline-block;margin-top:8px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);border-radius:20px;padding:5px 14px;font-size:12px;font-weight:600;">' + esc(reg.empresa) + ' · consultada el ' + esc(fechaCorta(reg.en)) + ' por ' + esc(quien(reg.por)) + '</span>';
     resultSection.scrollIntoView({ behavior:'smooth', block:'start' });
   }catch(e){

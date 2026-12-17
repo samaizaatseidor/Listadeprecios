@@ -1383,6 +1383,19 @@ Sé profesional, claro, y evita sonar defensivo o culpar al cliente.`;
         return util.length ? util : t;
       };
       const mismaEmp = (a, b) => { const A = [...new Set(a)].sort().join(' '), B = [...new Set(b)].sort().join(' '); return A !== '' && A === B; };
+      // Versiones: al actualizar una empresa se conserva una instantánea compacta de la versión anterior (máx. MAXV) para ver qué cambió.
+      const MAXV = 6;
+      const instantanea = rec => {
+        const d = (rec && rec.data) || {};
+        const solEnc = p => { const ds = p && p.desglose && typeof p.desglose === 'object' ? p.desglose : null; if (ds) { const mx = [40, 30, 30], v = [ds.necesidad, ds.perfil, ds.momento]; if (v.every(x => x != null && x !== '' && !isNaN(Number(x)))) return Math.round(v.reduce((q, x, i) => q + Math.max(0, Math.min(mx[i], Number(x))), 0)); } const n = Number(p && p.encaje); return Number.isFinite(n) ? Math.max(0, Math.min(100, Math.round(n))) : null; };
+        const t = (v, n) => { v = v == null ? '' : String(v).trim(); return v && v !== 'null' ? v.slice(0, n) : null; };
+        return {
+          id: rec.id, en: rec.en, por: rec.por, encaje: rec.encaje == null ? null : rec.encaje, madurez: rec.madurez == null ? null : rec.madurez,
+          nivel: t((d.madurezTI || {}).nivel, 30), erp: t((d.madurezTI || {}).erpActual, 80), ingresos: t((d.empresa || {}).ingresos, 80),
+          soluciones: (Array.isArray(d.portafolioSap) ? d.portafolioSap : []).slice(0, 12).map(p => ({ s: t(p && p.solucion, 80), e: solEnc(p) })).filter(x => x.s),
+          senales: Array.isArray(d.senales) ? d.senales.length : 0, contactos: Array.isArray(d.contactos) ? d.contactos.length : 0
+        };
+      };
       if (request.method === 'GET') {
         if (id) {
           if (!idOk(id)) return j({ ok: false, error: 'Id no válido.' }, 400);
@@ -1420,14 +1433,22 @@ Sé profesional, claro, y evita sonar defensivo o culpar al cliente.`;
         let indice = await leerIndice();
         const tkNuevo = tokensEmp(nombre);
         const esMisma = x => x.clave === clave || mismaEmp(tokensEmp(x.empresa), tkNuevo); // una sola entrada por empresa, aunque cambie la razón social
-        const previos = indice.filter(esMisma);
+        const previos = indice.filter(esMisma).sort((a, b) => String(b.en).localeCompare(String(a.en)));
         indice = indice.filter(x => !esMisma(x));
+        // Versión anterior = la más reciente de las previas; arrastra su propio historial de versiones.
+        let versiones = [];
+        if (previos.length) {
+          let recPrev = null; try { const rr = await env.PM_KV.get(KR(previos[0].id)); recPrev = rr ? JSON.parse(rr) : null; } catch (e) { recPrev = null; }
+          const base = recPrev && recPrev.data ? recPrev : { ...previos[0], data: {} };
+          versiones = [instantanea(base)].concat(Array.isArray(recPrev && recPrev.versiones) ? recPrev.versiones : []).slice(0, MAXV);
+        }
         for (const pv of previos) await env.PM_KV.delete(KR(pv.id));
         const num = v => { const n = Number(v); return Number.isFinite(n) ? Math.max(0, Math.min(100, Math.round(n))) : null; };
         const emp = data.empresa || {};
         const nuevoId = crypto.randomUUID();
         const meta = { id: nuevoId, clave, empresa: nombre, industria: String(emp.industria || '').slice(0, 80) || null, encaje: (() => { const ds = Array.isArray((data.encaje || {}).desglose) ? data.encaje.desglose : []; const mx = [20, 10, 25, 15, 20, 10]; return ds.length === mx.length ? num(ds.reduce((q, x, i) => q + Math.max(0, Math.min(mx[i], Number(x.puntos) || 0)), 0)) : num((data.encaje || {}).valor); })(), madurez: (() => { const ds = Array.isArray((data.madurezTI || {}).desglose) ? data.madurezTI.desglose : []; const mx = [30, 20, 20, 20, 10]; return ds.length === mx.length ? num(ds.reduce((q, x, i) => q + Math.max(0, Math.min(mx[i], Number(x.puntos) || 0)), 0)) : num((data.madurezTI || {}).valor); })(), por: email || 'desconocido', en: new Date().toISOString() };
-        await env.PM_KV.put(KR(nuevoId), JSON.stringify({ ...meta, data }));
+        meta.nv = versiones.length;
+        await env.PM_KV.put(KR(nuevoId), JSON.stringify({ ...meta, versiones, data }));
         indice.push(meta);
         // Límite por persona: si quien guarda ya tiene MAX, se reemplaza la más antigua DE ÉL; lo de los demás no se toca.
         const propias = indice.filter(x => x.por === meta.por);
@@ -1436,7 +1457,7 @@ Sé profesional, claro, y evita sonar defensivo o culpar al cliente.`;
           await env.PM_KV.delete(KR(viejo.id));
         }
         await env.PM_KV.put(KI, JSON.stringify(indice));
-        return j({ ok: true, id: nuevoId, total: indice.filter(x => x.por === meta.por).length, max: MAX });
+        return j({ ok: true, id: nuevoId, total: indice.filter(x => x.por === meta.por).length, max: MAX, versiones });
       }
       if (request.method === 'DELETE') {
         if (!esAdmin(email, cfgRoles)) return j({ ok: false, error: 'Solo un Administrador puede borrar investigaciones.' }, 403);
