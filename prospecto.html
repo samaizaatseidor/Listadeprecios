@@ -196,7 +196,7 @@
   </section>
 
   <section class="wk-card" id="histCard">
-    <div class="wk-card-head"><div><h3>🗂️ Investigaciones recientes</h3><p>Reabre una investigación sin volver a consultar a Delfos. Se guardan las últimas <span id="histMax">50</span>, una por empresa.</p></div><span class="wk-count" id="histCount">0</span></div>
+    <div class="wk-card-head"><div><h3>🗂️ Investigaciones recientes</h3><p>Reabre una investigación sin volver a consultar a Delfos. Todos ven todas; cada persona conserva sus últimas <span id="histMax">50</span>, una por empresa. Al llegar al límite se reemplaza la más antigua de quien investiga.</p></div><span class="wk-count" id="histCount">0</span></div>
     <div id="histBody"><div class="p-loading" style="padding:14px;"><span class="spinner"></span>Cargando…</div></div>
   </section>
 
@@ -220,7 +220,7 @@ Para cada dato importante (RFC, nombres de directivos, cifras, nombramientos rec
 Qué necesito saber:
 - Identidad: nombre comercial, razón social, RFC (nunca inventes un RFC; idealmente confirmado contra el SAT), industria, sede, tamaño aproximado, tipo de empresa.
 - Personas clave para una venta B2B: dirección general, TI, finanzas, operaciones, compras (nombre, cargo, área y fuente; LinkedIn es la más confiable aquí; si no encuentras nombres específicos, indica qué roles buscar). Para cada persona incluye su correo electrónico y teléfono SOLO si están publicados en una fuente pública (sitio oficial, LinkedIn, comunicados de prensa, reportes anuales, registros de gobierno). Nunca adivines ni deduzcas correos a partir de patrones, y nunca inventes teléfonos: si no está publicado, usa null. Incluye también el teléfono y correo generales de la empresa si son públicos.
-- Qué soluciones SAP (S/4HANA, SuccessFactors, BTP, Analytics Cloud, etc.) encajarían mejor dado su tamaño, industria y posible madurez tecnológica, y cómo posicionarlo en una llamada o correo en frío.
+- Qué soluciones del CATÁLOGO SEIDOR (más abajo) encajan con ESTA empresa, con la evidencia concreta de cada una, y cómo posicionarlas en una llamada o correo en frío.
 - Los 3-5 value drivers más relevantes para esta empresa específica (eficiencia operativa, cumplimiento fiscal, escalabilidad, reducción de costos, etc.).
 - Señales recientes: noticias, expansión, cambios de liderazgo, retos del sector, competidores — con fuente y fecha.
 - El encaje con el portafolio SAP NO es una impresión general: es la suma de esta rúbrica de 100 puntos. Califica cada criterio por separado, con su puntaje (de 0 al máximo indicado) y una razón breve con el dato en que te basas. Si no tienes el dato, da 0 a ese criterio y dilo en la razón; no redondees hacia arriba ni repitas puntajes por costumbre:
@@ -230,7 +230,29 @@ Qué necesito saber:
   4. Industria con casos y soluciones SAP afines (máx. 15).
   5. Señales recientes de compra o cambio: expansión, nuevo liderazgo en TI o finanzas, regulación, adquisiciones (máx. 20).
   6. Contacto accesible: se identificaron decisores con dato público de contacto (máx. 10).
-  Además da una estimación honesta de madurez tecnológica (0-100), explicando en qué te basas.
+- La madurez tecnológica tampoco es una impresión: es la suma de esta rúbrica de 100 puntos (más puntos = más madura). Califica cada criterio por separado con su puntaje, su razón y el dato en que te basas. Si no tienes el dato, da 0 y dilo; no repitas puntajes por costumbre:
+  1. ERP o plataforma core actual (máx. 30): 0 si no hay ERP, operan en Excel o el sistema no tiene soporte; alrededor de 15 si es un ERP local o legado en operación; 30 si es un ERP moderno en la nube (por ejemplo S/4HANA, Oracle Fusion, Dynamics 365).
+  2. Integración y arquitectura (máx. 20): 0 si los sistemas están aislados y se concilia a mano; 20 si hay integraciones, APIs o plataforma de integración y presencia en la nube.
+  3. Equipo y gobierno de TI (máx. 20): 0 si no hay área de TI identificable; 20 si hay dirección de TI, equipo propio, vacantes técnicas y gestión de proyectos de sistemas.
+  4. Procesos clave digitalizados (máx. 20): facturación y cumplimiento fiscal automatizados, comercio electrónico, portales de clientes o proveedores, automatización operativa.
+  5. Datos y analítica (máx. 10): 0 si el reporteo es manual; 10 si hay BI, tableros y analítica de uso diario.
+  Nivel resultante: Básico (0-30), En desarrollo (31-55), Estructurado (56-80), Avanzado (81-100).
+
+CATÁLOGO SEIDOR — SEIDOR atiende principalmente al midmarket mexicano. Solo puedes sugerir soluciones de esta lista y con estos nombres exactos:
+- RISE with SAP (S/4HANA Private Edition): ERP a la medida. Aplica con procesos complejos o muy personalizados, varias sociedades o países, localizaciones o integraciones especiales, o un ECC/ERP legado que migrar.
+- GROW with SAP (S/4HANA Public Edition): ERP en la nube estándar con releases trimestrales. Aplica a empresas en crecimiento con procesos estándar, pocas extensiones y ganas de implementar rápido, o que hoy operan en Excel o con un ERP básico.
+- SAP Business One: ERP para empresas pequeñas o medianas de operación sencilla, o filiales que necesitan un ERP ligero.
+- SAP SuccessFactors: capital humano. Aplica con plantilla grande o creciente, rotación, procesos de RH manuales o dispersos.
+- SAP CX / CRM: aplica cuando ventas, servicio o marketing operan sin un CRM integrado.
+- SAP BTP: integraciones, extensiones, automatización e IA (Joule). Aplica con varios sistemas o procesos que viven fuera del ERP.
+- SAP Analytics Cloud: reporteo, consolidación y planeación financiera. Aplica cuando dependen de Excel o de varias fuentes sin integrar.
+- AMS (Essential, Business 360, Technical Care, Cloud Essential, Cloud Evolution) y Flex Talent: SOLO si la empresa ya opera SAP (RISE, GROW u on-premise). Sin SAP, no los sugieras.
+- Adopción del cambio (Readiness to Change, con el partner Olivia): servicio complementario cuando el proyecto implique un cambio organizacional fuerte.
+Reglas para las soluciones sugeridas:
+  a. Máximo 4. Incluye SOLO las que tengan evidencia propia de ESTA empresa (ERP actual, tamaño, industria, noticias, vacantes, estructura). Si hay evidencia para menos, lista menos; si no hay para ninguna, devuelve una lista vacía. No rellenes con soluciones genéricas.
+  b. No repitas el mismo conjunto para todas las empresas: parte de las señales de esta empresa, no del catálogo.
+  c. Cada solución lleva su "evidencia": el dato concreto de esta empresa y su fuente.
+  d. El encaje de cada solución (0-100) es la suma de 3 criterios: Necesidad (máx. 40: hay un dato concreto que muestra la necesidad), Perfil (máx. 30: tamaño, industria y madurez coherentes con la solución) y Momento (máx. 30: hay una señal reciente que adelanta la decisión). Si no hay dato para un criterio, 0. No uses puntajes redondos por costumbre.
 
 Si no encuentras información confiable sobre algún punto, usa null (o una lista vacía) en vez de inventar datos.`;
 
@@ -244,9 +266,9 @@ Responde ÚNICAMENTE con un objeto JSON válido (sin texto antes ni después, si
     "descripcion": "2-3 frases sobre a qué se dedica"
   },
   "encaje": { "valor": 0, "razon": "resumen del puntaje total (0-100, suma de la rúbrica)", "desglose": [ { "criterio": "Ingresos de la empresa", "puntos": 0, "max": 20, "razon": "dato en que te basas" }, { "criterio": "Tamaño y complejidad operativa", "puntos": 0, "max": 10, "razon": "" }, { "criterio": "ERP actual y probabilidad de migración", "puntos": 0, "max": 25, "razon": "" }, { "criterio": "Industria afín a SAP", "puntos": 0, "max": 15, "razon": "" }, { "criterio": "Señales recientes de compra o cambio", "puntos": 0, "max": 20, "razon": "" }, { "criterio": "Contacto accesible", "puntos": 0, "max": 10, "razon": "" } ] },
-  "madurezTI": { "valor": 0, "razon": "por qué este puntaje (0-100, estimación)", "erpActual": null },
+  "madurezTI": { "valor": 0, "nivel": "Básico | En desarrollo | Estructurado | Avanzado", "razon": "resumen del puntaje total (0-100, suma de la rúbrica)", "erpActual": null, "desglose": [ { "criterio": "ERP o plataforma core actual", "puntos": 0, "max": 30, "razon": "dato en que te basas" }, { "criterio": "Integración y arquitectura", "puntos": 0, "max": 20, "razon": "" }, { "criterio": "Equipo y gobierno de TI", "puntos": 0, "max": 20, "razon": "" }, { "criterio": "Procesos clave digitalizados", "puntos": 0, "max": 20, "razon": "" }, { "criterio": "Datos y analítica", "puntos": 0, "max": 10, "razon": "" } ] },
   "contactos": [ { "nombre": "", "cargo": "", "area": "Dirección | TI | Finanzas | Operaciones | Compras | RH | Otra", "correo": null, "telefono": null, "fuente": "de dónde salen el cargo y los datos de contacto" } ],
-  "portafolioSap": [ { "solucion": "", "encaje": 0, "porque": "", "posicionamiento": "cómo plantearlo en llamada o correo" } ],
+  "portafolioSap": [ { "solucion": "nombre exacto del catálogo SEIDOR", "encaje": 0, "desglose": { "necesidad": 0, "perfil": 0, "momento": 0 }, "evidencia": "dato concreto de esta empresa y su fuente", "porque": "", "posicionamiento": "cómo plantearlo en llamada o correo" } ],
   "valueDrivers": [ { "titulo": "", "detalle": "" } ],
   "senales": [ { "tipo": "Noticia | Expansión | Liderazgo | Reto | Competidor", "titulo": "", "detalle": "", "fecha": null, "fuente": "", "tono": "green | amber | red | blue" } ],
   "apertura": { "llamada": "frase de apertura para llamada en frío (2-3 frases)", "correo": "primer párrafo para correo en frío" },
@@ -301,6 +323,8 @@ function hechoHtml(label, v, link){
 }
 
 const RUBRICA_MAX = [20, 10, 25, 15, 20, 10]; // ingresos, tamaño, ERP, industria, señales, contacto
+const MADUREZ_MAX = [30, 20, 20, 20, 10]; // ERP core, integración, equipo de TI, procesos digitalizados, datos
+const SOL_MAX = [40, 30, 30]; // por solución: necesidad, perfil, momento
 function encajeDesglose(d){
   const ds = arr((d.encaje || {}).desglose);
   if (ds.length !== RUBRICA_MAX.length) return null;
@@ -310,16 +334,38 @@ function encajeTotal(d){
   const ds = encajeDesglose(d);
   return ds ? Math.round(ds.reduce((q, x) => q + x.puntos, 0)) : clamp((d.encaje || {}).valor);
 }
-function desgloseHtml(d){
-  const ds = encajeDesglose(d);
+function desgloseListaHtml(ds){
   if (!ds) return '';
   return '<div class="why" style="margin-top:12px">' + ds.map(x => '<div style="margin:6px 0"><b>' + esc(x.criterio) + ': ' + x.puntos + '/' + x.max + '</b>' + (x.razon ? ' · ' + esc(x.razon) : '') + '</div>').join('') + '</div>';
+}
+function desgloseHtml(d){ return desgloseListaHtml(encajeDesglose(d)); }
+
+/* Madurez: suma de rúbrica (5 criterios). Las investigaciones guardadas antes de la rúbrica conservan su estimación. */
+function madurezDesglose(d){
+  const ds = arr((d.madurezTI || {}).desglose);
+  if (ds.length !== MADUREZ_MAX.length) return null;
+  return ds.map((x, i) => ({ criterio: x.criterio || '', max: MADUREZ_MAX[i], puntos: Math.max(0, Math.min(MADUREZ_MAX[i], Number(x.puntos) || 0)), razon: x.razon || '' }));
+}
+function madurezTotal(d){
+  const ds = madurezDesglose(d);
+  return ds ? Math.round(ds.reduce((q, x) => q + x.puntos, 0)) : clamp((d.madurezTI || {}).valor);
+}
+function madurezNivel(n){ return n == null ? null : (n <= 30 ? 'Básico' : n <= 55 ? 'En desarrollo' : n <= 80 ? 'Estructurado' : 'Avanzado'); }
+
+/* Encaje por solución: suma de necesidad + perfil + momento cuando vienen los tres; si no, el valor que traiga la investigación. */
+function solucionEncaje(p){
+  const ds = (p && p.desglose && typeof p.desglose === 'object') ? p.desglose : null;
+  if (ds) {
+    const partes = [ds.necesidad, ds.perfil, ds.momento];
+    if (partes.every(x => x != null && x !== '' && !isNaN(Number(x)))) return Math.round(partes.reduce((q, x, i) => q + Math.max(0, Math.min(SOL_MAX[i], Number(x))), 0));
+  }
+  return clamp((p || {}).encaje);
 }
 
 function renderDashboard(d){
   const e = d.empresa || {};
   const nombre = val(e.nombreComercial) || lastCompany;
-  const enc = encajeTotal(d), mad = clamp((d.madurezTI || {}).valor);
+  const enc = encajeTotal(d), mad = madurezTotal(d);
   const contactos = arr(d.contactos), portafolio = arr(d.portafolioSap), drivers = arr(d.valueDrivers), senales = arr(d.senales), fuentes = arr(d.fuentes), pend = arr(d.datosPorConfirmar);
   const ap = d.apertura || {};
   const sitio = val(e.sitioWeb); const sitioUrl = sitio && !/^https?:\/\//i.test(sitio) ? 'https://' + sitio : sitio;
@@ -344,14 +390,15 @@ function renderDashboard(d){
 
   const gauges = '<div class="p-gauges">' +
     WK.card({ ico:'🎯', titulo:'Encaje con portafolio SAP', sub:encajeDesglose(d) ? 'Suma de rúbrica de 100 puntos' : 'Estimación de Delfos', body: WK.gauge({ valor: enc || 0, max:100, tono: tonoPct(enc), texto: enc == null ? '—' : enc + '', label:'de 100' }) + '<div class="why">' + esc(val((d.encaje || {}).razon) || 'Sin explicación.') + '</div>' + desgloseHtml(d) }) +
-    WK.card({ ico:'🧠', titulo:'Madurez tecnológica', sub:'Estimación de Delfos' + (val((d.madurezTI || {}).erpActual) ? ' · ERP: ' + d.madurezTI.erpActual : ''), body: WK.gauge({ valor: mad || 0, max:100, tono: tonoPct(mad), texto: mad == null ? '—' : mad + '', label:'de 100' }) + '<div class="why">' + esc(val((d.madurezTI || {}).razon) || 'Sin explicación.') + '</div>' }) +
+    WK.card({ ico:'🧠', titulo:'Madurez tecnológica', sub:(madurezDesglose(d) ? 'Suma de rúbrica de 100 puntos' + (madurezNivel(mad) ? ' · ' + madurezNivel(mad) : '') : 'Estimación de Delfos') + (val((d.madurezTI || {}).erpActual) ? ' · ERP: ' + d.madurezTI.erpActual : ''), body: WK.gauge({ valor: mad || 0, max:100, tono: tonoPct(mad), texto: mad == null ? '—' : mad + '', label:'de 100' }) + '<div class="why">' + esc(val((d.madurezTI || {}).razon) || 'Sin explicación.') + '</div>' + desgloseListaHtml(madurezDesglose(d)) }) +
   '</div>';
 
-  const rankItems = portafolio.map(p => ({ label: p.solucion || '—', value: clamp(p.encaje) || 0, tono: tonoPct(clamp(p.encaje)) }));
+  const portOrd = portafolio.slice().sort((a, b) => (solucionEncaje(b) || 0) - (solucionEncaje(a) || 0));
+  const rankItems = portOrd.map(p => ({ label: p.solucion || '—', value: solucionEncaje(p) || 0, tono: tonoPct(solucionEncaje(p)) }));
   const tablaPort = WK.table([
     { k:'solucion', label:'Solución', tipo:'strong' }, { k:'encaje', label:'Encaje', tipo:'html' },
-    { k:'porque', label:'Por qué', tipo:'note' }, { k:'pos', label:'Cómo posicionarlo', tipo:'note' }
-  ], portafolio.map(p => ({ solucion:p.solucion, encaje: WK.badge((clamp(p.encaje) == null ? '—' : clamp(p.encaje) + '%'), tonoPct(clamp(p.encaje))), porque:p.porque, pos:p.posicionamiento })), { sinOrden:true, vacio:'Delfos no identificó soluciones con suficiente sustento.' });
+    { k:'evidencia', label:'Evidencia', tipo:'note' }, { k:'porque', label:'Por qué', tipo:'note' }, { k:'pos', label:'Cómo posicionarlo', tipo:'note' }
+  ], portOrd.map(p => ({ solucion:p.solucion, encaje: WK.badge((solucionEncaje(p) == null ? '—' : solucionEncaje(p) + '%'), tonoPct(solucionEncaje(p))), evidencia:p.evidencia || '—', porque:p.porque, pos:p.posicionamiento })), { sinOrden:true, vacio:'Delfos no identificó soluciones con suficiente sustento.' });
   const encajeSec = WK.band('p-encaje', 'Encaje con el portafolio SAP', 'Qué ofrecer y cómo plantearlo') +
     '<div class="wk-grid2">' + WK.card({ ico:'📊', titulo:'Ranking de encaje', body: WK.ranked(rankItems, { max:100, fmt: n => n + '%' }) }) +
     WK.card({ ico:'💡', titulo:'Value drivers para enganchar', body: drivers.length ? '<div class="p-vd">' + drivers.map(v => '<div><b>' + esc(v.titulo) + '</b><p>' + esc(v.detalle) + '</p></div>').join('') + '</div>' : WK.empty('Sin value drivers.') }) + '</div>' +
@@ -482,9 +529,13 @@ async function cargarHistorial(){
     const d = await r.json();
     if(!r.ok || !d.ok) throw new Error(d.error || 'sin acceso');
     histAdmin = !!d.esAdmin;
-    document.getElementById('histMax').textContent = d.max || 50;
-    document.getElementById('histCount').textContent = d.items.length + ' / ' + (d.max || 50);
-    body.innerHTML = d.items.length ? '<div class="p-hist">' + d.items.map(it =>
+    const max = d.max || 50;
+    const yo = String(d.yo || '').toLowerCase();
+    const propios = d.items.filter(it => String(it.por || '').toLowerCase() === yo); // la más reciente primero
+    document.getElementById('histMax').textContent = max;
+    document.getElementById('histCount').textContent = 'Tuyas ' + propios.length + ' / ' + max;
+    const aviso = propios.length >= max ? '<div class="p-hint" style="margin-bottom:10px;">Llegaste a tu límite de ' + max + ' investigaciones. La próxima reemplazará tu más antigua (' + esc(propios[propios.length - 1].empresa) + ').</div>' : '';
+    body.innerHTML = d.items.length ? aviso + '<div class="p-hist">' + d.items.map(it =>
       '<div class="p-hist-row"><div><b>' + esc(it.empresa) + '</b><br><small>' + esc(it.industria || '') + '</small></div>' +
       '<div>' + (it.encaje == null ? '' : WK.badge('Encaje ' + it.encaje, tonoPct(it.encaje))) + '</div>' +
       '<div><small>' + esc(fechaCorta(it.en)) + '<br>por ' + esc(quien(it.por)) + '</small></div>' +

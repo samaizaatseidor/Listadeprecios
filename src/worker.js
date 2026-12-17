@@ -1365,7 +1365,7 @@ Sé profesional, claro, y evita sonar defensivo o culpar al cliente.`;
       return new Response(stream.readable, { headers: { 'Content-Type': 'application/x-ndjson' } });
     }
 
-    // Investigación de Prospecto: historial compartido (máx. 50, una entrada por empresa; solo un admin borra)
+    // Investigación de Prospecto: historial compartido (todos ven todo; máx. 50 POR PERSONA, una entrada por empresa; solo un admin borra)
     if (url.pathname === '/api/prospecto-historial') {
       const JH = { 'Content-Type': 'application/json' };
       const KI = 'prospecto_indice', KR = id => 'prospecto_inv_' + id, MAX = 50;
@@ -1383,7 +1383,7 @@ Sé profesional, claro, y evita sonar defensivo o culpar al cliente.`;
           return j({ ok: true, registro: JSON.parse(r) });
         }
         const indice = await leerIndice();
-        return j({ ok: true, max: MAX, esAdmin: esAdmin(email, cfgRoles), items: indice.slice().reverse() });
+        return j({ ok: true, max: MAX, yo: email, esAdmin: esAdmin(email, cfgRoles), items: indice.slice().reverse() });
       }
       if (request.method === 'POST') {
         let body; try { body = await request.json(); } catch (e) { return j({ ok: false, error: 'JSON inválido' }, 400); }
@@ -1400,12 +1400,17 @@ Sé profesional, claro, y evita sonar defensivo o culpar al cliente.`;
         const num = v => { const n = Number(v); return Number.isFinite(n) ? Math.max(0, Math.min(100, Math.round(n))) : null; };
         const emp = data.empresa || {};
         const nuevoId = crypto.randomUUID();
-        const meta = { id: nuevoId, clave, empresa: nombre, industria: String(emp.industria || '').slice(0, 80) || null, encaje: (() => { const ds = Array.isArray((data.encaje || {}).desglose) ? data.encaje.desglose : []; const mx = [20, 10, 25, 15, 20, 10]; return ds.length === mx.length ? num(ds.reduce((q, x, i) => q + Math.max(0, Math.min(mx[i], Number(x.puntos) || 0)), 0)) : num((data.encaje || {}).valor); })(), madurez: num((data.madurezTI || {}).valor), por: email || 'desconocido', en: new Date().toISOString() };
+        const meta = { id: nuevoId, clave, empresa: nombre, industria: String(emp.industria || '').slice(0, 80) || null, encaje: (() => { const ds = Array.isArray((data.encaje || {}).desglose) ? data.encaje.desglose : []; const mx = [20, 10, 25, 15, 20, 10]; return ds.length === mx.length ? num(ds.reduce((q, x, i) => q + Math.max(0, Math.min(mx[i], Number(x.puntos) || 0)), 0)) : num((data.encaje || {}).valor); })(), madurez: (() => { const ds = Array.isArray((data.madurezTI || {}).desglose) ? data.madurezTI.desglose : []; const mx = [30, 20, 20, 20, 10]; return ds.length === mx.length ? num(ds.reduce((q, x, i) => q + Math.max(0, Math.min(mx[i], Number(x.puntos) || 0)), 0)) : num((data.madurezTI || {}).valor); })(), por: email || 'desconocido', en: new Date().toISOString() };
         await env.PM_KV.put(KR(nuevoId), JSON.stringify({ ...meta, data }));
         indice.push(meta);
-        while (indice.length > MAX) { const viejo = indice.shift(); await env.PM_KV.delete(KR(viejo.id)); }
+        // Límite por persona: si quien guarda ya tiene MAX, se reemplaza la más antigua DE ÉL; lo de los demás no se toca.
+        const propias = indice.filter(x => x.por === meta.por);
+        for (const viejo of propias.slice(0, Math.max(0, propias.length - MAX))) {
+          indice = indice.filter(x => x.id !== viejo.id);
+          await env.PM_KV.delete(KR(viejo.id));
+        }
         await env.PM_KV.put(KI, JSON.stringify(indice));
-        return j({ ok: true, id: nuevoId, total: indice.length, max: MAX });
+        return j({ ok: true, id: nuevoId, total: indice.filter(x => x.por === meta.por).length, max: MAX });
       }
       if (request.method === 'DELETE') {
         if (!esAdmin(email, cfgRoles)) return j({ ok: false, error: 'Solo un Administrador puede borrar investigaciones.' }, 403);
