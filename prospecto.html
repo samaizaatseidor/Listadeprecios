@@ -316,6 +316,18 @@
   .pf-nav button.on{background:rgba(30,91,184,.10); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px);} .pf-nav button:hover{background:rgba(255,255,255,.6);}
   .pf-acts button,.pf-ib{background:rgba(255,255,255,.7); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px);}
   @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){ body .n-card,body .n-sol,body .n-person,body .n-tl-i,.pf-side{background:rgba(255,255,255,.95)!important;} }
+
+  /* ===== Tarjetas de personas ===== */
+  .n-people{grid-template-columns:repeat(auto-fill,minmax(290px,1fr))!important; align-items:stretch;}
+  .n-person.pc{flex-direction:column; gap:12px; padding:18px 20px!important;}
+  .pc-top{display:flex; gap:14px; align-items:center;} .pc-top .n-pav{width:52px; height:52px; border-radius:16px;}
+  .pc-id{min-width:0;} .pc-id b{display:block; font-size:15.5px; line-height:1.25; color:#0E1E3F; font-weight:800; letter-spacing:-.2px;} .pc-id span{display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; margin-top:3px; font-size:12.5px; line-height:1.35; color:#5E6B82;}
+  .pc-chips{display:flex; flex-wrap:wrap; gap:6px; margin:0;} .pc-chips i{margin:0!important; display:inline-flex; align-items:center; line-height:1.4;}
+  .pc-chips .n-area{font:700 10.5px Poppins,sans-serif; letter-spacing:.3px; padding:3px 10px;} .pc-chips .n-rol{padding:3px 10px; margin:0;}
+  .pc-links{display:grid; gap:7px; padding-top:12px; border-top:1px solid rgba(14,30,63,.08);}
+  .pc-l{display:grid; grid-template-columns:20px 1fr; gap:9px; align-items:center; font-size:12.5px; color:#16223A; word-break:break-all;} .pc-l i{color:#7B889C; display:flex;} .pc-l svg{width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round;} .pc-l a{color:#1E5BB8!important; text-decoration:none!important; font-weight:600;} .pc-l a:hover{text-decoration:underline!important;}
+  .pc-nd{font-size:12px; color:#9AA7BB; font-style:normal;}
+  .pc-foot{display:flex; gap:8px; align-items:flex-start; margin-top:auto;} .pc-foot i{flex:none; width:8px; height:8px; border-radius:50%; margin-top:4px;} .pc-foot small{font-size:11px; line-height:1.4; color:#7B889C; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;}
 </style>
 </head>
 <body>
@@ -809,11 +821,22 @@ function renderDashboard(d){
     (driversHtml ? '<h3 class="n-h3">💡 Value drivers para enganchar</h3>' + driversHtml : '');
 
   /* Personas como tarjetas */
+  const PCI = {
+    mail:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>',
+    tel:'<svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>',
+    li:'<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 11v5M8 8v.01M12 16v-5M12 13a2.5 2.5 0 0 1 5 0v3"/></svg>'
+  };
   const gente = contactos.length ? '<div class="n-people">' + contactos.map(c => {
     const col = COLOR_AREA[c.area] || COLOR_AREA['Otra'];
-    return '<article class="n-person n-in"><div class="n-pav" style="background:' + col + '26;color:' + col + ';border-color:' + col + '66;">' + esc(iniciales(c.nombre)) + '</div><div class="n-pinfo"><b>' + esc(c.nombre || '—') + '</b><span>' + esc(c.cargo || '') + '</span>' +
-      (val(c.area) ? '<i class="n-area" style="color:' + col + ';border-color:' + col + '55;">' + esc(c.area) + '</i>' : '') + (val(c.rolCompra) ? '<i class="n-rol">' + esc(c.rolCompra) + '</i>' : '') +
-      ((val(c.correo) || val(c.telefono)) ? '<div class="n-clinks">' + (val(c.correo) ? correoHtml(c.correo) : '') + (val(c.telefono) ? telHtml(c.telefono) : '') + '</div>' : '') + (/^https?:\/\//i.test(val(c.linkedin) || '') ? '<a class="n-in-link" href="' + esc(c.linkedin) + '" target="_blank" rel="noopener">Ver en LinkedIn ↗</a>' : '') + (val(c.fuente) ? '<small>Fuente: ' + esc(c.fuente) + (val(c.confianza) ? ' · confianza ' + esc(c.confianza) : '') + '</small>' : '') + '</div></article>';
+    const cf = String(c.confianza || '').toLowerCase(), dot = cf === 'alta' ? TONO_VAR.green : (cf === 'media' ? TONO_VAR.amber : (cf === 'baja' ? TONO_VAR.red : '#B7C1D1'));
+    const li = /^https?:\/\//i.test(val(c.linkedin) || '') ? c.linkedin : null;
+    const linea = (ic, html) => '<div class="pc-l"><i>' + PCI[ic] + '</i><span>' + html + '</span></div>';
+    const enlaces = (val(c.correo) ? linea('mail', correoHtml(c.correo)) : '') + (val(c.telefono) ? linea('tel', telHtml(c.telefono)) : '') + (li ? linea('li', '<a href="' + esc(li) + '" target="_blank" rel="noopener">Perfil de LinkedIn ↗</a>') : '');
+    return '<article class="n-person pc n-in"><div class="pc-top"><div class="n-pav" style="background:' + col + '26;color:' + col + ';border-color:' + col + '66;">' + esc(iniciales(c.nombre)) + '</div>' +
+      '<div class="pc-id"><b>' + esc(c.nombre || '—') + '</b><span>' + esc(c.cargo || '') + '</span></div></div>' +
+      '<div class="pc-chips">' + (val(c.area) ? '<i class="n-area" style="color:' + col + ';border-color:' + col + '55;background:' + col + '14;">' + esc(c.area) + '</i>' : '') + (val(c.rolCompra) ? '<i class="n-rol">' + esc(c.rolCompra) + '</i>' : '') + '</div>' +
+      '<div class="pc-links">' + (enlaces || '<em class="pc-nd">Sin dato de contacto público</em>') + '</div>' +
+      ((val(c.fuente) || val(c.confianza)) ? '<div class="pc-foot"><i style="background:' + dot + ';"></i><small>' + esc(val(c.fuente) || 'Sin fuente') + (val(c.confianza) ? ' · confianza ' + esc(c.confianza) : '') + '</small></div>' : '') + '</article>';
   }).join('') + '</div>' : WK.empty('No se encontraron nombres específicos; busca estos roles en LinkedIn.');
   const contSec = WK.band('p-contactos', 'Personas clave', 'A quién buscar') + gente;
 
