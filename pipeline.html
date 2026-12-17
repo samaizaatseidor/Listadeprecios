@@ -257,6 +257,8 @@
   .fi-medd>div{position:relative;} .fi-medd i{display:block; height:6px; border-radius:6px; background:#E6EDF6; position:relative; overflow:hidden;} .fi-medd i{background:linear-gradient(90deg,var(--c) var(--w,0),#E6EDF6 0);}
   .fi-medd .r1{--c:#D2504F} .fi-medd .r2{--c:#E0A93A} .fi-medd .r3{--c:#2E9E5B} .fi-medd .r0{--c:#C9D3E2}
   .fi-medd p{margin:6px 0 0; font-size:12px; color:var(--grey);}
+  .fi-medd .mp-alerta{color:#8A6414; background:#FBF1DE; border-radius:6px; padding:4px 7px;} .fi-medd .mp-ok{color:#4A5B78; font-size:11px;}
+  .mp-resumen{background:#FBF1DE; color:#8A6414; border-radius:10px; padding:10px 14px; font-size:12.5px; font-weight:600; margin-bottom:12px;}
   @media(max-width:700px){ .sh-grid{grid-template-columns:1fr;} .sheet.modern{border-radius:20px 20px 0 0;} }
   .dm-folder{display:flex; align-items:center; gap:14px; padding:14px 16px; border-radius:16px; text-decoration:none; color:var(--ink); background:linear-gradient(135deg,#EEF5FF,#F8FBFF); border:1px solid #CFE0F5; transition:transform .15s, box-shadow .15s, border-color .15s;}
   .dm-folder:hover{transform:translateY(-2px); box-shadow:0 10px 24px rgba(30,60,110,.16); border-color:var(--blue);}
@@ -498,7 +500,7 @@ function render(){
         <div class="foot">
           <span>
             ${avatarHtml(p.asignadoA)}${p.risk ? `<span class="risktag ${p.risk.toLowerCase()}">Riesgo ${esc(p.risk)}</span>` : ''}
-            ${typeof p.meddpiccScore === 'number' ? `<span class="scoretag ${p.meddpiccScore>=71?'alto':(p.meddpiccScore>=41?'medio':'bajo')}">MEDDPICC ${p.meddpiccScore}%</span>` : ''}
+            ${typeof p.meddpiccScore === 'number' ? `<span class="scoretag ${p.meddpiccScore>=71?'alto':(p.meddpiccScore>=41?'medio':'bajo')}">MEDDPICC ${p.meddpiccScore}%</span>` : ''}${mpSobre(p.meddpicc || (p.ficha&&p.ficha.meddpicc)).length ? `<span class="scoretag medio" title="Criterios calificados por encima de DELFOS">⚠ ${mpSobre(p.meddpicc || (p.ficha&&p.ficha.meddpicc)).length} sobre DELFOS</span>` : ''}
           </span>
           <span>
             ${p.ficha ? `<a class="sp-link" href="#" onclick="event.stopPropagation(); viewFicha('${p.id}')">📋 Ficha</a>` : ''}
@@ -722,6 +724,15 @@ async function clearAll(){
   render();
 }
 
+function mpSobre(entries){ return (entries||[]).filter(m=>m && m.delfosNivel!=null && (m.rating||0) > m.delfosNivel); }
+function mpPend(entries){ return (entries||[]).filter(m=>m && m.delfosNivel==null && (m.notas||m.rating)); }
+function mpNota(m){
+  const L = ['Sin info','Débil','Parcial','Fuerte'];
+  if(m.delfosNivel!=null && (m.rating||0) > m.delfosNivel) return `<p class="mp-alerta">⚠ Por encima de DELFOS (${L[m.delfosNivel]}). ${m.justificacion ? 'Justificación: '+esc(m.justificacion) : 'Sin justificación.'}</p>`;
+  if(m.delfosNivel!=null) return `<p class="mp-ok">DELFOS: ${L[m.delfosNivel]}${m.delfosMotivo ? ' — '+esc(m.delfosMotivo) : ''}</p>`;
+  if(m.notas || m.rating) return `<p class="mp-alerta">Pendiente de evaluar con DELFOS</p>`;
+  return '';
+}
 function viewFicha(id){
   const p = projects.find(x=>x.id===id);
   if(!p || !p.ficha) return;
@@ -741,7 +752,9 @@ function viewFicha(id){
     body += `<div class="fi-score ${cls}"><div class="ring" style="--v:${meddpiccScore}"><b>${meddpiccScore}%</b></div><div><b>Score MEDDPICC</b><span>${cls==='alto'?'Oportunidad bien calificada':cls==='medio'?'Calificación parcial: hay brechas por cerrar':'Calificación baja: faltan elementos clave'}</span></div></div>`;
   }
   if(meddpiccEntries && meddpiccEntries.length){
-    body += `<div class="sh-card"><h4>Calificación MEDDPICC <span class="sh-n">${meddpiccEntries.length}</span></h4><div class="fi-medd">${meddpiccEntries.map(m=>`<div class="r${m.rating||0}"><div class="mh"><b>${esc(m.label)}</b><span>${ratingLabel[m.rating]||m.rating}</span></div><i style="--w:${(m.rating||0)/3*100}%"></i>${m.notas?`<p>${esc(m.notas)}</p>`:''}</div>`).join('')}</div></div>`;
+    const nSobre = mpSobre(meddpiccEntries).length, nPend = mpPend(meddpiccEntries).length;
+    if(nSobre || nPend) body += `<div class="mp-resumen">${nSobre ? `⚠ ${nSobre} criterio(s) calificados por encima de la sugerencia de DELFOS. ` : ''}${nPend ? `${nPend} sin evaluar con DELFOS.` : ''}</div>`;
+    body += `<div class="sh-card"><h4>Calificación MEDDPICC <span class="sh-n">${meddpiccEntries.length}</span></h4><div class="fi-medd">${meddpiccEntries.map(m=>`<div class="r${m.rating||0}"><div class="mh"><b>${esc(m.label)}</b><span>${ratingLabel[m.rating]||m.rating}</span></div><i style="--w:${(m.rating||0)/3*100}%"></i>${m.notas?`<p>${esc(m.notas)}</p>`:''}${mpNota(m)}</div>`).join('')}</div></div>`;
   }
   if(f.datosGenerales) body += card('Datos generales', Object.entries(f.datosGenerales));
   if(f.upgrade) body += card('Upgrade', Object.entries(f.upgrade));
