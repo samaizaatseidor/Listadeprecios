@@ -123,6 +123,16 @@
   .p-hist-row b{color:var(--wk-navy2); font-weight:600;} .p-hist-row small{color:var(--wk-greyl); font-size:11.5px;}
   .p-mini{border:1px solid var(--wk-line); background:rgba(255,255,255,.06); color:var(--wk-ink); border-radius:8px; padding:6px 12px; font:600 12px Poppins,sans-serif; cursor:pointer;}
   .p-mini:hover{border-color:var(--wk-cyan); color:var(--wk-cyan);} .p-mini.del{color:#FFB3C0;} .p-mini.del:hover{border-color:#FF5C7A;}
+  .p-leyenda{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:8px;}
+  .p-leg{display:inline-flex; align-items:center; gap:7px; border:1px solid var(--wk-line); background:rgba(255,255,255,.06); color:var(--wk-ink); border-radius:999px; padding:5px 12px; font:600 12px Poppins,sans-serif; cursor:pointer; opacity:.45;}
+  .p-leg.on{opacity:1;} .p-leg i{width:10px; height:10px; border-radius:50%; display:inline-block;} .p-leg small{opacity:.7;}
+  .p-nodo:hover circle:first-child, .p-nodo:focus circle:first-child{stroke-width:5;} .p-nodo:focus{outline:none;}
+  .p-red-det{margin-top:10px; border:1px solid var(--wk-line); border-radius:12px; padding:12px 14px; font-size:13px; line-height:1.5; background:rgba(255,255,255,.04); color:var(--wk-grey);}
+  .p-red-det p{margin:4px 0; color:var(--wk-ink);} .p-red-det small{color:var(--wk-greyl);}
+  .p-bar{position:sticky; bottom:12px; z-index:25; display:flex; gap:8px; flex-wrap:wrap; justify-content:center; padding:10px; margin:6px auto 24px; width:fit-content; max-width:100%; border:1px solid var(--wk-line); border-radius:999px; background:rgba(255,255,255,.92); backdrop-filter:blur(8px); box-shadow:0 8px 24px rgba(10,18,38,.16);}
+  .p-bar .p-btn{padding:9px 18px; font-size:13px; border-radius:999px;}
+  .p-hist-tog{border:1px solid var(--wk-line); background:rgba(255,255,255,.06); color:var(--wk-ink); border-radius:999px; padding:5px 12px; font:600 12px Poppins,sans-serif; cursor:pointer; margin-left:10px;}
+  #histCard.p-colapsada #histBody{display:none;}
   .p-bx-row{display:flex; gap:14px; flex-wrap:wrap; align-items:center; padding:10px 0; border-top:1px solid var(--wk-line); font-size:13px;} .p-bx-row:first-of-type{border-top:0;}
   .p-bx-row b{color:var(--wk-navy2);} .p-bx-row span{color:var(--wk-grey);}
   @media (max-width:700px){ .p-hist-row{grid-template-columns:1fr auto;} }
@@ -205,7 +215,7 @@
   </section>
 
   <section class="wk-card" id="histCard">
-    <div class="wk-card-head"><div><h3>🗂️ Investigaciones recientes</h3><p>Reabre una investigación sin volver a consultar a Delfos. Todos ven todas; cada persona conserva sus últimas <span id="histMax">50</span>, una por empresa. Al llegar al límite se reemplaza la más antigua de quien investiga.</p></div><span class="wk-count" id="histCount">0</span></div>
+    <div class="wk-card-head"><div><h3>🗂️ Investigaciones recientes</h3><p>Reabre una investigación sin volver a consultar a Delfos. Todos ven todas; cada persona conserva sus últimas <span id="histMax">50</span>, una por empresa. Al llegar al límite se reemplaza la más antigua de quien investiga.</p></div><span class="wk-count" id="histCount">0</span><button class="p-hist-tog" id="histTog" onclick="histToggle()">Ocultar</button></div>
     <div id="histBody"><div class="p-loading" style="padding:14px;"><span class="spinner"></span>Cargando…</div></div>
   </section>
 
@@ -272,6 +282,8 @@ Reglas para las soluciones sugeridas:
   c. Cada solución lleva su "evidencia": el dato concreto de esta empresa y su fuente.
   d. El encaje de cada solución (0-100) es la suma de 3 criterios: Necesidad (máx. 40: hay un dato concreto que muestra la necesidad), Perfil (máx. 30: tamaño, industria y madurez coherentes con la solución) y Momento (máx. 30: hay una señal reciente que adelanta la decisión). Si no hay dato para un criterio, 0. No uses puntajes redondos por costumbre.
 
+RED DE RELACIONES (campo "relaciones"): lista las entidades que se relacionan con esta empresa y que ayudan a entenderla o a abordarla: proveedores tecnológicos (ERP, nube, integrador o consultora actual, software clave), competidores directos, clientes clave, socios o alianzas, accionistas o grupo corporativo, filiales y reguladores relevantes. Reglas: máximo 12; cada relación lleva su "fuente" concreta (nota, sitio, vacante, comunicado); si no hay fuente, NO la incluyas; no inventes proveedores ni vínculos; si no hay evidencia, devuelve una lista vacía. No repitas a las personas de "contactos" ni al ERP de madurezTI (esos ya se dibujan solos). "confianza": alta = fuente oficial o del propio proveedor; media = prensa confiable; baja = indicio indirecto.
+
 Si no encuentras información confiable sobre algún punto, usa null (o una lista vacía) en vez de inventar datos.`;
 
 const FORMATO_JSON = `FORMATO DE RESPUESTA — MUY IMPORTANTE:
@@ -287,6 +299,7 @@ Responde ÚNICAMENTE con un objeto JSON válido (sin texto antes ni después, si
   "madurezTI": { "valor": 0, "nivel": "Básico | En desarrollo | Estructurado | Avanzado", "razon": "resumen del puntaje total (0-100, suma de la rúbrica)", "erpActual": null, "desglose": [ { "criterio": "ERP o plataforma core actual", "puntos": 0, "max": 30, "razon": "dato en que te basas" }, { "criterio": "Integración y arquitectura", "puntos": 0, "max": 20, "razon": "" }, { "criterio": "Equipo y gobierno de TI", "puntos": 0, "max": 20, "razon": "" }, { "criterio": "Procesos clave digitalizados", "puntos": 0, "max": 20, "razon": "" }, { "criterio": "Datos y analítica", "puntos": 0, "max": 10, "razon": "" } ] },
   "contactos": [ { "nombre": "", "cargo": "", "area": "Dirección | TI | Finanzas | Operaciones | Compras | RH | Otra", "correo": null, "telefono": null, "fuente": "de dónde salen el cargo y los datos de contacto" } ],
   "portafolioSap": [ { "solucion": "nombre oficial y vigente de la solución SAP", "origen": "Catálogo SEIDOR | Otra solución SAP", "encaje": 0, "desglose": { "necesidad": 0, "perfil": 0, "momento": 0 }, "evidencia": "dato concreto de esta empresa y su fuente", "porque": "", "posicionamiento": "cómo plantearlo en llamada o correo" } ],
+  "relaciones": [ { "entidad": "nombre de la empresa u organización relacionada", "tipo": "Proveedor tecnológico | Competidor | Cliente clave | Socio | Accionista o grupo | Filial | Regulador | Otro", "detalle": "qué relación tiene con la empresa", "fuente": "dónde se vio", "confianza": "alta | media | baja" } ],
   "valueDrivers": [ { "titulo": "", "detalle": "" } ],
   "senales": [ { "tipo": "Noticia | Expansión | Liderazgo | Reto | Competidor", "titulo": "", "detalle": "", "fecha": null, "fuente": "", "tono": "green | amber | red | blue" } ],
   "apertura": { "llamada": "frase de apertura para llamada en frío (2-3 frases)", "correo": "primer párrafo para correo en frío" },
@@ -390,7 +403,7 @@ function renderDashboard(d){
 
   const chips = WK.chips([
     { id:'p-resumen', label:'Resumen' }, { id:'p-encaje', label:'Encaje SAP', n:portafolio.length },
-    { id:'p-contactos', label:'Contactos', n:contactos.length }, { id:'p-senales', label:'Señales', n:senales.length },
+    { id:'p-contactos', label:'Contactos', n:contactos.length }, { id:'p-red', label:'Relaciones' }, { id:'p-senales', label:'Señales', n:senales.length },
     { id:'p-fuentes', label:'Fuentes', n:fuentes.length }
   ]);
 
@@ -445,9 +458,9 @@ function renderDashboard(d){
   ], fuentes.map(f => { const n = Number(f.nivel); return { nombre:f.nombre, nivel: WK.badge('Nivel ' + (n || '—'), n === 1 ? 'green' : (n === 2 ? 'blue' : 'amber')), url: /^https?:\/\//i.test(f.url || '') ? '<a href="' + esc(f.url) + '" target="_blank" rel="noopener" style="color:var(--wk-cyan);">abrir</a>' : '—' }; }), { sinOrden:true, vacio:'Delfos no listó fuentes.' });
   const fuSec = WK.band('p-fuentes', 'Fuentes consultadas', 'Nivel 1 = máxima confianza') + WK.card({ ico:'🔗', titulo:'Fuentes', count: fuentes.length, body: tablaFu });
 
-  const acciones = '<div class="p-actions wk-nosend"><button class="p-btn sec" onclick="investigar(true)">Volver a investigar</button></div>';
+  const acciones = '<div class="p-bar wk-nosend"><button class="p-btn" onclick="copiarResumen(this)">📋 Copiar resumen</button><button class="p-btn sec" onclick="copiarEnlace(this)">🔗 Copiar enlace</button><button class="p-btn sec" onclick="investigar(true)">Volver a investigar</button></div>';
 
-  return chips + '<div id="p-bx"></div><div id="p-ver"></div>' + hero + gauges + encajeSec + contSec + senSec + fuSec + acciones;
+  return chips + '<div id="p-bx"></div><div id="p-ver"></div>' + hero + gauges + encajeSec + contSec + redHtml(d, nombre) + senSec + fuSec + acciones;
 }
 
 /* Respaldo si Delfos no devolvió JSON */
@@ -554,7 +567,7 @@ async function investigar(forzar){
           if(!gotError && fullText){
             const data = extraerJSON(fullText);
             if(data){
-              lastData = data;
+              lastData = data; lastCompany = company; fijarInv(null); histToggle(true);
               resultBody.innerHTML = renderDashboard(data);
               guardarInv(company, data); llenarBx(data, company);
               document.getElementById('fechaBadge').innerHTML = '<span class="fecha-revision" style="display:inline-block;margin-top:8px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);border-radius:20px;padding:5px 14px;font-size:12px;font-weight:600;">' + esc(company) + ' · ' + new Date().toLocaleDateString('es-MX') + '</span>';
@@ -625,6 +638,75 @@ function filtrarHist(){
   });
 }
 
+/* ---- Red de relaciones: grafo radial en SVG puro, solo con vínculos que traen fuente ---- */
+const REL_TIPOS = {
+  'Proveedor tecnológico': '#33B4DD', 'Competidor': '#FF5C7A', 'Cliente clave': '#2FBF71', 'Socio': '#8B7CFF',
+  'Accionista o grupo': '#F2A93B', 'Filial': '#4C7DFF', 'Regulador': '#8A97AC', 'Contacto': '#1E5BB8', 'Otro': '#8A97AC'
+};
+function relTipo(t){
+  const k = normSol(t);
+  if(/proveedor|tecnolog|erp|nube|software/.test(k)) return 'Proveedor tecnológico';
+  if(/competid/.test(k)) return 'Competidor';
+  if(/cliente/.test(k)) return 'Cliente clave';
+  if(/socio|alianza|partner/.test(k)) return 'Socio';
+  if(/accion|grupo|holding|matriz/.test(k)) return 'Accionista o grupo';
+  if(/filial|subsidiaria/.test(k)) return 'Filial';
+  if(/regulador|autoridad/.test(k)) return 'Regulador';
+  return 'Otro';
+}
+function nodosRed(d){
+  const nodos = [], vistos = new Set();
+  const poner = n => { const k = n.tipo + '|' + normSol(n.nombre); if(!n.nombre || vistos.has(k)) return; vistos.add(k); nodos.push(n); };
+  const erp = val((d.madurezTI || {}).erpActual);
+  if(erp) poner({ nombre: String(erp).slice(0, 80), tipo:'Proveedor tecnológico', detalle:'ERP o plataforma core actual', fuente:'Madurez tecnológica', confianza:'media' });
+  arr(d.relaciones).forEach(r => {
+    if(!r || !val(r.entidad) || !val(r.fuente)) return; // sin fuente no se dibuja
+    poner({ nombre: String(r.entidad).slice(0, 80), tipo: relTipo(r.tipo), detalle: r.detalle || '', fuente: r.fuente, confianza: normSol(r.confianza).startsWith('baj') ? 'baja' : (normSol(r.confianza).startsWith('alt') ? 'alta' : 'media') });
+  });
+  arr(d.contactos).filter(c => val(c.nombre)).slice(0, 8).forEach(c => poner({ nombre: String(c.nombre).slice(0, 60), tipo:'Contacto', detalle: [c.cargo, c.area].filter(Boolean).join(' · '), fuente: c.fuente || '', confianza:'media' }));
+  return nodos;
+}
+function grafoSvg(nombre, nodos, ocultos){
+  const W = 980, H = 520, cx = W / 2, cy = H / 2, rx = 270, ry = 190;
+  const orden = Object.keys(REL_TIPOS), vis = nodos.filter(n => !ocultos.has(n.tipo)).sort((a, b) => orden.indexOf(a.tipo) - orden.indexOf(b.tipo));
+  let svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Red de relaciones de ' + esc(nombre) + '" style="width:100%;height:auto;display:block;">';
+  const pos = vis.map((n, i) => { const a = (-Math.PI / 2) + (2 * Math.PI * i / Math.max(1, vis.length)); return { x: cx + rx * Math.cos(a), y: cy + ry * Math.sin(a), a }; });
+  vis.forEach((n, i) => { svg += '<line x1="' + cx + '" y1="' + cy + '" x2="' + pos[i].x.toFixed(1) + '" y2="' + pos[i].y.toFixed(1) + '" stroke="' + REL_TIPOS[n.tipo] + '" stroke-width="' + (n.confianza === 'alta' ? 2.4 : 1.6) + '" opacity=".75"' + (n.confianza === 'baja' ? ' stroke-dasharray="5 5"' : '') + '/>'; });
+  svg += '<circle cx="' + cx + '" cy="' + cy + '" r="52" fill="url(#gC)"/><defs><linearGradient id="gC" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1E5BB8"/><stop offset="1" stop-color="#33B4DD"/></linearGradient></defs>';
+  svg += '<text x="' + cx + '" y="' + (cy + 5) + '" text-anchor="middle" fill="#fff" font-size="13" font-weight="700" font-family="Poppins,sans-serif">' + esc(nombre.length > 18 ? nombre.slice(0, 17) + '…' : nombre) + '</text>';
+  vis.forEach((n, i) => {
+    const p = pos[i], c = REL_TIPOS[n.tipo], k = nodos.indexOf(n), der = Math.cos(p.a) >= -0.15;
+    const et = n.nombre.length > 22 ? n.nombre.slice(0, 21) + "…" : n.nombre;
+    svg += '<g class="p-nodo" tabindex="0" role="button" aria-label="' + esc(n.tipo + ': ' + n.nombre) + '" style="cursor:pointer;" onclick="nodoSel(' + k + ')" onkeydown="if(event.key===\'Enter\')nodoSel(' + k + ')">' +
+      '<circle cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="15" fill="#fff" stroke="' + c + '" stroke-width="3.5"/>' +
+      '<circle cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="6" fill="' + c + '"/>' +
+      '<text x="' + (p.x + (Math.abs(Math.cos(p.a)) < 0.25 ? 0 : (der ? 22 : -22))).toFixed(1) + '" y="' + (p.y + (Math.abs(Math.cos(p.a)) < 0.25 ? (Math.sin(p.a) < 0 ? -22 : 30) : 4)).toFixed(1) + '" text-anchor="' + (Math.abs(Math.cos(p.a)) < 0.25 ? 'middle' : (der ? 'start' : 'end')) + '" font-size="12" font-weight="600" fill="#16223A" font-family="Poppins,sans-serif">' + esc(et) + '</text></g>';
+  });
+  return svg + '</svg>';
+}
+function redHtml(d, nombre){
+  const nodos = nodosRed(d);
+  window.__red = { d, nombre, nodos, ocultos: new Set() };
+  const hay = nodos.length > 0;
+  const tipos = [...new Set(nodos.map(n => n.tipo))];
+  const leyenda = tipos.map(t => '<button class="p-leg on" data-t="' + esc(t) + '" onclick="redFiltro(this)"><i style="background:' + REL_TIPOS[t] + '"></i>' + esc(t) + ' <small>' + nodos.filter(n => n.tipo === t).length + '</small></button>').join('');
+  const cuerpo = hay ? '<div class="p-leyenda wk-nosend">' + leyenda + '</div><div id="p-red-svg">' + grafoSvg(nombre, nodos, new Set()) + '</div><div id="p-red-det" class="p-red-det">Toca un nodo para ver el detalle y su fuente. Línea punteada = confianza baja.</div>'
+    : WK.empty('Delfos no encontró relaciones con fuente verificable (proveedores, competidores, socios).');
+  return WK.band('p-red', 'Red de relaciones', 'Solo vínculos con fuente') + WK.card({ ico:'🕸️', titulo:'Mapa de relaciones', count: nodos.length, sub:'Proveedores tecnológicos, competidores, socios y personas clave', body: cuerpo });
+}
+function redFiltro(btn){
+  const R = window.__red; if(!R) return;
+  const t = btn.dataset.t; btn.classList.toggle('on');
+  if(R.ocultos.has(t)) R.ocultos.delete(t); else R.ocultos.add(t);
+  document.getElementById('p-red-svg').innerHTML = grafoSvg(R.nombre, R.nodos, R.ocultos);
+}
+function nodoSel(k){
+  const R = window.__red, n = R && R.nodos[k]; if(!n) return;
+  const c = REL_TIPOS[n.tipo], box = document.getElementById('p-red-det');
+  box.innerHTML = '<span class="wk-b" style="background:' + c + '22;color:' + c + ';">' + esc(n.tipo) + '</span> <b>' + esc(n.nombre) + '</b>' +
+    (n.detalle ? '<p>' + esc(n.detalle) + '</p>' : '') + '<small>' + (n.fuente ? 'Fuente: ' + esc(n.fuente) : 'Sin fuente') + ' · confianza ' + esc(n.confianza) + '</small>';
+}
+
 /* ---- Versiones: qué cambió frente a la investigación anterior de la misma empresa ---- */
 function instantaneaActual(d){
   const t = v => { v = val(v); return v == null ? null : String(v).trim().slice(0, 80); };
@@ -667,12 +749,48 @@ function llenarVersiones(data, versiones){
   cont.innerHTML = WK.card({ ico:'🕘', titulo:'Qué cambió desde la versión anterior', sub:'Comparado con la del ' + fechaCorta(ant.en) + (dias != null ? ' (hace ' + dias + (dias === 1 ? ' día' : ' días') + ')' : '') + ' · ' + quien(ant.por), body: cuerpoCambios + hist });
 }
 
+/* ---- Acciones del resultado: copiar resumen / enlace; historial plegable; apertura por enlace ---- */
+function resumenTexto(d, nombre){
+  const e = d.empresa || {}, enc = encajeTotal(d), mad = madurezTotal(d), ap = d.apertura || {};
+  const sols = arr(d.portafolioSap).slice().sort((a, b) => (solucionEncaje(b) || 0) - (solucionEncaje(a) || 0)).slice(0, 4);
+  const cont = arr(d.contactos).filter(c => val(c.nombre)).slice(0, 3);
+  const l = [];
+  l.push(nombre + (val(e.industria) ? ' · ' + e.industria : '') + (val(e.sede) ? ' · ' + e.sede : ''));
+  l.push('Encaje SAP: ' + (enc == null ? '—' : enc + '/100') + ' · Madurez TI: ' + (mad == null ? '—' : mad + '/100' + (madurezNivel(mad) ? ' (' + madurezNivel(mad) + ')' : '')) + (val((d.madurezTI || {}).erpActual) ? ' · ERP: ' + d.madurezTI.erpActual : ''));
+  if(sols.length) l.push('Soluciones sugeridas: ' + sols.map(p => p.solucion + ' (' + (solucionEncaje(p) == null ? '—' : solucionEncaje(p) + '%') + ')').join('; '));
+  if(cont.length) l.push('Contactos: ' + cont.map(c => c.nombre + (c.cargo ? ' (' + c.cargo + ')' : '')).join('; '));
+  if(val(ap.llamada)) l.push('Apertura para llamada: ' + ap.llamada);
+  if(window.__invId) l.push('Detalle completo: ' + location.origin + location.pathname + '?id=' + window.__invId);
+  return l.join('\n');
+}
+async function copiarTexto(btn, texto, etiqueta){
+  const orig = btn.textContent;
+  try{ await navigator.clipboard.writeText(texto); btn.textContent = '✅ Copiado'; }
+  catch(e){ window.prompt('Copia el texto con Ctrl+C:', texto); btn.textContent = orig; return; }
+  setTimeout(() => { btn.textContent = orig; }, 1800);
+}
+function copiarResumen(btn){ if(lastData) copiarTexto(btn, resumenTexto(lastData, lastCompany)); }
+function copiarEnlace(btn){
+  if(!window.__invId){ btn.textContent = 'Guardando… intenta en unos segundos'; setTimeout(() => { btn.textContent = '🔗 Copiar enlace'; }, 2200); return; }
+  copiarTexto(btn, location.origin + location.pathname + '?id=' + window.__invId);
+}
+function fijarInv(id){
+  window.__invId = id || null;
+  try{ history.replaceState(null, '', id ? location.pathname + '?id=' + encodeURIComponent(id) : location.pathname); }catch(e){ /* sin historial del navegador */ }
+}
+function histToggle(forzarOculto){
+  const c = document.getElementById('histCard'), b = document.getElementById('histTog'); if(!c) return;
+  const ocultar = typeof forzarOculto === 'boolean' ? forzarOculto : !c.classList.contains('p-colapsada');
+  c.classList.toggle('p-colapsada', ocultar);
+  if(b) b.textContent = ocultar ? 'Mostrar' : 'Ocultar';
+}
+
 async function guardarInv(company, data){
   try{
     const r = await fetch('/api/prospecto-historial', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ empresa: company, data }) });
     if(r.ok){
       cargarHistorial();
-      try{ const d = await r.json(); if(lastData === data) llenarVersiones(data, d.versiones); }catch(e){ /* sin versiones que mostrar */ }
+      try{ const d = await r.json(); if(lastData === data){ fijarInv(d.id); llenarVersiones(data, d.versiones); } }catch(e){ /* sin versiones que mostrar */ }
     }
   }catch(e){ /* guardar es opcional: si falla, el tablero ya se muestra */ }
 }
@@ -692,6 +810,7 @@ async function abrirInv(id){
     resultBody.innerHTML = renderDashboard(reg.data);
     llenarBx(reg.data, reg.empresa);
     llenarVersiones(reg.data, reg.versiones);
+    fijarInv(reg.id); histToggle(true);
     document.getElementById('fechaBadge').innerHTML = '<span style="display:inline-block;margin-top:8px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);border-radius:20px;padding:5px 14px;font-size:12px;font-weight:600;">' + esc(reg.empresa) + ' · consultada el ' + esc(fechaCorta(reg.en)) + ' por ' + esc(quien(reg.por)) + '</span>';
     resultSection.scrollIntoView({ behavior:'smooth', block:'start' });
   }catch(e){
@@ -739,6 +858,7 @@ window.WK_PDF_PLAN = async cap => [await cap(document.getElementById('resultBody
 window.WK_SEND_TITULO = () => 'Prospecto · ' + (lastCompany || 'empresa');
 
 cargarHistorial();
+{ const idUrl = new URLSearchParams(location.search).get('id'); if(idUrl && /^[a-z0-9-]{8,40}$/i.test(idUrl)) abrirInv(idUrl); }
 </script>
 <script>
 (function(){
