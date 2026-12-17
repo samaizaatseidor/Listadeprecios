@@ -550,7 +550,7 @@ function _moneda(m, t){
   if(!m){ if(/usd|us\$|dólar|dolar|dlls/i.test(t || '')) m = 'USD'; else if(/eur|€/i.test(t || '')) m = 'EUR'; else m = 'MXN'; }
   return m;
 }
-const TC_MXN_USD = 18; /* respaldo si Delfos devuelve pesos: pesos por dólar (ajustar aquí) */
+const TC_MXN_USD = 20; /* respaldo si Delfos devuelve pesos: pesos por dólar (ajustar aquí) */
 function fmtIngresos(e){
   e = e || {};
   const largo = val(e.ingresos);
