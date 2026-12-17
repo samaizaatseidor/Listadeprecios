@@ -288,6 +288,34 @@
   .p-bx-row b{color:var(--wk-navy2);} .p-bx-row span{color:var(--wk-grey);}
   @media (max-width:700px){ .p-hist-row{grid-template-columns:1fr auto;} }
   @media (max-width:700px){ .p-row{grid-template-columns:1fr;} .p-hero{grid-template-columns:1fr;} .p-two{grid-template-columns:1fr;} }
+
+  /* ===== Legibilidad de KPIs ===== */
+  .n-kpis b{font-size:clamp(17px,1.9vw,22px)!important; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%;}
+  .n-kpis .n-u{font:600 11px 'JetBrains Mono',monospace; letter-spacing:0; margin-left:4px; color:#5E6B82; font-style:normal;}
+  .n-kpis .n-sub{display:block; margin-top:3px; font:500 10px 'JetBrains Mono',monospace; letter-spacing:.3px; color:#7B889C; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .pf-grupo{margin:-4px 0 10px; font-size:12px; color:#33415C;} .pf-grupo b{font:600 10px 'JetBrains Mono',monospace; letter-spacing:1px; text-transform:uppercase; color:#7B889C; margin-right:6px;}
+  .pf-cal{margin:14px 0 2px; padding:12px 14px; border-radius:14px; background:rgba(255,255,255,.55); border:1px solid rgba(255,255,255,.8); box-shadow:inset 0 1px 0 rgba(255,255,255,.9);} .pf-cal div{display:flex; justify-content:space-between; font:600 10.5px 'JetBrains Mono',monospace; letter-spacing:.8px; text-transform:uppercase; color:#5E6B82;} .pf-cal b{color:#0E1E3F;} .pf-cal i{display:block; height:6px; border-radius:99px; background:rgba(14,30,63,.08); margin-top:8px; overflow:hidden;} .pf-cal i u{display:block; height:100%; border-radius:99px; text-decoration:none;} .pf-cal small{display:block; margin-top:7px; font-size:11px; color:#7B889C; line-height:1.35;}
+  .pf-tec{display:grid; grid-template-columns:auto 1fr; gap:4px 12px; padding:9px 0; border-top:1px solid rgba(14,30,63,.07); align-items:baseline;} .pf-tec:first-of-type{border-top:0; padding-top:0;} .pf-tec span{font:600 10px 'JetBrains Mono',monospace; letter-spacing:.8px; text-transform:uppercase; color:#5E6B82; min-width:74px;} .pf-tec b{font-size:13.5px; color:#0E1E3F;} .pf-tec small{grid-column:2; font-size:11.5px; color:#7B889C; line-height:1.35;} .pf-tec i{width:8px; height:8px; border-radius:50%; display:inline-block; margin-right:7px;}
+  .n-rol{font:600 10px 'JetBrains Mono',monospace; letter-spacing:.6px; text-transform:uppercase; border:1px solid rgba(30,91,184,.35); color:#1E5BB8; border-radius:99px; padding:2px 8px; margin-left:6px; background:rgba(30,91,184,.06); font-style:normal;}
+  .n-in-link{display:inline-block; margin-top:6px; font:600 11.5px Poppins,sans-serif; color:#1E5BB8; text-decoration:none;} .n-in-link:hover{text-decoration:underline;}
+
+  /* ===== Aire de cristal (vidrio esmerilado sobre fondo con luz) ===== */
+  .pf{position:relative; isolation:isolate; overflow-x:clip;}
+  @media (max-width:900px){ .pf:before,.pf:after{width:260px; height:260px;} }
+  .pf:before,.pf:after{content:''; position:absolute; z-index:-1; pointer-events:none; border-radius:50%; filter:blur(18px);}
+  .pf:before{top:150px; right:3%; width:440px; height:440px; background:radial-gradient(circle,rgba(51,180,221,.34),transparent 66%);}
+  .pf:after{top:640px; left:-2%; width:520px; height:520px; background:radial-gradient(circle,rgba(30,91,184,.22),transparent 66%);}
+  .pf-banner{box-shadow:0 18px 44px rgba(20,48,106,.22);}
+  .pf-banner:after{content:''; position:absolute; right:-40px; top:-70px; width:240px; height:240px; border-radius:50%; background:radial-gradient(circle at 30% 30%,rgba(255,255,255,.35),rgba(255,255,255,.04) 60%,transparent 70%); border:1px solid rgba(255,255,255,.28);}
+  .pf-banner span{padding:6px 12px; border-radius:99px; background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.35); -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); color:#fff; right:20px; bottom:16px; z-index:1;}
+  .pf-side{background:rgba(255,255,255,.62)!important; border:1px solid rgba(255,255,255,.85)!important; -webkit-backdrop-filter:blur(18px) saturate(1.6); backdrop-filter:blur(18px) saturate(1.6); box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 18px 44px rgba(20,48,106,.12)!important;}
+  .pf-av{border:3px solid rgba(255,255,255,.9); background:linear-gradient(135deg,rgba(30,91,184,.95),rgba(51,180,221,.9)); box-shadow:0 0 0 6px rgba(255,255,255,.35),0 14px 30px rgba(30,91,184,.35);}
+  body .n-hero,body .n-card,body .n-sol,body .n-person,body .n-tl-i,body .n-drivers div,body #buscador,body #histCard,body .p-hist-row,body details.p-grp,body .p-red-det,body .p-sig>div,body .p-vd div,body .n-src-i{background:linear-gradient(145deg,rgba(255,255,255,.74),rgba(255,255,255,.5))!important; border:1px solid rgba(255,255,255,.85)!important; -webkit-backdrop-filter:blur(16px) saturate(1.5)!important; backdrop-filter:blur(16px) saturate(1.5)!important; box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 10px 34px rgba(20,48,106,.09)!important;}
+  body .n-kpis div,body .n-pasos div,body .p-hist-row,body .p-red-det{background:rgba(255,255,255,.55)!important; -webkit-backdrop-filter:blur(8px)!important; backdrop-filter:blur(8px)!important; border:1px solid rgba(255,255,255,.8)!important; box-shadow:inset 0 1px 0 rgba(255,255,255,.9)!important;}
+  body .n-sol:hover,body .n-person:hover{border-color:rgba(30,91,184,.55)!important; box-shadow:inset 0 1px 0 #fff,0 18px 44px rgba(30,91,184,.18)!important;}
+  .pf-nav button.on{background:rgba(30,91,184,.10); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px);} .pf-nav button:hover{background:rgba(255,255,255,.6);}
+  .pf-acts button,.pf-ib{background:rgba(255,255,255,.7); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px);}
+  @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){ body .n-card,body .n-sol,body .n-person,body .n-tl-i,.pf-side{background:rgba(255,255,255,.95)!important;} }
 </style>
 </head>
 <body>
@@ -386,20 +414,39 @@
 const DEFAULT_PROMPT = `Eres un asistente de investigación comercial para el equipo de ventas (AEs y BDRs) de SEIDOR, consultora partner de SAP en México. Investiga la empresa "{{EMPRESA}}" usando fuentes públicas y responde en español.
 
 PRIORIDAD DE FUENTES — búscalas en este orden y prefiere siempre la fuente más confiable disponible para cada dato:
-Nivel 1 (máxima confianza): sitio web oficial de la empresa, su página de LinkedIn y las de sus directivos.
-Nivel 2 (registros de gobierno): SAT (para verificar razón social/RFC), DENUE del INEGI, CompraNet o la Plataforma Nacional de Transparencia (si la empresa trabaja con gobierno), SIGER, y si cotiza en bolsa o es subsidiaria de una empresa pública, sus reportes 10-K o trimestrales (BMV o SEC EDGAR según corresponda).
-Nivel 3 (cámaras y asociaciones del sector, solo si aplica al giro de la empresa): CANACINTRA, AMIA, CANIETI, CAINTRA — sus directorios de afiliados y reportes anuales.
-Nivel 4 (prensa de negocios, para nombramientos recientes, voceros oficiales o entrevistas): El Economista, El Financiero, Expansión, Google News.
+Nivel 1 (máxima confianza): sitio web oficial de la empresa (aviso de privacidad, contacto, "quiénes somos", sala de prensa, relación con inversionistas), reporte anual o de sustentabilidad, y las páginas de LinkedIn de la empresa y de sus directivos.
+Nivel 2 (registros oficiales): SAT (razón social y RFC), DENUE del INEGI (domicilio, giro SCIAN, estrato de personal ocupado, teléfono y correo del establecimiento), SIEM de la Secretaría de Economía (personal ocupado, contacto), IMPI (marcas), Registro Público de Comercio / SIGER, CompraNet y Plataforma Nacional de Transparencia (si vende al gobierno), y si cotiza o pertenece a una emisora, BMV, CNBV, reportes trimestrales o SEC EDGAR (10-K / 20-F).
+Nivel 3 (rankings, cámaras y bases del sector): Expansión "Las 500 empresas más importantes de México" (ingresos), CANACINTRA, AMIA, CANIETI, CAINTRA y otras asociaciones afines al giro (directorios de afiliados), Great Place to Work, Crunchbase o PitchBook (inversión y rondas), bolsas de empleo (LinkedIn Jobs, OCC, Indeed: las vacantes de TI y SAP revelan stack y crecimiento).
+Nivel 4 (prensa de negocios, para nombramientos recientes, voceros oficiales o entrevistas): El Economista, El Financiero, Expansión, Reforma, Forbes México, Google News.
 Evita blogs sin firma, directorios genéricos sin verificación, o páginas que agregan datos de terceros sin fuente propia.
 
-Para cada dato importante (RFC, nombres de directivos, cifras, nombramientos recientes) indica de qué fuente salió. Si un dato viene de una fuente de nivel 3 o 4, o si no pudiste verificarlo en más de una fuente, anótalo en "datosPorConfirmar".
+PROTOCOLO DE INVESTIGACIÓN — trabaja por rondas y no pases a la siguiente sin cerrar la anterior:
+  1. Identidad: confirma qué empresa es (dominio, razón social, RFC, ciudad). Si hay empresas con nombre parecido, elige la que coincida con el sitio oficial y la sede, y anota la duda en "coincidencias". No mezcles datos de la matriz, filiales u homónimos.
+  2. Cifras: ingresos, empleados, fundación y sucursales o plantas, cada una con año, moneda y fuente. Contrasta con una segunda fuente cuando exista.
+  3. Grupo corporativo: controladora, accionistas principales, filiales y presencia por país o estado.
+  4. Tecnología: ERP, CRM, nube, comercio electrónico, BI, RH y plataforma de integración detectados por vacantes, casos de éxito, sitio web o noticias.
+  5. Personas: decisores y sus datos de contacto públicos; marca el rol que tendrían en una compra de ERP.
+  6. Señales y relaciones: noticias, vacantes, licitaciones, inversión, cambios de liderazgo, proveedores, clientes y competidores.
+  7. Verificación final: revisa que ninguna cifra, nombre o correo sea una suposición; los datos sin respaldo pasan a null o a "datosPorConfirmar".
+
+REGLAS DE CALIDAD DE DATOS — la confiabilidad vale más que la cantidad:
+  - Nada de inventar ni "completar por lógica": RFC, correos, teléfonos, cifras, nombres de personas y de proveedores solo si los viste en una fuente. Sin fuente, null.
+  - Cada cifra lleva año y moneda. Si el dato tiene más de 3 años, dilo. Si dos fuentes difieren, usa la más confiable y reciente, y deja el conflicto en "datosPorConfirmar" (por ejemplo "Ingresos: 4,200 M según Expansión 2023 vs 3,800 M según el reporte anual 2022").
+  - Distingue dato reportado (cifra oficial, reporte anual, bolsa) de estimado (ranking, directorio, rango de un proveedor de datos). No presentes una estimación como cifra oficial.
+  - Para cada persona y cada relación indica la confianza: alta (fuente oficial o perfil verificable), media (prensa confiable) o baja (indicio indirecto). Descarta a quien parezca haber dejado la empresa (perfil con puesto anterior o nota de salida).
+  - Los correos y teléfonos solo si están publicados; un correo genérico de la empresa (info@, contacto@) va en el contacto general, no como correo de una persona.
+  - Usa el nombre oficial vigente de empresas, productos y cargos; no traduzcas razones sociales.
+
+Para cada dato importante indica de qué fuente salió. Si viene de una fuente de nivel 3 o 4, o no pudiste verificarlo en más de una fuente, anótalo en "datosPorConfirmar".
 
 Qué necesito saber:
-- Identidad: nombre comercial, razón social, RFC (nunca inventes un RFC; idealmente confirmado contra el SAT), industria, sede, tamaño aproximado, tipo de empresa.
-- Personas clave para una venta B2B: dirección general, TI, finanzas, operaciones, compras (nombre, cargo, área y fuente; LinkedIn es la más confiable aquí; si no encuentras nombres específicos, indica qué roles buscar). Para cada persona incluye su correo electrónico y teléfono SOLO si están publicados en una fuente pública (sitio oficial, LinkedIn, comunicados de prensa, reportes anuales, registros de gobierno). Nunca adivines ni deduzcas correos a partir de patrones, y nunca inventes teléfonos: si no está publicado, usa null. Incluye también el teléfono y correo generales de la empresa si son públicos.
+- Identidad y firmográficos (como una ficha de ZoomInfo o D&B): nombre comercial, razón social, RFC (nunca inventes un RFC; idealmente confirmado contra el SAT), dominio, domicilio fiscal o sede, industria con su giro SCIAN, tipo de empresa, año de fundación, grupo corporativo (controladora final, matriz y filiales), número de sucursales, plantas o centros de distribución y dónde están.
+- Tamaño: empleados (cifra o rango, con año y fuente) e ingresos anuales: monto TOTAL en número completo sin abreviar (por ejemplo 4200000000, no "4.2 mil millones"), moneda (MXN por defecto; si la fuente está en dólares, indícalo), año, tipo (Reportado o Estimado) y fuente.
+- Stack tecnológico detectado: ERP, CRM, nube, comercio electrónico, BI, RH, integración y otras herramientas clave, cada una con la evidencia (vacante, caso de éxito, sitio, nota) y su fuente.
+- Personas clave para una venta B2B: dirección general, TI, finanzas, operaciones, compras (nombre, cargo, área, perfil de LinkedIn y fuente; LinkedIn es la más confiable aquí; si no encuentras nombres específicos, indica qué roles buscar). Marca el rol que tendría en la compra: Decisor (firma o aprueba presupuesto), Influenciador (recomienda o evalúa), Usuario técnico o Evaluador. Máximo 10 personas, priorizando dirección general, finanzas y TI. Para cada persona incluye su correo electrónico y teléfono SOLO si están publicados en una fuente pública (sitio oficial, LinkedIn, comunicados de prensa, reportes anuales, registros de gobierno). Nunca adivines ni deduzcas correos a partir de patrones, y nunca inventes teléfonos: si no está publicado, usa null. Incluye también el teléfono y correo generales de la empresa si son públicos.
 - Qué soluciones SAP encajan con ESTA empresa (del catálogo base de SEIDOR o de cualquier otra parte del portafolio SAP vigente), con la evidencia concreta de cada una, y cómo posicionarlas en una llamada o correo en frío.
 - Los 3-5 value drivers más relevantes para esta empresa específica (eficiencia operativa, cumplimiento fiscal, escalabilidad, reducción de costos, etc.).
-- Señales recientes: noticias, expansión, cambios de liderazgo, retos del sector, competidores — con fuente y fecha.
+- Señales recientes (últimos 12 meses): noticias, expansión, cambios de liderazgo, vacantes abiertas de TI, finanzas o SAP, licitaciones, inversión o adquisiciones, retos del sector, competidores — con fuente y fecha.
 - El encaje con el portafolio SAP NO es una impresión general: es la suma de esta rúbrica de 100 puntos. Califica cada criterio por separado, con su puntaje (de 0 al máximo indicado) y una razón breve con el dato en que te basas. Si no tienes el dato, da 0 a ese criterio y dilo en la razón; no redondees hacia arriba ni repitas puntajes por costumbre:
   1. Ingresos de la empresa (máx. 20): 0 si no hay dato o son muy bajos para un proyecto SAP; 20 si están en el rango ideal del midmarket mexicano o por encima con capacidad de inversión.
   2. Tamaño por empleados y complejidad operativa (máx. 10).
@@ -449,17 +496,21 @@ Responde ÚNICAMENTE con un objeto JSON válido (sin texto antes ni después, si
 {
   "empresa": {
     "nombreComercial": "", "razonSocial": null, "rfc": null, "industria": "", "sede": null,
-    "sitioWeb": null, "telefonoGeneral": null, "correoGeneral": null, "empleados": null, "ingresos": null, "fundacion": null,
+    "sitioWeb": null, "telefonoGeneral": null, "correoGeneral": null, "linkedin": null, "direccion": null, "scian": null, "grupoCorporativo": null, "sucursales": null,
+    "empleados": "texto legible, por ejemplo 1,200 (2024)", "empleadosNumero": null, "empleadosAnio": null, "empleadosFuente": null,
+    "ingresos": "texto legible, por ejemplo $4.2 mil millones MXN (2023)", "ingresosMonto": null, "ingresosMoneda": "MXN | USD | otra", "ingresosAnio": null, "ingresosTipo": "Reportado | Estimado | null", "ingresosFuente": null,
+    "fundacion": null, "coincidencias": null,
     "tipo": "Pública | Privada | Subsidiaria | Gobierno | null",
     "descripcion": "2-3 frases sobre a qué se dedica"
   },
   "encaje": { "valor": 0, "razon": "resumen del puntaje total (0-100, suma de la rúbrica)", "desglose": [ { "criterio": "Ingresos de la empresa", "puntos": 0, "max": 20, "razon": "dato en que te basas" }, { "criterio": "Tamaño y complejidad operativa", "puntos": 0, "max": 10, "razon": "" }, { "criterio": "ERP actual y probabilidad de migración", "puntos": 0, "max": 25, "razon": "" }, { "criterio": "Industria afín a SAP", "puntos": 0, "max": 15, "razon": "" }, { "criterio": "Señales recientes de compra o cambio", "puntos": 0, "max": 20, "razon": "" }, { "criterio": "Contacto accesible", "puntos": 0, "max": 10, "razon": "" } ] },
   "madurezTI": { "valor": 0, "nivel": "Básico | En desarrollo | Estructurado | Avanzado", "razon": "resumen del puntaje total (0-100, suma de la rúbrica)", "erpActual": null, "desglose": [ { "criterio": "ERP o plataforma core actual", "puntos": 0, "max": 30, "razon": "dato en que te basas" }, { "criterio": "Integración y arquitectura", "puntos": 0, "max": 20, "razon": "" }, { "criterio": "Equipo y gobierno de TI", "puntos": 0, "max": 20, "razon": "" }, { "criterio": "Procesos clave digitalizados", "puntos": 0, "max": 20, "razon": "" }, { "criterio": "Datos y analítica", "puntos": 0, "max": 10, "razon": "" } ] },
-  "contactos": [ { "nombre": "", "cargo": "", "area": "Dirección | TI | Finanzas | Operaciones | Compras | RH | Otra", "correo": null, "telefono": null, "fuente": "de dónde salen el cargo y los datos de contacto" } ],
+  "contactos": [ { "nombre": "", "cargo": "", "area": "Dirección | TI | Finanzas | Operaciones | Compras | RH | Otra", "rolCompra": "Decisor | Influenciador | Usuario técnico | Evaluador | null", "correo": null, "telefono": null, "linkedin": null, "confianza": "alta | media | baja", "fuente": "de dónde salen el cargo y los datos de contacto" } ],
+  "tecnologias": [ { "categoria": "ERP | CRM | Nube | Comercio electrónico | BI | RH | Integración | Otra", "producto": "nombre oficial del producto", "evidencia": "dato concreto (vacante, caso de éxito, sitio, nota)", "fuente": "", "confianza": "alta | media | baja" } ],
   "portafolioSap": [ { "solucion": "nombre oficial y vigente de la solución SAP", "origen": "Catálogo SEIDOR | Otra solución SAP", "encaje": 0, "desglose": { "necesidad": 0, "perfil": 0, "momento": 0 }, "evidencia": "dato concreto de esta empresa y su fuente", "porque": "", "posicionamiento": "cómo plantearlo en llamada o correo" } ],
   "relaciones": [ { "entidad": "nombre de la empresa u organización relacionada", "tipo": "Proveedor tecnológico | Competidor | Cliente clave | Socio | Accionista o grupo | Filial | Regulador | Otro", "detalle": "qué relación tiene con la empresa", "fuente": "dónde se vio", "confianza": "alta | media | baja" } ],
   "valueDrivers": [ { "titulo": "", "detalle": "" } ],
-  "senales": [ { "tipo": "Noticia | Expansión | Liderazgo | Reto | Competidor", "titulo": "", "detalle": "", "fecha": null, "fuente": "", "tono": "green | amber | red | blue" } ],
+  "senales": [ { "tipo": "Noticia | Expansión | Liderazgo | Vacante | Licitación | Inversión | Reto | Competidor", "titulo": "", "detalle": "", "fecha": null, "fuente": "", "tono": "green | amber | red | blue" } ],
   "apertura": { "llamada": "frase de apertura para llamada en frío (2-3 frases)", "correo": "primer párrafo para correo en frío" },
   "datosPorConfirmar": [ "dato sin confirmar en fuente oficial" ],
   "fuentes": [ { "nombre": "", "nivel": 1, "url": null } ]
@@ -481,6 +532,76 @@ const arr = x => Array.isArray(x) ? x : [];
 const val = x => (x == null || x === '' || x === 'null') ? null : x;
 const clamp = n => { n = Number(n); return isNaN(n) ? null : Math.max(0, Math.min(100, Math.round(n))); };
 const tonoPct = n => n == null ? 'cyan' : (n >= 70 ? 'green' : (n >= 40 ? 'amber' : 'red'));
+
+/* Dinero y personal en formato compacto (evita cifras gigantes ilegibles) */
+function _num(t){ t = String(t).replace(/\s/g,''); if(/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(t)) return parseFloat(t.replace(/,/g,'')); if(/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(t)) return parseFloat(t.replace(/\./g,'').replace(',','.')); return parseFloat(t.replace(',','.')); }
+function _compacto(n){
+  if(!(n > 0)) return null;
+  const f = (x, d) => { const r = x.toFixed(d); return r.replace(/\.0+$/,'').replace(/(\.\d)0$/,'$1'); };
+  if(n >= 1e12) return [f(n/1e12, 1), 'bil'];
+  if(n >= 1e9)  return [f(n/1e9, n >= 1e10 ? 1 : 2), 'mil M'];
+  if(n >= 1e6)  return [f(n/1e6, n >= 1e8 ? 0 : 1), 'M'];
+  if(n >= 1e3)  return [f(n/1e3, 0), 'mil'];
+  return [String(Math.round(n)), ''];
+}
+const _cj = c => c ? c[0] + (c[1] ? ' ' + c[1] : '') : null;
+function _moneda(m, t){
+  m = String(m || '').toUpperCase();
+  if(!m){ if(/usd|us\$|dólar|dolar|dlls/i.test(t || '')) m = 'USD'; else if(/eur|€/i.test(t || '')) m = 'EUR'; else m = 'MXN'; }
+  return m;
+}
+function fmtIngresos(e){
+  e = e || {};
+  const largo = val(e.ingresos);
+  let n = Number(e.ingresosMonto), mon = _moneda(e.ingresosMoneda, largo);
+  if(!(n > 0) && largo){
+    /* Respaldo: lee el texto libre ("$12,400 millones de pesos", "USD 3.2 billion", "850 MDP") */
+    const t = String(largo);
+    const m = /(\d[\d.,]*)\s*(mil\s+millones|miles\s+de\s+millones|mmdp|billion|bn|millones|millon|million|mdp|mdd|mm|m\b|mil\b|k\b)?/i.exec(t.replace(/\s+/g,' '));
+    if(m){
+      let x = _num(m[1]); let u = (m[2] || '').toLowerCase().replace(/\s+/g,' ');
+      if(!u){ const m2 = /(mil millones|miles de millones|mmdp|billion|bn|millones|millon|million|mdp|mdd)/i.exec(t); if(m2) u = m2[1].toLowerCase(); } /* "entre 500 y 1,000 millones" */
+      if(/^(mil millones|miles de millones|mmdp|billion|bn)$/.test(u)) x *= 1e9;
+      else if(/^(millones|millon|million|mdp|mdd|mm|m)$/.test(u)) x *= 1e6;
+      else if(/^(mil|k)$/.test(u)) x *= 1e3;
+      if(x > 0) n = x;
+    }
+  }
+  const c = _compacto(n);
+  const rango = largo && /\bentre\b|\brango\b|\d\s*(a|y|-|–)\s*\d/i.test(String(largo)) && !(Number(e.ingresosMonto) > 0);
+  const pre = (rango ? '≈ ' : '') + (mon === 'MXN' ? '$' : (mon === 'USD' ? 'US$ ' : mon + ' '));
+  const meta = [mon, val(e.ingresosAnio), val(e.ingresosTipo)].filter(Boolean).join(' · ');
+  if(c) return { corto: pre + _cj(c), html: esc(pre + c[0]) + (c[1] ? '<em class="n-u">' + esc(c[1]) + '</em>' : ''), meta: meta, largo: largo || (pre + _cj(c)), ok: true, fuente: val(e.ingresosFuente) };
+  return { corto: largo ? (String(largo).length > 22 ? String(largo).slice(0,21) + '…' : String(largo)) : '—', meta: '', largo: largo || '', ok: false, fuente: val(e.ingresosFuente) };
+}
+function fmtEmpleados(e){
+  e = e || {}; const largo = val(e.empleados);
+  let n = Number(e.empleadosNumero);
+  if(!(n > 0) && largo){ const m = /(\d[\d.,]*)/.exec(String(largo)); if(m){ const x = _num(m[1]); if(x > 0) n = x; } }
+  const rango = val(e.empleadosRango);
+  if(rango && String(rango).length <= 14) return { corto: String(rango), largo: largo || rango };
+  if(!(Number(e.empleadosNumero) > 0) && largo){ const r = /(\d[\d.,]*)\s*(?:a|y|-|–)\s*(\d[\d.,]*)/i.exec(String(largo)); if(r){ const a = _num(r[1]), b = _num(r[2]); if(a > 0 && b > a) return { corto: a.toLocaleString('en-US') + '–' + b.toLocaleString('en-US'), largo: String(largo) }; } }
+  if(n > 0) return { corto: n >= 100000 ? _cj(_compacto(n)) : n.toLocaleString('en-US'), largo: largo || String(n) };
+  return { corto: largo ? (String(largo).length > 16 ? String(largo).slice(0,15) + '…' : String(largo)) : '—', largo: largo || '' };
+}
+
+/* Calidad de la ficha (estilo D&B): completitud + respaldo de fuentes, calculada en el cliente */
+function calidadDatos(d){
+  const e = d.empresa || {}, cont = arr(d.contactos), fu = arr(d.fuentes), sen = arr(d.senales), tec = arr(d.tecnologias), rel = arr(d.relaciones);
+  const falta = []; let pts = 0;
+  const firmo = [['razón social', val(e.razonSocial)], ['RFC', val(e.rfc)], ['sitio web', val(e.sitioWeb)], ['teléfono', val(e.telefonoGeneral)], ['correo general', val(e.correoGeneral)], ['sede', val(e.sede)], ['empleados', val(e.empleados) || val(e.empleadosNumero)], ['ingresos', val(e.ingresosMonto) || val(e.ingresos)], ['fundación', val(e.fundacion)], ['descripción', val(e.descripcion)]];
+  firmo.forEach(([k, v]) => { if(v != null) pts += 4.5; else falta.push(k); });
+  if(val(e.ingresosFuente) && val(e.ingresosAnio)) pts += 2; else if(val(e.ingresos)) falta.push('año o fuente de ingresos');
+  const conDato = cont.filter(c => val(c.correo) || val(c.telefono)).length;
+  pts += Math.min(cont.length, 4) * 3.5 + Math.min(conDato, 3) * 3.5; if(cont.length < 3) falta.push('contactos (' + cont.length + ')'); if(!conDato) falta.push('correo o teléfono de contactos');
+  const alta = fu.filter(f => Number(f.nivel) <= 2).length;
+  pts += Math.min(alta, 3) * 3 + Math.min(fu.length, 6) * 1; if(!alta) falta.push('fuentes oficiales');
+  pts += tec.length ? 4 : 0; if(!tec.length) falta.push('stack tecnológico');
+  pts += Math.min(sen.filter(x => val(x.fuente)).length, 3) * 1.7; if(sen.length < 2) falta.push('señales con fuente');
+  pts += rel.length ? 3 : 0;
+  const pct = Math.max(0, Math.min(100, Math.round(pts)));
+  return { pct: pct, falta: falta };
+}
 
 function extraerJSON(t){
   let s = (t || '').trim().replace(/^```(?:json)?/i, '').replace(/```\s*$/, '').trim();
@@ -633,8 +754,9 @@ function renderDashboard(d){
     else h = esc(v);
     return '<div><span>' + k + '</span>' + h + '</div>';
   }).join('');
-  const kpis = [[val(e.empleados) || '—', 'Empleados'], [val(e.ingresos) || '—', 'Ingresos aprox.'], [val(e.fundacion) || '—', 'Fundación'], [contactos.length + (conDato ? ' · ' + conDato + ' con dato' : ''), 'Contactos clave'], [senales.length, 'Señales recientes']]
-    .map(([v, l]) => '<div><b>' + esc(v) + '</b><span>' + l + '</span></div>').join('');
+  const ing = fmtIngresos(e), emp = fmtEmpleados(e);
+  const kpis = [[esc(emp.corto), 'Empleados', emp.largo], [ing.html || esc(ing.corto), 'Ingresos' + (ing.ok ? '' : ' aprox.'), ing.largo + (ing.fuente ? ' · ' + ing.fuente : ''), ing.meta], [esc(val(e.fundacion) || '—'), 'Fundación'], [String(contactos.length), 'Contactos clave', '', conDato ? conDato + ' con dato' : ''], [String(senales.length), 'Señales recientes']]
+    .map(([v, l, tt, sub]) => '<div' + (tt ? ' title="' + esc(tt) + '"' : '') + '><b>' + v + '</b><span>' + l + '</span>' + (sub ? '<small class="n-sub">' + esc(sub) + '</small>' : '') + '</div>').join('');
   /* Por qué ese puntaje */
   const porque = '<div class="n-two n-in">' +
     '<section class="n-card"><h3>🎯 Encaje con el portafolio SAP <small>' + (enc == null ? '—' : enc) + '/100</small></h3><p class="n-razon">' + esc(val((d.encaje || {}).razon) || 'Sin explicación.') + '</p>' + barrasCriterios(encajeDesglose(d)) + '</section>' +
@@ -660,8 +782,8 @@ function renderDashboard(d){
   const gente = contactos.length ? '<div class="n-people">' + contactos.map(c => {
     const col = COLOR_AREA[c.area] || COLOR_AREA['Otra'];
     return '<article class="n-person n-in"><div class="n-pav" style="background:' + col + '26;color:' + col + ';border-color:' + col + '66;">' + esc(iniciales(c.nombre)) + '</div><div class="n-pinfo"><b>' + esc(c.nombre || '—') + '</b><span>' + esc(c.cargo || '') + '</span>' +
-      (val(c.area) ? '<i class="n-area" style="color:' + col + ';border-color:' + col + '55;">' + esc(c.area) + '</i>' : '') +
-      ((val(c.correo) || val(c.telefono)) ? '<div class="n-clinks">' + (val(c.correo) ? correoHtml(c.correo) : '') + (val(c.telefono) ? telHtml(c.telefono) : '') + '</div>' : '') + (val(c.fuente) ? '<small>Fuente: ' + esc(c.fuente) + '</small>' : '') + '</div></article>';
+      (val(c.area) ? '<i class="n-area" style="color:' + col + ';border-color:' + col + '55;">' + esc(c.area) + '</i>' : '') + (val(c.rolCompra) ? '<i class="n-rol">' + esc(c.rolCompra) + '</i>' : '') +
+      ((val(c.correo) || val(c.telefono)) ? '<div class="n-clinks">' + (val(c.correo) ? correoHtml(c.correo) : '') + (val(c.telefono) ? telHtml(c.telefono) : '') + '</div>' : '') + (/^https?:\/\//i.test(val(c.linkedin) || '') ? '<a class="n-in-link" href="' + esc(c.linkedin) + '" target="_blank" rel="noopener">Ver en LinkedIn ↗</a>' : '') + (val(c.fuente) ? '<small>Fuente: ' + esc(c.fuente) + (val(c.confianza) ? ' · confianza ' + esc(c.confianza) : '') + '</small>' : '') + '</div></article>';
   }).join('') + '</div>' : WK.empty('No se encontraron nombres específicos; busca estos roles en LinkedIn.');
   const contSec = WK.band('p-contactos', 'Personas clave', 'A quién buscar') + gente;
 
@@ -701,6 +823,7 @@ function renderDashboard(d){
   const lado = '<aside class="pf-side">' +
     '<div class="pf-av">' + esc(iniciales(nombre)) + '</div>' +
     '<h2>' + esc(nombre) + '</h2><div class="pf-razon">' + esc(val(e.razonSocial) || 'Razón social sin confirmar') + '</div>' +
+    (val(e.grupoCorporativo) ? '<div class="pf-grupo"><b>Grupo</b>' + esc(e.grupoCorporativo) + '</div>' : '') +
     '<div class="n-tags">' + tags + '</div>' +
     '<div class="pf-acts wk-nosend"><button title="Copiar resumen" onclick="copiarResumen(this)">' + I('copy') + '</button><button title="Copiar enlace" onclick="copiarEnlace(this)">' + I('link') + '</button><button title="Volver a investigar" onclick="investigar(true)">' + I('redo') + '</button></div>' +
     '<div class="pf-rows">' +
@@ -710,6 +833,7 @@ function renderDashboard(d){
       fila('mail', val(e.correoGeneral), correoHtml(val(e.correoGeneral))) +
       fila('pin', val(e.sede), esc(val(e.sede) || '')) +
     '</div>' +
+    (function(){ const q = calidadDatos(d), t = tonoPct(q.pct); return '<div class="pf-cal" title="' + esc(q.falta.length ? 'Falta: ' + q.falta.join(', ') : 'Ficha completa') + '"><div><span>Calidad de la ficha</span><b>' + q.pct + '%</b></div><i><u style="width:' + q.pct + '%;background:' + (TONO_VAR[t] || TONO_VAR.cyan) + ';"></u></i>' + (q.falta.length ? '<small>Falta: ' + esc(q.falta.slice(0, 3).join(', ')) + (q.falta.length > 3 ? ' y ' + (q.falta.length - 3) + ' más' : '') + '</small>' : '') + '</div>'; })() +
     '<div class="n-rings pf-rings">' + anillo(enc, tonoPct(enc), 'Encaje SAP', encajeDesglose(d) ? 'Rúbrica 100 pts' : 'Estimación') + anillo(mad, tonoPct(mad), 'Madurez TI', madurezNivel(mad) || 'Estimación') + '</div>' +
     '<nav class="pf-nav" id="pf-nav">' +
       [['spot','spot','Spotlight',''], ['encaje','target','Encaje SAP', portafolio.length], ['contactos','users','Contactos', contactos.length], ['red','net','Relaciones',''], ['senales','bolt','Señales', senales.length], ['fuentes','book','Fuentes', fuentes.length]]
@@ -723,6 +847,8 @@ function renderDashboard(d){
   const gente3 = contactos.slice(0, 3).map(c => { const col = COLOR_AREA[c.area] || COLOR_AREA['Otra']; return '<div class="pf-mini"><span class="n-pav" style="width:38px;height:38px;border-radius:12px;font-size:13px;background:' + col + '26;color:' + col + ';border-color:' + col + '66;">' + esc(iniciales(c.nombre)) + '</span><div><b>' + esc(c.nombre || '—') + '</b><small>' + esc(c.cargo || '') + '</small></div>' + (val(c.area) ? '<i class="n-area" style="color:' + col + ';border-color:' + col + '55;">' + esc(c.area) + '</i>' : '') + '</div>'; }).join('');
   const sen2 = senales.slice(0, 2).map(sg => '<div class="pf-mini"><i class="pf-dot" style="background:' + TONO_VAR[tonoSig(sg.tono)] + ';"></i><div><b>' + esc(sg.titulo) + '</b><small>' + esc(sg.tipo || 'Noticia') + '</small></div></div>').join('');
   const etiquetas = [val(e.industria), val(e.sede), val(e.tipo), val((d.madurezTI || {}).erpActual) ? 'ERP ' + val(d.madurezTI.erpActual) : null].concat(portOrd.slice(0, 3).map(p => p.solucion)).filter(Boolean);
+  const tecno = arr(d.tecnologias).filter(x => val(x.producto));
+  const tecHtml = tecno.slice(0, 6).map(x => { const cf = String(x.confianza || '').toLowerCase(), col = cf === 'alta' ? TONO_VAR.green : (cf === 'media' ? TONO_VAR.amber : TONO_VAR.cyan); return '<div class="pf-tec"><span>' + esc(x.categoria || 'Otra') + '</span><b><i style="background:' + col + ';"></i>' + esc(x.producto) + '</b>' + (val(x.evidencia) ? '<small>' + esc(x.evidencia) + (val(x.fuente) ? ' — ' + esc(x.fuente) : '') + '</small>' : '') + '</div>'; }).join('');
   const kpiRapidos = '<div class="n-kpis pf-kp">' + kpis + '</div>';
   const spot = '<div class="pf-spot">' +
     tarjeta('Resumen de la cuenta', '', (val(e.descripcion) ? '<p class="n-desc">' + esc(e.descripcion) + '</p>' : '<p class="n-razon">Sin descripción confirmada.</p>') + kpiRapidos, 'pf-wide') +
@@ -731,6 +857,7 @@ function renderDashboard(d){
     tarjeta('A quién buscar', verTodo('contactos', contactos.length), gente3 || WK.empty('Sin nombres; busca los roles en LinkedIn.')) +
     tarjeta('Señales recientes', verTodo('senales', senales.length), sen2 || WK.empty('Sin señales confiables.')) +
     (val(ap.llamada) ? tarjeta('Apertura sugerida', '<button class="pf-ib wk-nosend" title="Copiar" onclick="copiarAp(this,\'llamada\')">' + I('copy') + '</button>', '<p class="n-desc" style="margin:0;">' + esc(ap.llamada) + '</p>') : '') +
+    (tecHtml ? tarjeta('Stack tecnológico detectado', tecno.length > 6 ? '<small>' + tecno.length + ' en total</small>' : '', tecHtml) : '') +
     tarjeta('Etiquetas', '', '<div class="n-tags">' + etiquetas.map(t => '<span class="n-tag">' + esc(t) + '</span>').join('') + '</div>') +
     (pend.length ? tarjeta('Por confirmar', '', '<div class="n-pend" style="margin:0;">' + pend.map(x => '<span>' + esc(x) + '</span>').join('') + '</div>') : '') +
   '</div>';
