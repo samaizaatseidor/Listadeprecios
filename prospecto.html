@@ -435,6 +435,8 @@ REGLAS DE CALIDAD DE DATOS — la confiabilidad vale más que la cantidad:
   - Distingue dato reportado (cifra oficial, reporte anual, bolsa) de estimado (ranking, directorio, rango de un proveedor de datos). No presentes una estimación como cifra oficial.
   - Para cada persona y cada relación indica la confianza: alta (fuente oficial o perfil verificable), media (prensa confiable) o baja (indicio indirecto). Descarta a quien parezca haber dejado la empresa (perfil con puesto anterior o nota de salida).
   - Los correos y teléfonos solo si están publicados; un correo genérico de la empresa (info@, contacto@) va en el contacto general, no como correo de una persona.
+  - Un correo solo se asigna a una persona si la fuente lo muestra junto a su nombre y el usuario del correo corresponde a esa persona (por ejemplo, para Luis Moreno, lmoreno@ o luis.moreno@, nunca jaime.ayala@). Si el correo es de otra persona, ponlo en esa otra persona o descártalo; jamás copies el correo de un contacto a otro. La fuente de un cargo (por ejemplo un comunicado de prensa) no prueba un correo: sin una fuente que lo muestre, correo null.
+  - Antes de responder, revisa cada contacto: nombre, cargo, correo y teléfono deben pertenecer a la misma persona y a esta empresa.
   - Usa el nombre oficial vigente de empresas, productos y cargos; no traduzcas razones sociales.
 
 Para cada dato importante indica de qué fuente salió. Si viene de una fuente de nivel 3 o 4, o no pudiste verificarlo en más de una fuente, anótalo en "datosPorConfirmar".
@@ -588,6 +590,30 @@ function fmtEmpleados(e){
   return { corto: largo ? (String(largo).length > 16 ? String(largo).slice(0,15) + '…' : String(largo)) : '—', largo: largo || '' };
 }
 
+/* Un correo solo se muestra si pertenece a esa persona: el usuario del correo debe contener su nombre o apellido */
+function _sinAcento(t){ return String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
+function limpiarContactos(d){
+  if(!d || !Array.isArray(d.contactos)) return d;
+  const PART = new Set(['del','los','las','van','von','dra','ing','lic','mtro','mtra','sra','sr']);
+  const GEN = /^(info|contacto|contact|ventas|ventas\d*|ti|soporte|admin|administracion|compras|rh|recursoshumanos|atencion|servicio|clientes|comunicacion|prensa|marketing|hola|hello|mail|correo)$/;
+  const toks = n => _sinAcento(n).split(/[^a-z]+/).filter(t => t.length >= 3 && !PART.has(t));
+  const loc = c => _sinAcento(String(c.correo).split('@')[0]).replace(/[^a-z]/g, '');
+  const usos = {}; d.contactos.forEach(c => { if(val(c.correo)) { const k = _sinAcento(c.correo).trim(); usos[k] = (usos[k] || 0) + 1; } });
+  const quitados = [];
+  const contactos = d.contactos.map(c => {
+    if(!c || !val(c.correo)) return c;
+    const l = loc(c), t = toks(c.nombre), coincide = t.some(x => l.indexOf(x) >= 0);
+    const repetido = usos[_sinAcento(c.correo).trim()] > 1;
+    if(!coincide || GEN.test(l) || (repetido && !coincide)){
+      quitados.push('Correo descartado de ' + (c.nombre || 'un contacto') + ': ' + c.correo + ' no corresponde a su nombre (confírmalo antes de usarlo)');
+      return Object.assign({}, c, { correo: null });
+    }
+    return c;
+  });
+  if(!quitados.length) return d;
+  return Object.assign({}, d, { contactos: contactos, datosPorConfirmar: arr(d.datosPorConfirmar).concat(quitados) });
+}
+
 /* Calidad de la ficha (estilo D&B): completitud + respaldo de fuentes, calculada en el cliente */
 function calidadDatos(d){
   const e = d.empresa || {}, cont = arr(d.contactos), fu = arr(d.fuentes), sen = arr(d.senales), tec = arr(d.tecnologias), rel = arr(d.relaciones);
@@ -738,6 +764,7 @@ function nPulir(root){
   }catch(_){}
 }
 function renderDashboard(d){
+  d = limpiarContactos(d);
   const e = d.empresa || {};
   const nombre = val(e.nombreComercial) || lastCompany;
   const enc = encajeTotal(d), mad = madurezTotal(d);
@@ -1163,7 +1190,7 @@ function llenarVersiones(data, versiones){
 function resumenTexto(d, nombre){
   const e = d.empresa || {}, enc = encajeTotal(d), mad = madurezTotal(d), ap = d.apertura || {};
   const sols = arr(d.portafolioSap).slice().sort((a, b) => (solucionEncaje(b) || 0) - (solucionEncaje(a) || 0)).slice(0, 4);
-  const cont = arr(d.contactos).filter(c => val(c.nombre)).slice(0, 3);
+  const cont = arr(limpiarContactos(d).contactos).filter(c => val(c.nombre)).slice(0, 3);
   const l = [];
   l.push(nombre + (val(e.industria) ? ' · ' + e.industria : '') + (val(e.sede) ? ' · ' + e.sede : ''));
   l.push('Encaje SAP: ' + (enc == null ? '—' : enc + '/100') + ' · Madurez TI: ' + (mad == null ? '—' : mad + '/100' + (madurezNivel(mad) ? ' (' + madurezNivel(mad) + ')' : '')) + (val((d.madurezTI || {}).erpActual) ? ' · ERP: ' + d.madurezTI.erpActual : ''));
