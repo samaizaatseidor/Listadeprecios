@@ -422,10 +422,14 @@ async function evaluarMeddpicc(i, silencioso){
   if(st.busy) return false;
   st.busy = true;
   const btn = document.getElementById('mp-btn-'+i);
-  btn.disabled = true; stEl.textContent = 'Evaluando...';
+  btn.disabled = true; stEl.textContent = 'Evaluando con DELFOS (puede tardar hasta 30 s)...';
   try{
-    const r = await fetch('/api/meddpicc-evaluar', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ key:c.key, notas }) });
-    const d = await r.json();
+    const ctl = new AbortController(); const to = setTimeout(()=>ctl.abort(), 60000);   // DELFOS tarda 6–30 s; pasado un minuto queda "pendiente"
+    let d;
+    try{
+      const r = await fetch('/api/meddpicc-evaluar', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ key:c.key, notas }), signal: ctl.signal });
+      d = await r.json();
+    } finally { clearTimeout(to); }
     if(!d.ok) throw new Error(d.error || 'Sin respuesta');
     st.delfosNivel = d.nivel; st.motivo = d.motivo; st.falta = d.falta; st.evalTexto = notas; st.estado = 'delfos';
     document.getElementById('mp-rating-'+i).value = String(d.nivel);   // DELFOS asigna; la persona puede cambiarlo
