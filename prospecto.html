@@ -111,6 +111,15 @@
   .p-hist{display:grid; gap:8px; margin-top:4px;}
   .p-hist-row{display:grid; grid-template-columns:minmax(140px,1.6fr) minmax(90px,1fr) minmax(120px,1.2fr) auto auto; gap:12px; align-items:center; padding:10px 14px; border:1px solid var(--wk-line); border-radius:12px; background:rgba(255,255,255,.04); font-size:13px;}
   .p-hist-row:hover{border-color:var(--wk-cyan);}
+  details.p-grp{border:1px solid var(--wk-line); border-radius:14px; margin-bottom:10px; background:rgba(255,255,255,.02);}
+  details.p-grp > summary{cursor:pointer; list-style:none; display:flex; align-items:center; gap:10px; padding:11px 14px; font-size:13.5px; font-weight:600; color:var(--wk-navy2);}
+  details.p-grp > summary::-webkit-details-marker{display:none;}
+  details.p-grp > summary::before{content:'▸'; color:var(--wk-cyan); transition:transform .15s;}
+  details.p-grp[open] > summary::before{transform:rotate(90deg);}
+  details.p-grp > summary small{margin-left:auto; color:var(--wk-greyl); font-weight:500; font-size:11.5px;}
+  details.p-grp[open] > summary{border-bottom:1px solid var(--wk-line);}
+  details.p-grp > .p-hist{padding:10px 12px 12px; margin-top:0;}
+  .p-hist-buscar{width:100%; margin:0 0 12px;}
   .p-hist-row b{color:var(--wk-navy2); font-weight:600;} .p-hist-row small{color:var(--wk-greyl); font-size:11.5px;}
   .p-mini{border:1px solid var(--wk-line); background:rgba(255,255,255,.06); color:var(--wk-ink); border-radius:8px; padding:6px 12px; font:600 12px Poppins,sans-serif; cursor:pointer;}
   .p-mini:hover{border-color:var(--wk-cyan); color:var(--wk-cyan);} .p-mini.del{color:#FFB3C0;} .p-mini.del:hover{border-color:#FF5C7A;}
@@ -544,16 +553,37 @@ async function cargarHistorial(){
     document.getElementById('histMax').textContent = max;
     document.getElementById('histCount').textContent = 'Tuyas ' + propios.length + ' / ' + max;
     const aviso = propios.length >= max ? '<div class="p-hint" style="margin-bottom:10px;">Llegaste a tu límite de ' + max + ' investigaciones. La próxima reemplazará tu más antigua (' + esc(propios[propios.length - 1].empresa) + ').</div>' : '';
-    body.innerHTML = d.items.length ? aviso + '<div class="p-hist">' + d.items.map(it =>
-      '<div class="p-hist-row"><div><b>' + esc(it.empresa) + '</b><br><small>' + esc(it.industria || '') + '</small></div>' +
+    // Una sección desplegable por persona: la tuya primero y abierta; las demás cerradas, la más reciente arriba.
+    const fila = it =>
+      '<div class="p-hist-row" data-t="' + esc((it.empresa + ' ' + quien(it.por) + ' ' + (it.industria || '')).toLowerCase()) + '"><div><b>' + esc(it.empresa) + '</b><br><small>' + esc(it.industria || '') + '</small></div>' +
       '<div>' + (it.encaje == null ? '' : WK.badge('Encaje ' + it.encaje, tonoPct(it.encaje))) + '</div>' +
       '<div><small>' + esc(fechaCorta(it.en)) + '<br>por ' + esc(quien(it.por)) + '</small></div>' +
       '<button class="p-mini" onclick="abrirInv(\'' + esc(it.id) + '\')">Abrir</button>' +
-      (histAdmin ? '<button class="p-mini del" title="Borrar" onclick="borrarInv(\'' + esc(it.id) + '\', this)">🗑</button>' : '<span></span>') + '</div>').join('') + '</div>'
+      (histAdmin ? '<button class="p-mini del" title="Borrar" onclick="borrarInv(\'' + esc(it.id) + '\', this)">🗑</button>' : '<span></span>') + '</div>';
+    const grupos = {};
+    d.items.forEach(it => { const k = String(it.por || 'desconocido').toLowerCase(); (grupos[k] = grupos[k] || []).push(it); });
+    const claves = Object.keys(grupos).sort((a, b) => a === yo ? -1 : b === yo ? 1 : String(grupos[b][0].en).localeCompare(String(grupos[a][0].en)));
+    const buscador = d.items.length > 8 ? '<input class="p-in p-hist-buscar" id="histBuscar" type="search" placeholder="Buscar por empresa, industria o persona…" oninput="filtrarHist()">' : '';
+    body.innerHTML = d.items.length ? aviso + buscador + claves.map(k => {
+      const mio = k === yo, lista = grupos[k];
+      return '<details class="p-grp" data-yo="' + (mio ? '1' : '0') + '"' + (mio ? ' open' : '') + '><summary>' + (mio ? 'Tus investigaciones' : esc(quien(k))) +
+        '<small>' + lista.length + (lista.length === 1 ? ' investigación' : ' investigaciones') + ' · última ' + esc(fechaCorta(lista[0].en)) + '</small></summary>' +
+        '<div class="p-hist">' + lista.map(fila).join('') + '</div></details>';
+    }).join('')
       : WK.empty('Aún no hay investigaciones guardadas. La primera que hagas aparecerá aquí.');
   }catch(e){
     body.innerHTML = '<div class="p-hint">No se pudo cargar el historial.</div>';
   }
+}
+
+function filtrarHist(){
+  const q = (document.getElementById('histBuscar').value || '').trim().toLowerCase();
+  document.querySelectorAll('#histBody details.p-grp').forEach(g => {
+    let hay = 0;
+    g.querySelectorAll('.p-hist-row').forEach(r => { const ok = !q || (r.dataset.t || '').includes(q); r.style.display = ok ? '' : 'none'; if(ok) hay++; });
+    g.style.display = hay ? '' : 'none';
+    g.open = q ? hay > 0 : g.dataset.yo === '1';
+  });
 }
 
 async function guardarInv(company, data){
