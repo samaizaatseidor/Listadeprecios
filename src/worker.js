@@ -1470,16 +1470,16 @@ Sé profesional, claro, y evita sonar defensivo o culpar al cliente.`;
       return j({ ok: false, error: 'Método no permitido' }, 405);
     }
 
-    // Investigación de Prospecto: ¿la empresa ya aparece en la Base Instalada de BX? Solo se devuelven cuenta, LOB, KAM y ejecutivo BX.
+    // Investigación de Prospecto: ¿la empresa ya es cliente SAP? Se cruza contra el tablero Clientes SAP (extracción de SAP for Me). Solo se devuelven nombre, ID, tipo, ubicación y número de contratos.
     if (url.pathname === '/api/prospecto-bx' && request.method === 'GET') {
       const JH = { 'Content-Type': 'application/json' };
       const j = o => new Response(JSON.stringify(o), { headers: JH });
       const buscados = ['nombre', 'razon'].map(k => (url.searchParams.get(k) || '').slice(0, 160)).filter(Boolean);
       if (!buscados.length) return j({ ok: false, error: 'Falta el nombre de la empresa.' });
-      const crudo = await env.PM_KV.get('cultura_bi_dataset');
+      const crudo = await env.PM_KV.get('clientes_sap');
       if (!crudo) return j({ ok: true, disponible: false });
       let ds; try { ds = JSON.parse(crudo); } catch (e) { return j({ ok: true, disponible: false }); }
-      const filas = (ds && ds.raw && Array.isArray(ds.raw.hoja1)) ? ds.raw.hoja1 : [];
+      const filas = (ds && Array.isArray(ds.clientes)) ? ds.clientes : [];
       const STOP = new Set(['sa', 's', 'a', 'de', 'cv', 'c', 'v', 'sab', 'sapi', 'srl', 'rl', 'grupo', 'la', 'el', 'los', 'las', 'y', 'del', 'mexico', 'mx', 'sociedad', 'anonima', 'capital', 'variable', 'promotora', 'inversion', 'holding', 'corporativo']);
       const tokens = s => {
         const t = String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/&/g, ' y ').replace(/[^a-z0-9 ]+/g, ' ').split(/\s+/).filter(Boolean);
@@ -1501,14 +1501,14 @@ Sé profesional, claro, y evita sonar defensivo o culpar al cliente.`;
       };
       const encontrados = [];
       for (const r of filas) {
-        const cuenta = txt(r['Cuenta']);
+        const cuenta = txt(r && r.nombre);
         if (!cuenta) continue;
         const c = tokens(cuenta);
         const mejor = Math.max(0, ...qs.map(q => puntaje(q, c)));
-        if (mejor > 0) encontrados.push({ score: mejor, cuenta, lob: txt(r['LOB']) || null, kam: txt(r['KAM']) || null, ejecutivoBx: txt(r['Ejecutivo BX']) || null, tipo: mejor === 3 ? 'exacta' : 'posible' });
+        if (mejor > 0) encontrados.push({ score: mejor, cuenta, id: txt(r.id) || null, clase: txt(r.tipo) || null, ubicacion: [txt(r.ciudad), txt(r.pais)].filter(Boolean).join(', ') || null, contratos: Array.isArray(r.contratos) ? r.contratos.length : null, tipo: mejor === 3 ? 'exacta' : 'posible' });
       }
       encontrados.sort((a, b) => b.score - a.score);
-      return j({ ok: true, disponible: true, corte: ds.uploadedAt || null, coincidencias: encontrados.slice(0, 3).map(({ score, ...x }) => x) });
+      return j({ ok: true, disponible: true, corte: ds.fecha || null, coincidencias: encontrados.slice(0, 3).map(({ score, ...x }) => x) });
     }
 
     if (url.pathname === '/api/prospecto' && request.method === 'POST') {

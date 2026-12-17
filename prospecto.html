@@ -1240,7 +1240,7 @@ async function borrarInv(id, btn){
   }catch(e){ alert(e.message || 'No se pudo borrar.'); btn.disabled = false; }
 }
 
-/* ---- ¿Ya aparece en la Base Instalada de BX? ---- */
+/* ---- ¿Ya es cliente SAP? (se cruza contra el tablero Clientes SAP) ---- */
 async function llenarBx(data, company){
   const el = document.getElementById('p-bx');
   if(!el) return;
@@ -1255,11 +1255,12 @@ async function llenarBx(data, company){
     const m = d.coincidencias || [];
     const hayExacta = m.some(x => x.tipo === 'exacta');
     const filas = m.map(x => '<div class="p-bx-row"><b>' + esc(x.cuenta) + '</b>' + WK.badge(x.tipo === 'exacta' ? 'Coincide' : 'Posible', x.tipo === 'exacta' ? 'green' : 'amber') +
-      '<span>LOB: ' + esc(x.lob || '—') + '</span><span>KAM: ' + esc(x.kam || '—') + '</span><span>Ejecutivo BX: ' + esc(x.ejecutivoBx || '—') + '</span></div>').join('');
+      (x.clase ? '<span>' + esc(x.clase) + '</span>' : '') + (x.ubicacion ? '<span>' + esc(x.ubicacion) + '</span>' : '') + (x.contratos != null ? '<span>' + x.contratos + ' contrato' + (x.contratos === 1 ? '' : 's') + '</span>' : '') +
+      (x.id ? '<a href="/clientes-sap#c/' + encodeURIComponent(x.id) + '" target="_blank" rel="noopener">Ver en Clientes SAP ↗</a>' : '') + '</div>').join('');
     const corte = d.corte ? ' · corte del ' + fechaCorta(d.corte) : '';
     el.innerHTML = m.length
-      ? WK.card({ ico: hayExacta ? '🏷️' : '🔎', titulo: hayExacta ? 'Ya aparece en la Base Instalada de BX' : 'Posible coincidencia en la Base Instalada de BX', sub: (hayExacta ? 'Es cuenta existente: coordina con el KAM antes de contactar.' : 'Verifica que sea la misma empresa antes de contactar.') + corte, body: filas })
-      : WK.card({ ico:'🆕', titulo:'Sin coincidencia en la Base Instalada de BX', sub:'Por el nombre buscado, parece prospecto nuevo' + corte + '.', body:'' });
+      ? WK.card({ ico: hayExacta ? '🏷️' : '🔎', titulo: hayExacta ? 'Ya es cliente SAP' : 'Posible coincidencia en Clientes SAP', sub: (hayExacta ? 'Es cuenta existente: coordina con el KAM antes de contactar.' : 'Verifica que sea la misma empresa antes de contactar.') + corte, body: filas })
+      : WK.card({ ico:'🆕', titulo:'Sin coincidencia en Clientes SAP', sub:'Por el nombre buscado, parece prospecto nuevo' + corte + '.', body:'' });
   }catch(err){ /* el cruce es informativo: si falla, no se muestra */ }
 }
 
