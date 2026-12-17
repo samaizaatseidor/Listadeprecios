@@ -445,7 +445,7 @@ function renderDashboard(d){
   ], fuentes.map(f => { const n = Number(f.nivel); return { nombre:f.nombre, nivel: WK.badge('Nivel ' + (n || '—'), n === 1 ? 'green' : (n === 2 ? 'blue' : 'amber')), url: /^https?:\/\//i.test(f.url || '') ? '<a href="' + esc(f.url) + '" target="_blank" rel="noopener" style="color:var(--wk-cyan);">abrir</a>' : '—' }; }), { sinOrden:true, vacio:'Delfos no listó fuentes.' });
   const fuSec = WK.band('p-fuentes', 'Fuentes consultadas', 'Nivel 1 = máxima confianza') + WK.card({ ico:'🔗', titulo:'Fuentes', count: fuentes.length, body: tablaFu });
 
-  const acciones = '<div class="p-actions wk-nosend"><button class="p-btn sec" onclick="investigar()">Volver a investigar</button></div>';
+  const acciones = '<div class="p-actions wk-nosend"><button class="p-btn sec" onclick="investigar(true)">Volver a investigar</button></div>';
 
   return chips + '<div id="p-bx"></div>' + hero + gauges + encajeSec + contSec + senSec + fuSec + acciones;
 }
@@ -471,11 +471,50 @@ function renderFeedback(text){
   return html || '<p>' + esc(text) + '</p>';
 }
 
-async function investigar(){
+/* ---- Detección de investigaciones repetidas ---- */
+const DIAS_VIGENCIA = 60; // pasado este tiempo se sugiere actualizar en lugar de reutilizar
+const diasDesde = iso => { const t = new Date(iso).getTime(); return isNaN(t) ? null : Math.max(0, Math.floor((Date.now() - t) / 86400000)); };
+
+async function buscarDuplicada(company){
+  try{
+    const r = await fetch('/api/prospecto-historial?empresa=' + encodeURIComponent(company));
+    const d = await r.json();
+    return (r.ok && d.ok && Array.isArray(d.coincidencias) && d.coincidencias.length) ? d.coincidencias : null;
+  }catch(e){ return null; } // si no se pudo verificar, se investiga normal
+}
+
+function mostrarDuplicada(company, coincidencias){
+  const principal = coincidencias[0];
+  const dias = diasDesde(principal.en);
+  const vieja = dias != null && dias > DIAS_VIGENCIA;
+  const cuando = dias == null ? '' : (dias === 0 ? 'hoy' : dias === 1 ? 'ayer' : 'hace ' + dias + ' días');
+  const filas = coincidencias.map(c => {
+    const d = diasDesde(c.en);
+    return '<div class="p-hist-row" style="margin-bottom:8px;"><div><b>' + esc(c.empresa) + '</b><br><small>' + (c.tipo === 'exacta' ? 'Misma empresa' : 'Posible coincidencia') + '</small></div>' +
+      '<div>' + (c.encaje == null ? '' : WK.badge('Encaje ' + c.encaje, tonoPct(c.encaje))) + '</div>' +
+      '<div><small>' + esc(fechaCorta(c.en)) + (d == null ? '' : ' · ' + (d === 0 ? 'hoy' : 'hace ' + d + ' d')) + '<br>por ' + esc(quien(c.por)) + '</small></div>' +
+      '<button class="p-mini" onclick="abrirInv(\'' + esc(c.id) + '\')">Ver resultado</button><span></span></div>';
+  }).join('');
+  document.getElementById('resultSection').style.display = 'block';
+  document.getElementById('resultBody').innerHTML = '<section class="wk-card"><div class="wk-card-head"><div><h3>🔎 Ya existe una investigación</h3>' +
+    '<p>' + (principal.tipo === 'exacta' ? 'Ya se investigó esta empresa' : 'Hay una investigación parecida a "' + esc(company) + '"') + (cuando ? ' ' + esc(cuando) : '') + '. ' +
+    (vieja ? 'Tiene más de ' + DIAS_VIGENCIA + ' días: conviene actualizarla.' : 'Ábrela sin volver a consultar a Delfos.') + '</p></div></div>' +
+    filas +
+    '<div class="p-actions wk-nosend" style="margin-top:10px;"><button class="p-btn' + (vieja ? '' : ' sec') + '" onclick="investigar(true)">' + (vieja ? 'Actualizar investigación' : 'Investigar de todos modos') + '</button></div>' +
+    '<div class="p-hint" style="margin-top:8px;">Si vuelves a investigar, la nueva reemplaza a la anterior y queda a tu nombre.</div></section>';
+}
+
+async function investigar(forzar){
   const company = document.getElementById('companyInput').value.trim();
   if(!company) return;
-  lastCompany = company; lastData = null;
   const btn = document.getElementById('goBtn');
+  if(forzar !== true){
+    btn.disabled = true;
+    const dup = await buscarDuplicada(company);
+    btn.disabled = !document.getElementById('companyInput').value.trim();
+    if(dup){ mostrarDuplicada(company, dup); return; }
+  }
+  lastCompany = company; lastData = null;
   const resultSection = document.getElementById('resultSection');
   const resultBody = document.getElementById('resultBody');
   btn.disabled = true;

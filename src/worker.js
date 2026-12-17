@@ -1375,12 +1375,36 @@ Sé profesional, claro, y evita sonar defensivo o culpar al cliente.`;
       const leerIndice = async () => { try { const r = await env.PM_KV.get(KI); const a = r ? JSON.parse(r) : []; return Array.isArray(a) ? a : []; } catch (e) { return []; } };
       const idOk = v => /^[a-z0-9-]{8,40}$/i.test(v || '');
       const id = url.searchParams.get('id');
+      // Comparación de nombres de empresa sin razón social ni palabras genéricas ("Grupo Altex S.A. de C.V." = "Altex").
+      const STOP_EMP = new Set(['sa', 's', 'a', 'de', 'cv', 'c', 'v', 'sab', 'sapi', 'srl', 'rl', 'grupo', 'la', 'el', 'los', 'las', 'y', 'del', 'mexico', 'mx', 'sociedad', 'anonima', 'capital', 'variable', 'promotora', 'inversion', 'holding', 'corporativo']);
+      const tokensEmp = s => {
+        const t = String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/&/g, ' y ').replace(/[^a-z0-9 ]+/g, ' ').split(/\s+/).filter(Boolean);
+        const util = t.filter(x => !STOP_EMP.has(x));
+        return util.length ? util : t;
+      };
+      const mismaEmp = (a, b) => { const A = [...new Set(a)].sort().join(' '), B = [...new Set(b)].sort().join(' '); return A !== '' && A === B; };
       if (request.method === 'GET') {
         if (id) {
           if (!idOk(id)) return j({ ok: false, error: 'Id no válido.' }, 400);
           const r = await env.PM_KV.get(KR(id));
           if (!r) return j({ ok: false, error: 'No se encontró la investigación.' }, 404);
           return j({ ok: true, registro: JSON.parse(r) });
+        }
+        const buscada = url.searchParams.get('empresa');
+        if (buscada) {
+          // ¿Ya existe una investigación de esta empresa? 'exacta' = mismo nombre; 'posible' = uno contiene al otro.
+          const q = tokensEmp(String(buscada).slice(0, 120));
+          const puntaje = c => {
+            if (!q.length || !c.length) return 0;
+            if (mismaEmp(q, c)) return 3;
+            const A = new Set(q), B = new Set(c);
+            const menor = A.size <= B.size ? A : B, mayor = A.size <= B.size ? B : A;
+            return [...menor].every(x => mayor.has(x)) && [...menor].some(x => x.length >= 4) ? 2 : 0;
+          };
+          const idx = await leerIndice();
+          const hallados = idx.map(x => ({ x, score: puntaje(tokensEmp(x.empresa)) })).filter(h => h.score > 0)
+            .sort((a, b) => b.score - a.score || String(b.x.en).localeCompare(String(a.x.en))).slice(0, 3);
+          return j({ ok: true, coincidencias: hallados.map(({ x, score }) => ({ id: x.id, empresa: x.empresa, por: x.por, en: x.en, encaje: x.encaje, madurez: x.madurez, tipo: score === 3 ? 'exacta' : 'posible' })) });
         }
         const indice = await leerIndice();
         return j({ ok: true, max: MAX, yo: email, esAdmin: esAdmin(email, cfgRoles), items: indice.slice().reverse() });
@@ -1394,8 +1418,10 @@ Sé profesional, claro, y evita sonar defensivo o culpar al cliente.`;
         if (crudo.length > 200 * 1024) return j({ ok: false, error: 'El resultado es demasiado grande para guardarse.' }, 413);
         const clave = nombre.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
         let indice = await leerIndice();
-        const previos = indice.filter(x => x.clave === clave);
-        indice = indice.filter(x => x.clave !== clave);
+        const tkNuevo = tokensEmp(nombre);
+        const esMisma = x => x.clave === clave || mismaEmp(tokensEmp(x.empresa), tkNuevo); // una sola entrada por empresa, aunque cambie la razón social
+        const previos = indice.filter(esMisma);
+        indice = indice.filter(x => !esMisma(x));
         for (const pv of previos) await env.PM_KV.delete(KR(pv.id));
         const num = v => { const n = Number(v); return Number.isFinite(n) ? Math.max(0, Math.min(100, Math.round(n))) : null; };
         const emp = data.empresa || {};
