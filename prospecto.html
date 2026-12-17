@@ -441,7 +441,7 @@ Para cada dato importante indica de qué fuente salió. Si viene de una fuente d
 
 Qué necesito saber:
 - Identidad y firmográficos (como una ficha de ZoomInfo o D&B): nombre comercial, razón social, RFC (nunca inventes un RFC; idealmente confirmado contra el SAT), dominio, domicilio fiscal o sede, industria con su giro SCIAN, tipo de empresa, año de fundación, grupo corporativo (controladora final, matriz y filiales), número de sucursales, plantas o centros de distribución y dónde están.
-- Tamaño: empleados (cifra o rango, con año y fuente) e ingresos anuales: monto TOTAL en número completo sin abreviar (por ejemplo 4200000000, no "4.2 mil millones"), moneda (MXN por defecto; si la fuente está en dólares, indícalo), año, tipo (Reportado o Estimado) y fuente.
+- Tamaño: empleados (cifra o rango, con año y fuente) e ingresos anuales: monto TOTAL en número completo sin abreviar (por ejemplo 230000000, no "230 millones"), SIEMPRE en dólares estadounidenses (USD): si la fuente está en pesos u otra moneda, conviértela con el tipo de cambio promedio del año de la cifra y deja la cifra y moneda originales en "ingresos" (por ejemplo "US$ 230 M (equivale a MXN 4,200 M, 2023)"); indica también año, tipo (Reportado o Estimado) y fuente.
 - Stack tecnológico detectado: ERP, CRM, nube, comercio electrónico, BI, RH, integración y otras herramientas clave, cada una con la evidencia (vacante, caso de éxito, sitio, nota) y su fuente.
 - Personas clave para una venta B2B: dirección general, TI, finanzas, operaciones, compras (nombre, cargo, área, perfil de LinkedIn y fuente; LinkedIn es la más confiable aquí; si no encuentras nombres específicos, indica qué roles buscar). Marca el rol que tendría en la compra: Decisor (firma o aprueba presupuesto), Influenciador (recomienda o evalúa), Usuario técnico o Evaluador. Máximo 10 personas, priorizando dirección general, finanzas y TI. Para cada persona incluye su correo electrónico y teléfono SOLO si están publicados en una fuente pública (sitio oficial, LinkedIn, comunicados de prensa, reportes anuales, registros de gobierno). Nunca adivines ni deduzcas correos a partir de patrones, y nunca inventes teléfonos: si no está publicado, usa null. Incluye también el teléfono y correo generales de la empresa si son públicos.
 - Qué soluciones SAP encajan con ESTA empresa (del catálogo base de SEIDOR o de cualquier otra parte del portafolio SAP vigente), con la evidencia concreta de cada una, y cómo posicionarlas en una llamada o correo en frío.
@@ -498,7 +498,7 @@ Responde ÚNICAMENTE con un objeto JSON válido (sin texto antes ni después, si
     "nombreComercial": "", "razonSocial": null, "rfc": null, "industria": "", "sede": null,
     "sitioWeb": null, "telefonoGeneral": null, "correoGeneral": null, "linkedin": null, "direccion": null, "scian": null, "grupoCorporativo": null, "sucursales": null,
     "empleados": "texto legible, por ejemplo 1,200 (2024)", "empleadosNumero": null, "empleadosAnio": null, "empleadosFuente": null,
-    "ingresos": "texto legible, por ejemplo $4.2 mil millones MXN (2023)", "ingresosMonto": null, "ingresosMoneda": "MXN | USD | otra", "ingresosAnio": null, "ingresosTipo": "Reportado | Estimado | null", "ingresosFuente": null,
+    "ingresos": "texto legible, por ejemplo US$ 230 M (equivale a MXN 4,200 M, 2023)", "ingresosMonto": null, "ingresosMoneda": "USD", "ingresosAnio": null, "ingresosTipo": "Reportado | Estimado | null", "ingresosFuente": null,
     "fundacion": null, "coincidencias": null,
     "tipo": "Pública | Privada | Subsidiaria | Gobierno | null",
     "descripcion": "2-3 frases sobre a qué se dedica"
@@ -550,6 +550,7 @@ function _moneda(m, t){
   if(!m){ if(/usd|us\$|dólar|dolar|dlls/i.test(t || '')) m = 'USD'; else if(/eur|€/i.test(t || '')) m = 'EUR'; else m = 'MXN'; }
   return m;
 }
+const TC_MXN_USD = 18; /* respaldo si Delfos devuelve pesos: pesos por dólar (ajustar aquí) */
 function fmtIngresos(e){
   e = e || {};
   const largo = val(e.ingresos);
@@ -567,10 +568,12 @@ function fmtIngresos(e){
       if(x > 0) n = x;
     }
   }
+  let conv = false;
+  if(n > 0 && mon === 'MXN'){ n = n / TC_MXN_USD; mon = 'USD'; conv = true; }
   const c = _compacto(n);
   const rango = largo && /\bentre\b|\brango\b|\d\s*(a|y|-|–)\s*\d/i.test(String(largo)) && !(Number(e.ingresosMonto) > 0);
   const pre = (rango ? '≈ ' : '') + (mon === 'MXN' ? '$' : (mon === 'USD' ? 'US$ ' : mon + ' '));
-  const meta = [mon, val(e.ingresosAnio), val(e.ingresosTipo)].filter(Boolean).join(' · ');
+  const meta = [conv ? 'USD · conv. MXN' : mon, val(e.ingresosAnio), val(e.ingresosTipo)].filter(Boolean).join(' · ');
   if(c) return { corto: pre + _cj(c), html: esc(pre + c[0]) + (c[1] ? '<em class="n-u">' + esc(c[1]) + '</em>' : ''), meta: meta, largo: largo || (pre + _cj(c)), ok: true, fuente: val(e.ingresosFuente) };
   return { corto: largo ? (String(largo).length > 22 ? String(largo).slice(0,21) + '…' : String(largo)) : '—', meta: '', largo: largo || '', ok: false, fuente: val(e.ingresosFuente) };
 }
