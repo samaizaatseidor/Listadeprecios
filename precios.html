@@ -215,7 +215,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const USD = n => new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0}).format(n);
 const norm = s => String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-const grupo = p => p.id==='tm' ? 'T&M' : (p.id.indexOf('ams')===0 ? 'AMS' : 'Implementación');
+const grupo = p => p.id.indexOf('tm')===0 ? 'T&M' : (p.id.indexOf('ams')===0 ? 'AMS' : 'Implementación');
 const clase = p => ({'AMS':'c-ams','T&M':'c-tm','Implementación':'c-impl'})[grupo(p)];
 const mensual = p => p.priceUnit && p.priceUnit.indexOf('mes')===0;
 let gPkg='Todos', cat='Todos', q='';
@@ -249,7 +249,7 @@ function abrir(id){
   const p = PACKAGES.find(x=>x.id===id); if(!p) return;
   $('drawer').innerHTML = '<button class="x" aria-label="Cerrar" id="cerrar">×</button><span class="tag '+clase(p)+'"><i></i>'+esc(p.badge)+'</span><h3>'+esc(p.title)+'</h3>'+
     '<div class="price">'+USD(p.price)+'<small>'+(mensual(p)?'/ mes'+(p.priceNote?' '+esc(p.priceNote):''):'baseline')+'</small></div>'+
-    '<div class="facts"><div><b>Duración</b>'+esc(p.duration)+'</div><div><b>'+(p.id==='ams'?'Distribución':'Equipo')+'</b>'+esc(p.team)+'</div></div>'+
+    (p.desc?'<p style="font-size:14px;line-height:1.6;color:var(--ink);margin:14px 0 0">'+esc(p.desc)+'</p>':'')+'<div class="facts"><div><b>Duración</b>'+esc(p.duration)+'</div><div><b>'+(p.id.indexOf('ams')===0?'Distribución':'Equipo')+'</b>'+esc(p.team)+'</div></div>'+
     '<div class="lst inc"><h4>Incluye</h4><ul>'+p.includes.map(i=>'<li>'+esc(i)+'</li>').join('')+'</ul></div>'+
     '<div class="lst exc"><h4>No incluye</h4><ul>'+p.excludes.map(i=>'<li>'+esc(i)+'</li>').join('')+'</ul></div>'+
     (p.pptFile?'<a class="dl" href="'+p.pptFile+'" download>⬇ '+esc(p.pptLabel||'Descargar PPT de alcance')+'</a>':'');
