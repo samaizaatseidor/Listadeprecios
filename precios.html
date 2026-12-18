@@ -121,6 +121,11 @@
   .more{color:var(--c);border-top-color:#EDF1F7;} .c-impl .more,.c-impl .tag{--c:#1F8A4C;} .c-ams .more,.c-ams .tag{--c:#1E8FBF;}
   .card .tag i{background:var(--c);}
   .c-ams{--c:#33B4DD;} 
+  .plat{margin:0 0 34px;} .plat-h{display:flex;align-items:center;gap:12px;margin:0 0 14px;padding:10px 16px;border-radius:12px;background:var(--pbg);border-left:6px solid var(--pc);}
+  .plat-h b{font-size:16px;color:var(--pc);letter-spacing:.2px;} .plat-h span{font-size:13px;color:#5B6B85;}
+  .plat.p-public{--pc:#1E5BB8;--pbg:#E6EFFC;} .plat.p-private{--pc:#B86A00;--pbg:#FDF0DC;} .plat.p-ambas{--pc:#4A5872;--pbg:#EBEFF5;}
+  .pill{display:inline-block;margin:10px 0 0;padding:3px 10px;border-radius:99px;font-size:11.5px;font-weight:700;background:var(--pbg);color:var(--pc);}
+  .pill.p-public{--pc:#1E5BB8;--pbg:#E6EFFC;} .pill.p-private{--pc:#B86A00;--pbg:#FDF0DC;} .pill.p-ambas{--pc:#4A5872;--pbg:#EBEFF5;}
   .tablewrap{background:#fff;border-radius:14px;box-shadow:0 3px 9px rgba(159,179,204,.35);overflow:hidden;}
   th{background:#14295C;color:#fff;border-bottom:none;padding:14px 16px;}
   td{padding:16px;} td.cat span{display:inline-block;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:600;background:#E4EEFB;color:#1B4F9E;}
@@ -227,9 +232,16 @@ function seg(el, items, actual, fn){
 }
 function cards(){
   seg($('segPkg'), ['Todos',...new Set(PACKAGES.map(grupo))], gPkg, v=>{gPkg=v;cards();});
-  $('cards').innerHTML = PACKAGES.filter(p=>gPkg==='Todos'||grupo(p)===gPkg).map(p=>
-    '<button type="button" class="card '+clase(p)+'" data-id="'+p.id+'"><span class="tag"><i></i>'+esc(p.badge)+'</span><h3>'+esc(p.title)+'</h3><div class="sub">'+esc(p.subtitle)+'</div>'+
-    '<div class="price">'+USD(p.price)+'<small>'+(mensual(p)?'/ mes':'baseline')+'</small></div><div class="more"><span>Ver alcance</span><span>→</span></div></button>').join('');
+  const PL={public:['Cloud ERP Public','GROW with SAP · Public Edition'],private:['Cloud ERP Private','RISE with SAP · Private Edition'],ambas:['Cloud ERP Public y Private','Aplica a ambas plataformas']};
+  const card = p => '<button type="button" class="card '+clase(p)+'" data-id="'+p.id+'"><span class="tag"><i></i>'+esc(p.badge)+'</span><h3>'+esc(p.title)+'</h3><div class="sub">'+esc(p.subtitle)+'</div>'+
+    '<span class="pill p-'+p.plataforma+'">'+esc(PL[p.plataforma][0])+'</span>'+
+    '<div class="price">'+USD(p.price)+'<small>'+(mensual(p)?'/ mes':'baseline')+'</small></div><div class="more"><span>Ver alcance</span><span>→</span></div></button>';
+  const lista = PACKAGES.filter(p=>gPkg==='Todos'||grupo(p)===gPkg);
+  $('cards').style.display='block';
+  $('cards').innerHTML = ['public','private','ambas'].map(k=>{
+    const ps=lista.filter(p=>p.plataforma===k); if(!ps.length) return '';
+    return '<section class="plat p-'+k+'"><div class="plat-h"><b>'+esc(PL[k][0])+'</b><span>'+esc(PL[k][1])+'</span></div><div class="cards">'+ps.map(card).join('')+'</div></section>';
+  }).join('');
 }
 let ROLES=null;
 async function cargarRoles(){

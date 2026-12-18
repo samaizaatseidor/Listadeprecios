@@ -132,6 +132,7 @@ const INDIVIDUAL_SERVICES = [
 const PACKAGES = [
   {
     id: "ams-essential",
+    plataforma: "private",
     badge: "AMS Essential — RISE with SAP · Private Edition",
     title: "AMS Essential — Tier 2 · Baseline",
     subtitle: "40 h/mes · 3 meses renovables",
@@ -158,6 +159,7 @@ const PACKAGES = [
   },
   {
     id: "ams-technical-care",
+    plataforma: "private",
     badge: "AMS Technical Care — RISE with SAP · Private Edition",
     title: "AMS Technical Care — Administración SAP Basis",
     subtitle: "Catálogo acordado · 12 meses",
@@ -184,6 +186,7 @@ const PACKAGES = [
   },
   {
     id: "ams-business-360",
+    plataforma: "private",
     badge: "AMS Business 360 — RISE with SAP · Private Edition",
     title: "AMS Business 360 — Back Office 360",
     subtitle: "100 h/mes · 6 meses",
@@ -210,6 +213,7 @@ const PACKAGES = [
   },
   {
     id: "ams-cloud-essential",
+    plataforma: "public",
     badge: "AMS Cloud Essential — GROW with SAP · Public Edition",
     title: "AMS Cloud Essential — Public Cloud Essential",
     subtitle: "40 h/mes · 3 meses renovables",
@@ -236,6 +240,7 @@ const PACKAGES = [
   },
   {
     id: "ams-cloud-evolution",
+    plataforma: "public",
     badge: "AMS Cloud Evolution — GROW with SAP · Public Edition",
     title: "AMS Cloud Evolution — Public Cloud Advanced",
     subtitle: "80 h/mes · 6 meses renovables",
@@ -262,6 +267,7 @@ const PACKAGES = [
   },
   {
     id: "tm-flex-talent",
+    plataforma: "ambas",
     badge: "SAP Flex Talent — RISE y GROW with SAP · Time & Material",
     title: "SAP Flex Talent — Time & Material",
     subtitle: "80 h/mes mínimo por perfil · mensual",
@@ -288,6 +294,7 @@ const PACKAGES = [
   },
   {
     id: "public",
+    plataforma: "public",
     badge: "SAP Cloud ERP — Public Edition",
     title: "Baseline de implementación Public",
     subtitle: "Procesos estándar, clean core, ritmo acelerado",
@@ -311,6 +318,7 @@ const PACKAGES = [
   },
   {
     id: "private",
+    plataforma: "private",
     badge: "SAP Cloud ERP — Private Edition",
     title: "Baseline de implementación Private",
     subtitle: "Mayor flexibilidad, extensiones, procesos más complejos",
