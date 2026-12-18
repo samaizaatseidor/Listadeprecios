@@ -621,7 +621,7 @@ const RUTAS_PERMISO = {
   '/api/ams': { modo:'datos', paginas:['ams'], escritura:['ams'] },
   '/api/altas': { modo:'datos', paginas:['alta-estimacion'], escritura:['alta-estimacion'] },
   '/api/clientes-sap': { modo:'datos', paginas:['clientes-sap'], escritura:['clientes-sap'] },
-  '/api/precios-roles': { modo:'datos', paginas:['precios'] }, // Lista de Precios: solo precios de venta calculados desde el Tarifario (nunca el costo)
+  '/api/precios-roles': { modo:'datos', paginas:['precios','wbr-vop'] }, // Lista de Precios y VOP (nota de tarifa de lista): solo precios de venta calculados desde el Tarifario (nunca el costo)
   '/api/tarifario': { modo:'datos', paginas:['tarifario','alta-estimacion'], escritura:['tarifario'] }, // las altas leen las tarifas; solo quien edita el tarifario las cambia
   '/api/rentabilidad': { modo:'datos', paginas:['rentabilidad','rentabilidad-finanzas'], escritura:['rentabilidad','rentabilidad-finanzas'] }, // el detalle (qué campos edita Operaciones y cuáles Finanzas) se valida dentro
   '/api/bx-base-instalada': { modo:'datos', paginas:['bx-base-instalada'] },
@@ -2056,12 +2056,29 @@ ${texto && String(texto).trim() ? 'MÉTRICAS A EXPLICAR (una por línea o separa
       if (!raw) return new Response(JSON.stringify({ filas: [] }), { headers: jh });
       const t = JSON.parse(raw);
       const tc = Number(t.tc) || 1, horasMes = Number(t.horasMes) || 173.333333;
+      const descripcionRol = (f) => {
+        const c = String(f.clasificacion || ''), u = String(f.unidad || '');
+        const ctx = { rise: 'Private (RISE)', public: 'Public Cloud', sfsf: 'SuccessFactors' }[u.toLowerCase()] || '';
+        let d;
+        if (/f[aá]brica basis/i.test(c)) d = 'Administración de sistemas SAP, monitoreo y mantenimiento';
+        else if (/roles y perfiles/i.test(c)) d = 'Seguridad SAP: diseño de roles y perfiles';
+        else if (/f[aá]brica desarrollo/i.test(c)) d = 'Desarrollo ABAP y extensiones desde la fábrica';
+        else if (/^PMO/i.test(c)) d = /PMO III/i.test(c) ? 'Dirección del proyecto, gobierno y gestión de riesgos' : (u === 'AMS' ? 'Gobierno del servicio, SLAs y reporte' : 'Gestión del proyecto, seguimiento y reporte');
+        else if (/t[eé]cnico/i.test(c)) d = 'Desarrollo, integraciones y soporte técnico';
+        else if (/especialista/i.test(c) || /^Especialidades/i.test(u)) d = u === 'Especialidades' ? 'EWM, TRM, RE, TM y PP; disponibilidad limitada' : 'Experto de módulo para casos complejos';
+        else if (/\bIII\b/.test(c)) d = 'Diseño de solución y liderazgo funcional';
+        else if (/\bII\b/.test(c)) d = 'Configuración y pruebas de procesos con autonomía';
+        else if (/\bI\b/.test(c)) d = 'Configuración guiada y tareas operativas';
+        else d = '';
+        if (u === 'AMS' && /consultor/i.test(c) && d) d = 'Soporte AMS: ' + d.charAt(0).toLowerCase() + d.slice(1);
+        return ctx && d && u !== 'AMS' ? d + ' · ' + ctx : d;
+      };
       const filas = (t.filas || []).map(f => {
         const costoHora = Number(f.fijaUSD) > 0 ? Number(f.fijaUSD) : (Number(f.promedioMensual) || 0) / horasMes / tc;
         if (!(costoHora > 0) || !f.clasificacion) return null;
         const porHora = /^(AMS|F[aá]brica)/i.test(String(f.unidad || ''));
         const rate = Math.ceil(costoHora * (porHora ? 1 : HORAS_DIA) / (1 - MARGEN));
-        return { id: f.id, unidad: f.unidad, division: f.division || '', clasificacion: f.clasificacion, unit: porHora ? 'hora' : 'día', rate };
+        return { id: f.id, unidad: f.unidad, clasificacion: f.clasificacion, descripcion: descripcionRol(f), unit: porHora ? 'hora' : 'día', rate };
       }).filter(Boolean);
       return new Response(JSON.stringify({ u: t.u || null, filas }), { headers: jh });
     }

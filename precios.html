@@ -239,9 +239,9 @@ async function cargarRoles(){
 function tabla(){
   if(ROLES===null){ $('tabla').innerHTML='<div class="empty">Cargando tarifas…</div>'; return; }
   seg($('segCat'), ['Todos',...new Set(ROLES.map(s=>s.unidad))], cat, v=>{cat=v;tabla();});
-  const f = ROLES.filter(s=>(cat==='Todos'||s.unidad===cat) && (!q || norm(s.clasificacion+' '+s.division+' '+s.unidad).includes(norm(q))));
+  const f = ROLES.filter(s=>(cat==='Todos'||s.unidad===cat) && (!q || norm(s.clasificacion+' '+(s.descripcion||'')+' '+s.unidad).includes(norm(q))));
   $('tabla').innerHTML = f.length ? '<div class="tablewrap"><table><thead><tr><th>Unidad</th><th>Rol</th><th class="r">Tarifa</th></tr></thead><tbody>'+
-    f.map(s=>'<tr><td class="cat">'+esc(s.unidad)+'</td><td class="role">'+esc(s.clasificacion)+(s.division?'<span class="n">'+esc(s.division)+'</span>':'')+'</td><td class="r rate">'+USD(s.rate)+' <small>/ '+(s.unit==='hora'?'h':'día')+'</small></td></tr>').join('')+'</tbody></table></div>'
+    f.map(s=>'<tr><td class="cat">'+esc(s.unidad)+'</td><td class="role">'+esc(s.clasificacion)+(s.descripcion?'<span class="n">'+esc(s.descripcion)+'</span>':'')+'</td><td class="r rate">'+USD(s.rate)+' <small>/ '+(s.unit==='hora'?'h':'día')+'</small></td></tr>').join('')+'</tbody></table></div>'
     : '<div class="empty">No se encontraron roles con ese filtro.</div>';
 }
 function abrir(id){

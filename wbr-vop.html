@@ -13,7 +13,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="/wbr-kit.js?v=20261125a"></script>
-<script src="/data.js"></script>
+<script>window.PRECIOS_ROLES=[]; fetch("/api/precios-roles").then(r=>r.json()).then(d=>{window.PRECIOS_ROLES=d.filas||[];}).catch(()=>{});</script>
 <style>
   :root{ --navy:#0A1226; --navy2:#0E1E3F; --blue:#1E5BB8; --cyan:#33B4DD; --cyan-l:#6FD3F0; --ink:#16223A; --grey:#5E6B82; --greyl:#8A97AC; --line:#D8E2EE; --card:#F4F8FC; --green:#1F8A4C; --amber:#D8A63A; --red:#B23A3A; --shadow: 0 3px 9px rgba(159,179,204,0.35); }
   *{box-sizing:border-box;}
@@ -446,13 +446,13 @@ class Component {
         ]).map((a) => ({ label: a[0], name: a[1], kind: a[2], v: a[3], lo: a[4], hi: a[5], how: a[6], den: a[7] }));
     const wfMax = Math.max(P, va, 1);
 
-    // tarifa de lista del sitio de precios (data.js): AMS por hora; proyecto por jornada (categoría Implementación)
+    // tarifa de lista del sitio de precios (tarifas por rol, margen 46%): AMS por hora; proyecto por jornada (roles por día)
     const lista = (() => {
       try {
-        const sv = (typeof INDIVIDUAL_SERVICES !== 'undefined' ? INDIVIDUAL_SERVICES : []).filter((x) => x.category === (isProj ? 'Implementación' : 'AMS'));
+        const sv = (window.PRECIOS_ROLES || []).filter((x) => isProj ? x.unit === 'día' : x.unidad === 'AMS');
         if (!sv.length) return null;
         const rs = sv.map((x) => x.rate), avg = rs.reduce((q, v) => q + v, 0) / rs.length;
-        return { avg, min: Math.min(...rs), max: Math.max(...rs), upd: typeof LAST_UPDATED !== 'undefined' ? LAST_UPDATED : '' };
+        return { avg, min: Math.min(...rs), max: Math.max(...rs), upd: '' };
       } catch (e) { return null; }
     })();
     const listNote = (eff, unit) => {
@@ -461,7 +461,7 @@ class Component {
       return 'Tarifa de lista (sitio de precios' + (lista.upd ? ', ' + lista.upd : '') + '): promedio ' + money(lista.avg) + ' ' + unit + ' (rango ' + money(lista.min) + ' a ' + money(lista.max) + '). Tu tarifa efectiva está ' + pc(Math.abs(dif)) + (dif < 0 ? ' por debajo' : ' por encima') + ' del promedio de lista.';
     };
     const rate = isProj
-      ? { title: 'Tarifa efectiva por jornada', sub: 'Precio ÷ ' + PD.jt + ' jornadas vendidas.', eff: money(P / PD.jt), cost: money(Cd / PD.jt), mg: money((vas - Cd) / PD.jt), effN: P / PD.jt, costN: Cd / PD.jt, mgN: (vas - Cd) / PD.jt, note: listNote(P / PD.jt, 'por jornada (Implementación)'), listN: lista ? lista.avg : 0 }
+      ? { title: 'Tarifa efectiva por jornada', sub: 'Precio ÷ ' + PD.jt + ' jornadas vendidas.', eff: money(P / PD.jt), cost: money(Cd / PD.jt), mg: money((vas - Cd) / PD.jt), effN: P / PD.jt, costN: Cd / PD.jt, mgN: (vas - Cd) / PD.jt, note: listNote(P / PD.jt, 'por jornada (roles de implementación)'), listN: lista ? lista.avg : 0 }
       : { title: 'Tarifa efectiva por hora', sub: 'Precio ÷ ' + Math.round(HRS) + ' horas del contrato (equivale a ' + money(P / HRS * 8) + ' por jornada).', eff: money(P / HRS), cost: money(Cd / HRS), mg: money((vas - Cd) / HRS), effN: P / HRS, costN: Cd / HRS, mgN: (vas - Cd) / HRS, note: listNote(P / HRS, 'por hora (AMS)') + ' La hoja AMS divide entre 600 horas fijas; aquí se usan las ' + Math.round(HRS) + ' reales del detalle de recursos.', listN: lista ? lista.avg : 0 };
 
     // ---- curvas para las gráficas de los tiles ----
