@@ -666,12 +666,13 @@ function dominioDe(u){
 }
 function logoFuentes(dom){
   return [
+    '/api/prospecto-logo?dom=' + encodeURIComponent(dom),
     'https://t1.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&url=' + encodeURIComponent('https://' + dom) + '&size=128',
     'https://icons.duckduckgo.com/ip3/' + dom + '.ico'
   ];
 }
 function logoOk(img){
-  if(img.naturalWidth >= 40) img.parentNode.classList.add('has-logo');
+  if(img.naturalWidth >= 40 || (img.naturalWidth > 0 && /prospecto-logo/.test(img.currentSrc || img.src))) img.parentNode.classList.add('has-logo');
   else logoFalla(img);
 }
 function logoFalla(img){

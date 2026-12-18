@@ -657,6 +657,7 @@ const RUTAS_PERMISO = {
   '/api/prospecto': { modo:'ia', paginas:['prospecto'] },
   '/api/prospecto-historial': { modo:'ia', paginas:['prospecto'] }, // borrar solo admin (se valida dentro)
   '/api/prospecto-bx': { modo:'ia', paginas:['prospecto'] },
+  '/api/prospecto-logo': { modo:'ia', paginas:['prospecto'] },
   '/api/audit-resumen': { modo:'ia', paginas:['auditoria'] },
   '/api/estimador/public': { modo:'ia', paginas:['estimador'] },
   '/api/estimador/private': { modo:'ia', paginas:['estimador'] },
@@ -1207,6 +1208,50 @@ async function calManejar(request, env){
 /* ================== FIN WBR MARKETING · CALENDARIO ================== */
 
 
+// Logo del cliente para Investigación de Prospecto: lee la página de inicio del dominio y busca el ícono de mayor resolución (apple-touch-icon, ícono grande, o un <img> con "logo"). Devuelve la imagen; 404 si no hay.
+async function logoDeDominio(dom) {
+  if (!/^(?!-)[a-z0-9-]+(\.[a-z0-9-]+)+$/i.test(dom) || /^\d+(\.\d+)+$/.test(dom) || /(^|\.)(localhost|local|internal)$/i.test(dom)) return null;
+  const hdr = { 'User-Agent': 'Mozilla/5.0 (compatible; SeidorPresalesBot/1.0)', 'Accept': 'text/html,image/*' };
+  let base = null, html = '';
+  for (const host of [dom, 'www.' + dom]) {
+    try {
+      const r = await fetch('https://' + host + '/', { headers: hdr, redirect: 'follow', signal: AbortSignal.timeout(6000) });
+      if (!r.ok) continue;
+      base = r.url; html = (await r.text()).slice(0, 250000); break;
+    } catch (_) {}
+  }
+  if (!base) return null;
+  const abs = u => { try { return new URL(u.replace(/&amp;/g, '&'), base).href; } catch (_) { return null; } };
+  const attr = (tag, n) => { const m = tag.match(new RegExp('\\s' + n + '\\s*=\\s*(?:"([^"]*)"|\'([^\']*)\')', 'i')); return m ? (m[1] != null ? m[1] : m[2]) : ''; };
+  const cand = [];
+  for (const t of html.match(/<link\b[^>]*>/gi) || []) {
+    const rel = attr(t, 'rel').toLowerCase(), href = attr(t, 'href');
+    if (!href || !/icon/.test(rel)) continue;
+    const tam = Math.max(0, ...(attr(t, 'sizes').match(/\d+/g) || []).map(Number));
+    const svg = /svg/i.test(attr(t, 'type')) || /\.svg(\?|$)/i.test(href);
+    const pts = /apple-touch/.test(rel) ? 1000 + tam : svg ? 900 : tam >= 64 ? 500 + tam : 0;
+    if (pts) cand.push([pts, abs(href)]);
+  }
+  for (const t of html.match(/<img\b[^>]*>/gi) || []) {
+    const src = attr(t, 'src') || attr(t, 'data-src');
+    if (src && /logo/i.test(attr(t, 'class') + ' ' + attr(t, 'id') + ' ' + attr(t, 'alt') + ' ' + src) && !/\.(gif)(\?|$)/i.test(src) && !/^data:/i.test(src)) { cand.push([400, abs(src)]); break; }
+  }
+  cand.push([100, abs('/apple-touch-icon.png')]);
+  cand.sort((a, b) => b[0] - a[0]);
+  for (const [, u] of cand) {
+    if (!u || !/^https:/i.test(u)) continue;
+    try {
+      const r = await fetch(u, { headers: hdr, redirect: 'follow', signal: AbortSignal.timeout(6000) });
+      const ct = (r.headers.get('content-type') || '').toLowerCase();
+      if (!r.ok || !/^image\/(png|jpeg|webp|svg\+xml|gif)/.test(ct)) continue;
+      const buf = await r.arrayBuffer();
+      if (buf.byteLength < 400 || buf.byteLength > 1500000) continue;
+      return { buf, ct: ct.split(';')[0] };
+    } catch (_) {}
+  }
+  return null;
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -1468,6 +1513,14 @@ Sé profesional, claro, y evita sonar defensivo o culpar al cliente.`;
         return j({ ok: true, total: indice.length });
       }
       return j({ ok: false, error: 'Método no permitido' }, 405);
+    }
+
+    // Logo del cliente (Investigación de Prospecto): imagen del dominio, con caché de 7 días.
+    if (url.pathname === '/api/prospecto-logo' && request.method === 'GET') {
+      const dom = (url.searchParams.get('dom') || '').toLowerCase().replace(/^www\./, '').slice(0, 120);
+      const lg = await logoDeDominio(dom);
+      if (!lg) return new Response('', { status: 404, headers: { 'Cache-Control': 'public, max-age=86400' } });
+      return new Response(lg.buf, { headers: { 'Content-Type': lg.ct, 'Cache-Control': 'public, max-age=604800', 'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'", 'X-Content-Type-Options': 'nosniff' } });
     }
 
     // Investigación de Prospecto: ¿la empresa ya es cliente SAP? Se cruza contra el tablero Clientes SAP (extracción de SAP for Me). Solo se devuelven nombre, ID, tipo, ubicación y número de contratos.
