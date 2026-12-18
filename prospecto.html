@@ -10,7 +10,7 @@
 <link rel="icon" type="image/png" sizes="16x16" href="/assets/icons/favicon-16.png">
 <title>Investigación de Prospecto · SEIDOR México</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="/wbr-kit.js?v=20261125a"></script>
 <style>
   :root{
@@ -213,7 +213,7 @@
   .n-sol.top{border-color:#1E5BB8!important; box-shadow:0 0 0 1px rgba(30,91,184,.25),0 16px 40px rgba(30,91,184,.12)!important;}
   .n-hero h2{font-size:36px; font-weight:800; letter-spacing:-1px; color:#0E1E3F;}
   .n-h3{font-size:20px; font-weight:800; letter-spacing:-.4px; color:#0E1E3F;}
-  .n-datos span,.n-kpis span,.n-blk span,.n-crit small,.p-fact span{font-family:'JetBrains Mono',ui-monospace,Menlo,monospace; letter-spacing:.5px; color:#7B889C;}
+  .n-datos span,.n-kpis span,.n-blk span,.n-crit small,.p-fact span{font-family:Poppins,sans-serif; letter-spacing:.2px; color:#7B889C;}
   .n-kpis b{font-size:24px; font-variant-numeric:tabular-nums; letter-spacing:-.5px; color:#0E1E3F;}
   .n-ring-v{font-variant-numeric:tabular-nums; fill:#0E1E3F;}
   .n-bar{background:#E6ECF4;} .n-bar i{box-shadow:none;}
@@ -246,7 +246,7 @@
   /* ===== Perfil tipo People Profile ===== */
   .pf-banner{position:relative; height:150px; border-radius:22px 22px 0 0; overflow:hidden; background:radial-gradient(520px 220px at 82% 10%,rgba(51,180,221,.55),transparent 70%),radial-gradient(420px 200px at 12% 110%,rgba(111,211,240,.25),transparent 70%),linear-gradient(120deg,#0A1226,#14306A 60%,#1E5BB8);}
   .pf-banner:before{content:''; position:absolute; inset:0; background-image:linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px); background-size:38px 38px; -webkit-mask-image:linear-gradient(90deg,transparent,#000 70%); mask-image:linear-gradient(90deg,transparent,#000 70%);}
-  .pf-banner span{position:absolute; right:22px; bottom:14px; font:600 11px 'JetBrains Mono',monospace; letter-spacing:2px; text-transform:uppercase; color:rgba(255,255,255,.7);}
+  .pf-banner span{position:absolute; right:22px; bottom:14px; font:600 11px Poppins,sans-serif; letter-spacing:2px; text-transform:uppercase; color:rgba(255,255,255,.7);}
   .pf-grid{display:grid; grid-template-columns:318px minmax(0,1fr); gap:22px; align-items:start; margin-top:-1px;}
   .pf-side{position:relative; z-index:2; min-width:0; background:#fff; border:1px solid #E4EAF2; border-radius:0 0 22px 22px; padding:0 22px 22px; box-shadow:0 1px 2px rgba(14,30,63,.05),0 12px 30px rgba(14,30,63,.07);}
   .pf-av{position:relative; overflow:hidden;}
@@ -268,7 +268,7 @@
   .pf-rings .n-ring{width:116px;} .pf-rings .n-ring svg{width:104px; height:104px;} .pf-rings .n-ring-v{font-size:30px;}
   .pf-nav{display:grid; gap:2px; margin-top:12px;}
   .pf-nav button{display:grid; grid-template-columns:26px 1fr auto; align-items:center; gap:10px; text-align:left; border:0; border-left:3px solid transparent; background:transparent; padding:11px 12px; border-radius:0 12px 12px 0; font:600 14px Poppins,sans-serif; color:#33415C; cursor:pointer; transition:background .15s,color .15s;}
-  .pf-nav button i{color:#7B889C; display:flex;} .pf-nav button small{font:600 11px 'JetBrains Mono',monospace; color:#7B889C; background:#F1F5FA; border-radius:999px; padding:2px 8px;}
+  .pf-nav button i{color:#7B889C; display:flex;} .pf-nav button small{font:600 11px Poppins,sans-serif; color:#7B889C; background:#F1F5FA; border-radius:999px; padding:2px 8px;}
   .pf-nav button:hover{background:#F3F7FC; color:#1E5BB8;}
   .pf-nav button.on{background:#EAF1FB; border-left-color:#1E5BB8; color:#1E5BB8;} .pf-nav button.on i{color:#1E5BB8;} .pf-nav button.on small{background:#fff; color:#1E5BB8;}
   .pf-main{min-width:0; padding-top:20px;}
@@ -296,13 +296,13 @@
   @media (max-width:700px){ .p-row{grid-template-columns:1fr;} .p-hero{grid-template-columns:1fr;} .p-two{grid-template-columns:1fr;} }
 
   /* ===== Legibilidad de KPIs ===== */
-  .n-kpis b{font-size:clamp(17px,1.9vw,22px)!important; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%;}
-  .n-kpis .n-u{font:600 11px 'JetBrains Mono',monospace; letter-spacing:0; margin-left:4px; color:#5E6B82; font-style:normal;}
-  .n-kpis .n-sub{display:block; margin-top:3px; font:500 10px 'JetBrains Mono',monospace; letter-spacing:.3px; color:#7B889C; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
-  .pf-grupo{margin:-4px 0 10px; font-size:12px; color:#33415C;} .pf-grupo b{font:600 10px 'JetBrains Mono',monospace; letter-spacing:1px; text-transform:uppercase; color:#7B889C; margin-right:6px;}
-  .pf-cal{margin:14px 0 2px; padding:12px 14px; border-radius:14px; background:rgba(255,255,255,.55); border:1px solid rgba(255,255,255,.8); box-shadow:inset 0 1px 0 rgba(255,255,255,.9);} .pf-cal div{display:flex; justify-content:space-between; font:600 10.5px 'JetBrains Mono',monospace; letter-spacing:.8px; text-transform:uppercase; color:#5E6B82;} .pf-cal b{color:#0E1E3F;} .pf-cal i{display:block; height:6px; border-radius:99px; background:rgba(14,30,63,.08); margin-top:8px; overflow:hidden;} .pf-cal i u{display:block; height:100%; border-radius:99px; text-decoration:none;} .pf-cal small{display:block; margin-top:7px; font-size:11px; color:#7B889C; line-height:1.35;}
-  .pf-tec{display:grid; grid-template-columns:auto 1fr; gap:4px 12px; padding:9px 0; border-top:1px solid rgba(14,30,63,.07); align-items:baseline;} .pf-tec:first-of-type{border-top:0; padding-top:0;} .pf-tec span{font:600 10px 'JetBrains Mono',monospace; letter-spacing:.8px; text-transform:uppercase; color:#5E6B82; min-width:74px;} .pf-tec b{font-size:13.5px; color:#0E1E3F;} .pf-tec small{grid-column:2; font-size:11.5px; color:#7B889C; line-height:1.35;} .pf-tec i{width:8px; height:8px; border-radius:50%; display:inline-block; margin-right:7px;}
-  .n-rol{font:600 10px 'JetBrains Mono',monospace; letter-spacing:.6px; text-transform:uppercase; border:1px solid rgba(30,91,184,.35); color:#1E5BB8; border-radius:99px; padding:2px 8px; margin-left:6px; background:rgba(30,91,184,.06); font-style:normal;}
+  .n-kpis b{font-size:clamp(17px,1.9vw,22px)!important; white-space:normal; max-width:100%;}
+  .n-kpis .n-u{white-space:nowrap; font:600 11px Poppins,sans-serif; letter-spacing:0; margin-left:4px; color:#5E6B82; font-style:normal;}
+  .n-kpis .n-sub{display:block; margin-top:3px; font:500 10px Poppins,sans-serif; letter-spacing:.3px; color:#7B889C; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .pf-grupo{margin:-4px 0 10px; font-size:12px; color:#33415C;} .pf-grupo b{font:600 10px Poppins,sans-serif; letter-spacing:1px; text-transform:uppercase; color:#7B889C; margin-right:6px;}
+  .pf-cal{margin:14px 0 2px; padding:12px 14px; border-radius:14px; background:rgba(255,255,255,.55); border:1px solid rgba(255,255,255,.8); box-shadow:inset 0 1px 0 rgba(255,255,255,.9);} .pf-cal div{display:flex; justify-content:space-between; font:600 10.5px Poppins,sans-serif; letter-spacing:.8px; text-transform:uppercase; color:#5E6B82;} .pf-cal b{color:#0E1E3F;} .pf-cal i{display:block; height:6px; border-radius:99px; background:rgba(14,30,63,.08); margin-top:8px; overflow:hidden;} .pf-cal i u{display:block; height:100%; border-radius:99px; text-decoration:none;} .pf-cal small{display:block; margin-top:7px; font-size:11px; color:#7B889C; line-height:1.35;}
+  .pf-tec{display:grid; grid-template-columns:auto 1fr; gap:4px 12px; padding:9px 0; border-top:1px solid rgba(14,30,63,.07); align-items:baseline;} .pf-tec:first-of-type{border-top:0; padding-top:0;} .pf-tec span{font:600 10px Poppins,sans-serif; letter-spacing:.8px; text-transform:uppercase; color:#5E6B82; min-width:74px;} .pf-tec b{font-size:13.5px; color:#0E1E3F;} .pf-tec small{grid-column:2; font-size:11.5px; color:#7B889C; line-height:1.35;} .pf-tec i{width:8px; height:8px; border-radius:50%; display:inline-block; margin-right:7px;}
+  .n-rol{font:600 10px Poppins,sans-serif; letter-spacing:.6px; text-transform:uppercase; border:1px solid rgba(30,91,184,.35); color:#1E5BB8; border-radius:99px; padding:2px 8px; margin-left:6px; background:rgba(30,91,184,.06); font-style:normal;}
   .n-in-link{display:inline-block; margin-top:6px; font:600 11.5px Poppins,sans-serif; color:#1E5BB8; text-decoration:none;} .n-in-link:hover{text-decoration:underline;}
 
   /* ===== Aire de cristal (vidrio esmerilado sobre fondo con luz) ===== */
