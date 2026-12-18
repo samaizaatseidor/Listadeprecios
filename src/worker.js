@@ -621,6 +621,7 @@ const RUTAS_PERMISO = {
   '/api/ams': { modo:'datos', paginas:['ams'], escritura:['ams'] },
   '/api/altas': { modo:'datos', paginas:['alta-estimacion'], escritura:['alta-estimacion'] },
   '/api/clientes-sap': { modo:'datos', paginas:['clientes-sap'], escritura:['clientes-sap'] },
+  '/api/precios-roles': { modo:'datos', paginas:['precios'] }, // Lista de Precios: solo precios de venta calculados desde el Tarifario (nunca el costo)
   '/api/tarifario': { modo:'datos', paginas:['tarifario','alta-estimacion'], escritura:['tarifario'] }, // las altas leen las tarifas; solo quien edita el tarifario las cambia
   '/api/rentabilidad': { modo:'datos', paginas:['rentabilidad','rentabilidad-finanzas'], escritura:['rentabilidad','rentabilidad-finanzas'] }, // el detalle (qué campos edita Operaciones y cuáles Finanzas) se valida dentro
   '/api/bx-base-instalada': { modo:'datos', paginas:['bx-base-instalada'] },
@@ -2038,6 +2039,31 @@ ${texto && String(texto).trim() ? 'MÉTRICAS A EXPLICAR (una por línea o separa
       const email = request.headers.get('Cf-Access-Authenticated-User-Email') || 'desconocido';
       await env.PM_KV.put('clientes_sap_meta', JSON.stringify({ fecha: d.fecha, por: email, en: new Date().toISOString(), clientes: d.clientes.length }));
       return new Response(JSON.stringify({ ok:true, clientes: d.clientes.length }), { headers: jh });
+    }
+
+    // ---- Lista de Precios · tarifas por rol: precio de venta = costo del Tarifario con margen del 46% ----
+    if (url.pathname === '/api/precios-roles' && request.method === 'GET') {
+      const jh = { 'Content-Type': 'application/json' };
+      const MARGEN = 0.46;       // margen sobre el precio de venta: precio = costo / (1 - margen)
+      const HORAS_DIA = 8;
+      let raw = await env.PM_KV.get('tarifario');
+      if (!raw) {
+        try {
+          const r = await env.ASSETS.fetch(new Request(new URL('/data/tarifario-inicial.json', url.origin)));
+          if (r.ok) raw = await r.text();
+        } catch (e) {}
+      }
+      if (!raw) return new Response(JSON.stringify({ filas: [] }), { headers: jh });
+      const t = JSON.parse(raw);
+      const tc = Number(t.tc) || 1, horasMes = Number(t.horasMes) || 173.333333;
+      const filas = (t.filas || []).map(f => {
+        const costoHora = Number(f.fijaUSD) > 0 ? Number(f.fijaUSD) : (Number(f.promedioMensual) || 0) / horasMes / tc;
+        if (!(costoHora > 0) || !f.clasificacion) return null;
+        const porHora = /^(AMS|F[aá]brica)/i.test(String(f.unidad || ''));
+        const rate = Math.ceil(costoHora * (porHora ? 1 : HORAS_DIA) / (1 - MARGEN));
+        return { id: f.id, unidad: f.unidad, division: f.division || '', clasificacion: f.clasificacion, unit: porHora ? 'hora' : 'día', rate };
+      }).filter(Boolean);
+      return new Response(JSON.stringify({ u: t.u || null, filas }), { headers: jh });
     }
 
     if (url.pathname === '/api/tarifario' && request.method === 'GET') {

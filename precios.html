@@ -196,7 +196,7 @@
 
   <section id="tarifas">
     <div class="bar">
-      <div><h2>Tarifas individuales</h2><p class="sec-sub" style="margin:0">Por rol y nivel, para AMS, T&amp;M e implementación.</p></div>
+      <div><h2>Tarifas individuales</h2><p class="sec-sub" style="margin:0">Por unidad y rol, en USD. Se actualizan solas con el Tarifario.</p></div>
       <div style="display:flex;gap:20px;align-items:center;flex-wrap:wrap"><div class="seg" id="segCat"></div><input class="find" id="find" type="search" placeholder="Buscar rol…"></div>
     </div>
     <div id="tabla"></div>
@@ -230,12 +230,19 @@ function cards(){
     '<button type="button" class="card '+clase(p)+'" data-id="'+p.id+'"><span class="tag"><i></i>'+esc(p.badge)+'</span><h3>'+esc(p.title)+'</h3><div class="sub">'+esc(p.subtitle)+'</div>'+
     '<div class="price">'+USD(p.price)+'<small>'+(mensual(p)?'/ mes':'baseline')+'</small></div><div class="more"><span>Ver alcance</span><span>→</span></div></button>').join('');
 }
+let ROLES=null;
+async function cargarRoles(){
+  try{ const r=await fetch('/api/precios-roles'); const d=await r.json(); ROLES=d.filas||[]; }
+  catch(e){ ROLES=[]; }
+  tabla();
+}
 function tabla(){
-  seg($('segCat'), ['Todos',...new Set(INDIVIDUAL_SERVICES.map(s=>s.category))], cat, v=>{cat=v;tabla();});
-  const f = INDIVIDUAL_SERVICES.filter(s=>(cat==='Todos'||s.category===cat) && (!q || norm(s.role+' '+s.level+' '+s.category+' '+s.notes).includes(norm(q))));
-  $('tabla').innerHTML = f.length ? '<div class="tablewrap"><table><thead><tr><th>Categoría</th><th>Rol</th><th>Nivel</th><th class="r">Tarifa</th></tr></thead><tbody>'+
-    f.map(s=>'<tr><td class="cat"><span class="k-'+esc(s.category.replace(/&/g,''))+'">'+esc(s.category)+'</span></td><td class="role">'+esc(s.role)+'<span class="n">'+esc(s.notes)+'</span></td><td>'+esc(s.level)+'</td><td class="r rate">'+USD(s.rate)+' <small>/ '+(s.unit==='hora'?'h':'día')+'</small></td></tr>').join('')+'</tbody></table></div>'
-    : '<div class="empty">No se encontraron servicios con ese filtro.</div>';
+  if(ROLES===null){ $('tabla').innerHTML='<div class="empty">Cargando tarifas…</div>'; return; }
+  seg($('segCat'), ['Todos',...new Set(ROLES.map(s=>s.unidad))], cat, v=>{cat=v;tabla();});
+  const f = ROLES.filter(s=>(cat==='Todos'||s.unidad===cat) && (!q || norm(s.clasificacion+' '+s.division+' '+s.unidad).includes(norm(q))));
+  $('tabla').innerHTML = f.length ? '<div class="tablewrap"><table><thead><tr><th>Unidad</th><th>Rol</th><th class="r">Tarifa</th></tr></thead><tbody>'+
+    f.map(s=>'<tr><td class="cat">'+esc(s.unidad)+'</td><td class="role">'+esc(s.clasificacion)+(s.division?'<span class="n">'+esc(s.division)+'</span>':'')+'</td><td class="r rate">'+USD(s.rate)+' <small>/ '+(s.unit==='hora'?'h':'día')+'</small></td></tr>').join('')+'</tbody></table></div>'
+    : '<div class="empty">No se encontraron roles con ese filtro.</div>';
 }
 function abrir(id){
   const p = PACKAGES.find(x=>x.id===id); if(!p) return;
@@ -253,7 +260,7 @@ $('veil').onclick = cerrar;
 document.addEventListener('keydown', e=>{ if(e.key==='Escape') cerrar(); });
 $('cards').onclick = e => { const c=e.target.closest('.card'); if(c) abrir(c.dataset.id); };
 $('find').oninput = e => { q=e.target.value; tabla(); };
-cards(); tabla();
+cards(); cargarRoles();
 </script>
 <script>
 (function(){
