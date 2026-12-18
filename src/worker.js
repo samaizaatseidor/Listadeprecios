@@ -2044,7 +2044,8 @@ ${texto && String(texto).trim() ? 'MÉTRICAS A EXPLICAR (una por línea o separa
     // ---- Lista de Precios · tarifas por rol: precio de venta = costo del Tarifario con margen del 46% ----
     if (url.pathname === '/api/precios-roles' && request.method === 'GET') {
       const jh = { 'Content-Type': 'application/json' };
-      const MARGEN = 0.46;       // margen sobre el precio de venta: precio = costo / (1 - margen)
+      const MARGEN = 0.46;       // precio de lista: margen sobre el precio de venta, precio = costo / (1 - margen)
+      const MARGEN_PISO = 0.38;  // precio piso
       const HORAS_DIA = 8;
       let raw = await env.PM_KV.get('tarifario');
       if (!raw) {
@@ -2078,7 +2079,8 @@ ${texto && String(texto).trim() ? 'MÉTRICAS A EXPLICAR (una por línea o separa
         if (!(costoHora > 0) || !f.clasificacion) return null;
         const porHora = /^(AMS|F[aá]brica)/i.test(String(f.unidad || ''));
         const rate = Math.ceil(costoHora * (porHora ? 1 : HORAS_DIA) / (1 - MARGEN));
-        return { id: f.id, unidad: f.unidad, clasificacion: f.clasificacion, descripcion: descripcionRol(f), unit: porHora ? 'hora' : 'día', rate };
+        const piso = Math.ceil(costoHora * (porHora ? 1 : HORAS_DIA) / (1 - MARGEN_PISO));
+        return { id: f.id, unidad: f.unidad, clasificacion: f.clasificacion, descripcion: descripcionRol(f), unit: porHora ? 'hora' : 'día', rate, piso };
       }).filter(Boolean);
       return new Response(JSON.stringify({ u: t.u || null, filas }), { headers: jh });
     }
