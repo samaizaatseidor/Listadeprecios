@@ -297,27 +297,28 @@ const PACKAGES = [
     plataforma: "public",
     badge: "SAP Cloud ERP — Public Edition · Servicios Profesionales",
     title: "Implementación Public Cloud · Servicios Profesionales",
-    subtitle: "México · 1 sociedad · ~50 usuarios · 218 jornadas",
-    desc: "Backoffice completo de SAP Cloud ERP Public Edition para empresas de servicios profesionales del midmarket mexicano: finanzas con contabilidad electrónica y facturación fiscal de México, proyectos de cliente, compras, ventas e inventarios sobre prácticas estándar de SAP. Esfuerzo derivado del Descubrimiento Digital (32 elementos de alcance) y de la alta ALTA-2026-0006.",
-    price: 105267,
-    priceNote: "· precio de lista (margen 46%); piso comercial USD 91,684 (+ impuestos)",
-    duration: "~18 semanas (plantilla de la alta)",
-    team: "1 PM · 1 Arquitecto · Consultores de Finanzas, Proyectos, Compras/Ventas y Datos",
+    subtitle: "México · 1 sociedad · ~50 usuarios · 319 jornadas",
+    desc: "Backoffice completo de SAP Cloud ERP Public Edition para empresas de servicios profesionales del midmarket mexicano: finanzas con contabilidad electrónica y facturación fiscal de México, proyectos de cliente, compras, ventas e inventarios sobre prácticas estándar de SAP. Esfuerzo derivado del Descubrimiento Digital (59 elementos de alcance, con DRC, Integration Suite y PAC para CFDI) y de la alta ALTA-2026-0006.",
+    price: 160192,
+    priceNote: "· precio de lista (margen 46%); piso comercial USD 139,522 (+ impuestos)",
+    duration: "~25 semanas (Prepare 2 · Explore 6 · Realize 10 · Deploy 4 · Run 3)",
+    team: "1 PM · 1 Arquitecto · Consultores de Finanzas, Proyectos, Compras/Ventas, Integración fiscal MX y Datos",
     pptFile: "decks/SEIDOR_Alcance_Implementacion_Public_Cloud_PS.pptx",
     includes: [
-      "Contabilidad y cierre financiero, cuentas por cobrar, por pagar, gastos generales y activos fijos",
-      "Bancos, caja básica y pagos de cliente",
-      "Contabilidad electrónica y facturación fiscal de México (conformidad de documentos e informes)",
-      "Gestión de proyectos de cliente, facturación de proyecto y reconocimiento de ingresos",
+      "Finanzas: contabilidad y cierre, cuentas por cobrar y por pagar, gastos generales, activos fijos, bancos (Multi-Bank Connectivity) y caja básica",
+      "Cumplimiento fiscal México: CFDI 4.0 y complemento de pago vía SAP Document and Reporting Compliance, SAP Integration Suite y PAC; contabilidad electrónica y DIOT",
+      "Gestión de proyectos de cliente, facturación de proyecto, registro de tiempos y reconocimiento de ingresos",
       "Compras de materiales directos, de consumo y de servicios",
-      "Ventas desde almacén, ofertas, devoluciones, abonos y corrección de facturas; inventario físico y traslados"
+      "Ventas desde almacén, ofertas, contratos, devoluciones, abonos y corrección de facturas; inventario físico y traslados",
+      "Migración de datos maestros y saldos iniciales (staging y carga masiva), gestión de salidas y formatos"
     ],
     excludes: [
       "Desarrollos a medida o extensiones fuera de clean core",
-      "Integraciones con terceros distintas a las estándar",
-      "Migración de datos masiva o históricos",
+      "Integraciones con terceros distintas al timbrado fiscal",
+      "Migración de históricos transaccionales",
       "Gestión de recursos para proyectos (SAP Project and Resource Management, licencia aparte)",
-      "Licenciamiento SAP y soporte posterior (ver paquetes AMS)"
+      "Licencias SAP (incluidas DRC e Integration Suite) y servicio del PAC: costo del cliente",
+      "Soporte posterior (ver paquetes AMS)"
     ],
   },
   {
