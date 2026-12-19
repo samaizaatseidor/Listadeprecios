@@ -293,6 +293,33 @@ const PACKAGES = [
     ],
   },
   {
+    id: "public-professional-services",
+    plataforma: "public",
+    badge: "SAP Cloud ERP — Public Edition · Servicios Profesionales",
+    title: "Implementación Public Cloud · Servicios Profesionales",
+    subtitle: "México · 1 sociedad · ~50 usuarios · 164 jornadas",
+    desc: "Implementación de SAP Cloud ERP Public Edition para empresas de servicios profesionales del midmarket mexicano: finanzas, proyectos de cliente y facturación de servicios sobre prácticas estándar de SAP. Esfuerzo derivado del Descubrimiento Digital (17 elementos de alcance) y de la alta ALTA-2026-0006.",
+    price: 72901,
+    priceNote: "· precio de lista (margen 46%); piso comercial USD 63,494 (+ impuestos)",
+    duration: "~18 semanas (plantilla de la alta)",
+    team: "1 PM · 1 Arquitecto Public · 1 Consultor Finanzas · 2 Consultores Proyectos/Datos",
+    pptFile: "decks/SEIDOR_Alcance_Implementacion_Public_Cloud_PS.pptx",
+    includes: [
+      "Gestión de proyectos de cliente, pedidos de servicio y proyectos internos",
+      "Facturación de proyecto y reconocimiento de ingresos por eventos",
+      "Aprovisionamiento de servicios y materiales",
+      "Contabilidad y cierre financiero, cuentas por cobrar, por pagar y gastos generales",
+      "Bancos, pagos de cliente y cierre del período de proyectos; localización México (1 sociedad)"
+    ],
+    excludes: [
+      "Desarrollos a medida o extensiones fuera de clean core",
+      "Integraciones con terceros distintas a las estándar",
+      "Migración de datos masiva o históricos",
+      "Gestión de recursos para proyectos (SAP Project and Resource Management, licencia aparte)",
+      "Licenciamiento SAP y soporte posterior (ver paquetes AMS)"
+    ],
+  },
+  {
     id: "public",
     plataforma: "public",
     badge: "SAP Cloud ERP — Public Edition",
