@@ -126,6 +126,9 @@
   .plat.p-public{--pc:#1E5BB8;--pbg:#E6EFFC;} .plat.p-private{--pc:#B86A00;--pbg:#FDF0DC;} .plat.p-ambas{--pc:#4A5872;--pbg:#EBEFF5;}
   .pill{display:inline-block;margin:10px 0 0;padding:3px 10px;border-radius:99px;font-size:11.5px;font-weight:700;background:var(--pbg);color:var(--pc);}
   .pill.p-public{--pc:#1E5BB8;--pbg:#E6EFFC;} .pill.p-private{--pc:#B86A00;--pbg:#FDF0DC;} .pill.p-ambas{--pc:#4A5872;--pbg:#EBEFF5;}
+  .guia{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;margin:0 0 26px;padding:20px 26px;border-radius:16px;background:linear-gradient(135deg,var(--navy2),var(--blue));color:#fff;box-shadow:0 8px 24px rgba(30,91,184,.25);}
+  .guia b{display:block;font-size:17px;margin-bottom:3px;} .guia span{font-size:13.5px;color:#C8D8F2;}
+  .guia a{background:#fff;color:var(--navy2);text-decoration:none;font-weight:700;font-size:14px;border-radius:12px;padding:12px 22px;white-space:nowrap;} .guia a:hover{background:var(--cyan-l);}
   .tablewrap{background:#fff;border-radius:14px;box-shadow:0 3px 9px rgba(159,179,204,.35);overflow:hidden;}
   th{background:#14295C;color:#fff;border-bottom:none;padding:14px 16px;}
   td{padding:16px;} td.cat span{display:inline-block;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:600;background:#E4EEFB;color:#1B4F9E;}
@@ -193,6 +196,7 @@
 
 <main>
   <section id="paquetes">
+    <div class="guia"><div><b>¿No sabes qué AMS ofrecer?</b><span>Responde unas preguntas y te decimos qué paquete le conviene a tu cliente.</span></div><a href="/guia-ams.html">Averigua el tipo de AMS que necesita tu cliente →</a></div>
     <div class="bar">
       <div><h2>Paquetes</h2><p class="sec-sub" style="margin:0">Haz clic en un paquete para ver su alcance.</p></div>
       <div class="seg" id="segPkg"></div>
